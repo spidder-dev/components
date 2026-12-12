@@ -1,0 +1,10 @@
+name: probe-c
+on: pull_request
+permissions:
+  issues: read
+  pull-requests: write
+jobs:
+  c:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "permissions block, no action"

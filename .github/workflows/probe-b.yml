@@ -1,0 +1,9 @@
+name: probe-b
+on: pull_request
+jobs:
+  b:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/github-script@v8
+        with:
+          script: core.info("github-script v8, default permissions")
