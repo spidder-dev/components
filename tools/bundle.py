@@ -40,6 +40,7 @@ ORDER = [
     "text_field",
     "checkbox",
     "switch",
+    "slider",
     "select",
     "tabs",
     "alert",
