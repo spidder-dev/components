@@ -46,6 +46,7 @@ ORDER = [
     "toast",
     "async_view",
     "dialog",
+    "accordion",
     "menu",
     "table",
     "file_picker",
