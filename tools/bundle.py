@@ -5,7 +5,7 @@
 
 The compiler takes its library as one module, so this writes the files in
 components/ as one: the docstring of components/__init__.py, one import of
-each name the files take from `spidder` and `typing`, the constants, then
+each name the files take from `spidder`, `typing` and `datetime`, the constants, then
 the components, in the order of ORDER below. Imports between the files
 (`from .icon import Icon`) are dropped, since everything is in one file.
 
@@ -46,13 +46,14 @@ ORDER = [
     "toast",
     "async_view",
     "dialog",
+    "date_picker",
     "menu",
     "table",
     "file_picker",
 ]
 
 # The modules a component may import from, besides the other files here.
-ALLOWED = {"__future__", "typing", "spidder"}
+ALLOWED = {"__future__", "typing", "spidder", "datetime"}
 
 
 class BundleError(Exception):
@@ -92,6 +93,7 @@ def bundle(otherwise: str = "an unknown commit") -> str:
 
     spidder: list[str] = []
     typing: list[str] = []
+    datetime: list[str] = []
     constants: list[str] = []
     definitions: list[str] = []
     defined: dict[str, str] = {}
@@ -128,10 +130,10 @@ def bundle(otherwise: str = "an unknown commit") -> str:
                     continue
                 if node.module not in ALLOWED:
                     raise BundleError(
-                        f"{shown}:{node.lineno}: components can import from spidder, typing and each other, "
+                        f"{shown}:{node.lineno}: components can import from spidder, typing, datetime and each other, "
                         f"not from {node.module}"
                     )
-                into = spidder if node.module == "spidder" else typing if node.module == "typing" else None
+                into = {"spidder": spidder, "typing": typing, "datetime": datetime}.get(node.module)
                 for alias in node.names:
                     if alias.asname:
                         raise BundleError(f"{shown}:{node.lineno}: import {alias.name} without `as`")
@@ -155,6 +157,8 @@ def bundle(otherwise: str = "an unknown commit") -> str:
     spidder_sorted = first + sorted(n for n in spidder if n not in first)
 
     out = [comment_header(otherwise), docstring, "", "from __future__ import annotations", ""]
+    if datetime:
+        out += [f"from datetime import {', '.join(sorted(datetime))}", ""]
     if typing:
         out += [f"from typing import {', '.join(sorted(typing))}", ""]
     out += ["from spidder import ("] + [f"    {n}," for n in spidder_sorted] + [")", ""]

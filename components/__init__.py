@@ -12,7 +12,7 @@ each, and contributions are welcome there.
 
 Components: Button, Badge, Avatar, Card, Stack, Icon, TextField, Checkbox,
 Switch, Select, Tabs, Alert, Spinner, Skeleton, Progress, Toast, AsyncView,
-Dialog, Menu, Table and TableCell, FilePicker, MultiFilePicker and
+Dialog, DatePicker, Menu, Table and TableCell, FilePicker, MultiFilePicker and
 FileThumbnail.
 
 The look: zinc greys with one accent colour (near-black unless you set
