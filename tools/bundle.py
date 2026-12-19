@@ -44,6 +44,7 @@ ORDER = [
     "tabs",
     "alert",
     "toast",
+    "tooltip",
     "async_view",
     "dialog",
     "menu",
