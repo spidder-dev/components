@@ -1,0 +1,11 @@
+{
+  "name": "spidder-components-a11y",
+  "private": true,
+  "description": "The accessibility check CI runs over the playground: node tools/a11y/check.mjs build/a11y",
+  "type": "module",
+  "dependencies": {
+    "axe-core": "4.14.1",
+    "pngjs": "7.0.0",
+    "puppeteer-core": "26.3.0"
+  }
+}

@@ -64,9 +64,12 @@ def Table(
     sort_by, set_sort_by = state("")
     descending, set_descending = state(False)
     shown = sorted(rows, key=lambda row: row[sort_by], reverse=descending) if sort_by else rows
+    # relative: the scroll box holds the hidden header text of a column
+    # without a label too, which is absolutely positioned; without it, that
+    # text sits outside the box and makes a narrow page scroll sideways.
     return div(
         className=merge_classes(
-            "overflow-x-auto rounded-2xl " + SURFACE, className
+            "relative overflow-x-auto rounded-2xl " + SURFACE, className
         ),
         children=[
             table(

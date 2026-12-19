@@ -57,6 +57,23 @@ jobs:
       - run: pip install "spidder==0.8.0"
       - run: python tools/check.py
 
+  # Accessibility: axe-core, ids, a visible focus on every Tab stop, and
+  # reflow at 320 px, over the playground in Chrome. See tools/a11y/check.mjs.
+  a11y:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: pip install spidder
+      - run: spidder build --out-dir build/a11y
+      - run: npm ci --prefix tools/a11y
+      - run: node tools/a11y/check.mjs build/a11y
+
   # Undefined names, unused imports and syntax errors.
   lint:
     runs-on: ubuntu-latest

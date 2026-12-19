@@ -118,6 +118,16 @@ CI runs them twice: with the newest spidder on PyPI, and with the oldest version
 
 CI also runs `ruff check`, for undefined names, unused imports and syntax errors (`pipx run ruff check` runs it locally), and checks that the built wheel holds every component.
 
+And it checks accessibility, over the playground in Chrome: axe-core finds nothing against WCAG 2.2 A and AA and its best practices, every id is used once and every `aria-labelledby`, `aria-describedby`, `aria-controls`, `aria-activedescendant` and label `for` finds its element, every stop of the Tab key shows its focus, and the page fits 320 px without scrolling sideways. To run it locally (it needs Node and Chrome; set `CHROME_PATH` if Chrome isn't at `/usr/bin/google-chrome`):
+
+```sh
+spidder build --out-dir build/a11y
+npm ci --prefix tools/a11y
+node tools/a11y/check.mjs build/a11y
+```
+
+It can't hear what a screen reader says, or try each component's arrow keys, so a new component still needs a try with the keyboard alone.
+
 ## What happens after merging
 
 A merged change reaches people with the next release of spidder-ui on PyPI, which the maintainers make (see [Releasing](#releasing)). The docs page for each component, on spidder's website, is updated by the maintainers. You don't need to write it, but a pull request that adds a prop should say what the prop does. A change worth a line in [CHANGELOG.md](CHANGELOG.md) can add it under `Unreleased`.
