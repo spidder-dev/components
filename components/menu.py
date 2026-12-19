@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from typing import Callable
 
-from spidder import button, component, div, kbd, span, state
+from spidder import button, component, div, kbd, span, state, unique_id
 
 from .button import Button
 from .icon import Icon
@@ -26,7 +26,9 @@ def Menu(
     It opens on click (or Enter or Space on its button), the arrow keys,
     Home and End move through it, Enter or Space picks, and Escape, Tab or a
     click outside closes it. `align="end"` lines it up with the button's
-    right edge."""
+    right edge. Focus stays on the menu while the arrow keys move, and a
+    screen reader is told which item they reached."""
+    menu = unique_id("menu")
     open, set_open = state(False)
     active, set_active = state(0)
     return div(
@@ -47,6 +49,7 @@ def Menu(
                 tabindex="-1",
                 autofocus=True,
                 aria_label=label,
+                aria_activedescendant=f"{menu}-{active}",
                 on_keydown=lambda key: set_active((active + 1) % len(items))
                 if key == "ArrowDown"
                 else set_active((active - 1) % len(items))
@@ -69,8 +72,10 @@ def Menu(
                 children=[
                     button(
                         key=item["label"],
+                        id=f"{menu}-{i}",
                         type="button",
                         role="menuitem",
+                        aria_keyshortcuts=item.get("shortcut", "") if item.get("shortcut", "") else None,
                         tabindex="-1",
                         on_click=lambda: (set_open(False), on_select(item["label"])),
                         on_mouseenter=lambda: set_active(i),
@@ -98,6 +103,7 @@ def Menu(
                             span(item["label"], className="flex-1"),
                             kbd(
                                 item.get("shortcut", ""),
+                                aria_hidden="true",
                                 className="min-w-5 rounded-md bg-white px-1.5 py-px text-center font-sans text-[11px] "
                                 "font-medium text-zinc-500 ring-1 ring-zinc-950/10 shadow-[0_1px_0_rgb(24_24_27/0.08)]",
                             )
