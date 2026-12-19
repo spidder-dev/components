@@ -47,6 +47,7 @@ ORDER = [
     "async_view",
     "dialog",
     "menu",
+    "pagination",
     "table",
     "file_picker",
 ]
