@@ -39,6 +39,7 @@ ORDER = [
     "stack",
     "text_field",
     "checkbox",
+    "radio_group",
     "switch",
     "select",
     "tabs",
