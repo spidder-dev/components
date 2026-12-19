@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from typing import Callable
 
-from spidder import merge_classes, button, component, dialog, div, h2, p, span
+from spidder import merge_classes, button, component, dialog, div, h2, p, span, unique_id
 
 from .icon import Icon
 from .styles import ACCENT_RING
@@ -29,10 +29,13 @@ def Dialog(
     clicked or tabbed to; when it closes, focus returns to where it was.
     `size` is "sm", "md" or "lg". `icon` (an `Icon` name) is shown in a
     glowing badge beside the title; `tone="danger"` makes it red, for
-    something that cannot be undone."""
+    something that cannot be undone. Screen readers read the title and the
+    description when it opens."""
+    window = unique_id("dialog")
     return dialog(
         modal=True,
-        aria_label=title,
+        aria_labelledby=f"{window}-title",
+        aria_describedby=f"{window}-description" if description else None,
         on_close=on_close,
         className="fixed inset-0 m-0 h-dvh max-h-none w-full max-w-none overflow-y-auto bg-transparent p-0 "
         "backdrop:bg-transparent",
@@ -76,8 +79,10 @@ def Dialog(
                                     div(
                                         className="flex flex-col gap-1.5 " + ("pt-1" if icon else ""),
                                         children=[
-                                            h2(title, className="text-lg font-semibold tracking-tight text-zinc-950"),
-                                            p(description, className="text-sm/6 text-zinc-500") if description else None,
+                                            h2(title, id=f"{window}-title", className="text-lg font-semibold tracking-tight text-zinc-950"),
+                                            p(description, id=f"{window}-description", className="text-sm/6 text-zinc-500")
+                                            if description
+                                            else None,
                                         ],
                                     ),
                                 ],

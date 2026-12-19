@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from typing import Callable
 
-from spidder import merge_classes, component, div, input, span
+from spidder import merge_classes, component, div, input, span, unique_id
 
 from .icon import Icon
 
@@ -24,7 +24,9 @@ def TextField(
     the message under it, in place of the hint.
 
     Without a `label`, screen readers name the box by its `placeholder`:
-    give it one or the other."""
+    give it one or the other. They read the hint, or the error, after the
+    name."""
+    field = unique_id("field")
     return label(
         className="group/field flex flex-col gap-1.5",
         children=[
@@ -45,6 +47,7 @@ def TextField(
                         placeholder=placeholder,
                         aria_label=label if label else placeholder if placeholder else None,
                         aria_invalid="true" if error else None,
+                        aria_describedby=f"{field}-error" if error else f"{field}-hint" if hint else None,
                         on_input=on_input,
                         className=merge_classes(
             "h-10 w-full rounded-lg bg-white px-3 text-sm text-zinc-950 "
@@ -61,11 +64,12 @@ def TextField(
                 ],
             ),
             span(
+                id=f"{field}-error",
                 className="flex items-center gap-1.5 text-xs font-medium text-red-600",
                 children=[Icon("error", size="sm"), span(error)],
             )
             if error
-            else span(hint, className="text-xs text-zinc-500")
+            else span(hint, id=f"{field}-hint", className="text-xs text-zinc-500")
             if hint
             else None,
         ],
