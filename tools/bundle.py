@@ -41,6 +41,7 @@ ORDER = [
     "checkbox",
     "switch",
     "select",
+    "combobox",
     "tabs",
     "alert",
     "toast",

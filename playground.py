@@ -21,6 +21,7 @@ from previews.icon import IconDemo
 from previews.menu import MenuDemo
 from previews.progress import ProgressDemo
 from previews.select import SelectDemo
+from previews.combobox import ComboboxDemo
 from previews.skeleton import SkeletonDemo
 from previews.spinner import SpinnerDemo
 from previews.stack import StackDemo
@@ -42,6 +43,7 @@ PAGES = [
     {"title": "Checkbox", "file": "checkbox"},
     {"title": "Switch", "file": "switch"},
     {"title": "Select", "file": "select"},
+    {"title": "Combobox", "file": "combobox"},
     {"title": "Tabs", "file": "tabs"},
     {"title": "Alert", "file": "alert"},
     {"title": "Toast", "file": "toast"},
@@ -128,6 +130,7 @@ def Playground():
                     Preview("Checkbox", "checkbox", children=[CheckboxDemo()]),
                     Preview("Switch", "switch", children=[SwitchDemo()]),
                     Preview("Select", "select", children=[SelectDemo()]),
+                    Preview("Combobox", "combobox", children=[ComboboxDemo()]),
                     Preview("Tabs", "tabs", children=[TabsDemo()]),
                     Preview("Alert", "alert", children=[AlertDemo()]),
                     Preview("Toast", "toast", children=[ToastDemo()]),
