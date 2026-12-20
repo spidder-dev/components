@@ -4,6 +4,18 @@ What changed in each release of spidder-ui on
 [PyPI](https://pypi.org/project/spidder-ui/). `pip install -U spidder-ui`
 gets the newest.
 
+## 0.5.1
+
+A fix for the size of apps with a `Table`. Needs spidder 0.18.0 or newer,
+as 0.5.0 does.
+
+### Fixed
+
+- An app with a `Table` is about 1.9 KB smaller, gzipped, than with
+  0.5.0. `Table` gave its `Pagination` a `className`, which made every app
+  with a Table ship spidder's class merging, even without `page_size`. It
+  looks the same (#62).
+
 ## 0.5.0
 
 Ten new components, each in two looks you pick with `variant=`, and an
