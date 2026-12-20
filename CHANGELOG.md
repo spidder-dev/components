@@ -4,6 +4,18 @@ What changed in each release of spidder-ui on
 [PyPI](https://pypi.org/project/spidder-ui/). `pip install -U spidder-ui`
 gets the newest.
 
+## 0.5.2
+
+A fix for the size of apps with a file picker. Needs spidder 0.18.0 or
+newer, as 0.5.1 does.
+
+### Fixed
+
+- An app with a `FilePicker`, `MultiFilePicker` or `FileThumbnail` is
+  about 1.8 to 2.0 KB smaller, gzipped, than with 0.5.1. They gave `Icon`
+  and `Progress` a `className`, which made every app with one ship
+  spidder's class merging. They look the same (#65).
+
 ## 0.5.1
 
 A fix for the size of apps with a `Table`. Needs spidder 0.18.0 or newer,
