@@ -4,6 +4,82 @@ What changed in each release of spidder-ui on
 [PyPI](https://pypi.org/project/spidder-ui/). `pip install -U spidder-ui`
 gets the newest.
 
+## 0.5.0
+
+Ten new components, each in two looks you pick with `variant=`, and an
+accessibility pass over the rest. **Needs spidder 0.18.0 or newer**, the
+first with `unique_id()` and `focus()`: `pip install -U spidder spidder-ui`.
+
+### Added
+
+- **`Textarea`**: several lines of text, with a `label`, `hint` and
+  `error`, a character counter with `max_length` (amber near the limit),
+  and `autogrow` to grow with its text. Looks: `"outline"`, `"filled"`.
+- **`RadioGroup`**: pick one of a few options, each a string or a dict
+  with a `description`, and disabled ones. Looks: `"list"`, `"cards"`
+  (with `columns`).
+- **`Slider`**: a number from a range, with `min`, `max`, `step` and a
+  `suffix` for the value it shows, such as "%". Looks: `"default"`,
+  `"thick"`.
+- **`Tooltip`**: a short label beside a control, on hover after a moment
+  or at once on keyboard focus, with an optional `shortcut`. It stays while
+  the pointer moves onto it, and Escape hides it. Looks: `"dark"`,
+  `"light"`; `side` is top, bottom, left or right.
+- **`Accordion`**: sections that open by their titles, one at a time or
+  `multiple`. Each title is a button in a heading. Looks: `"lines"`,
+  `"cards"`.
+- **`Pagination`**: move between pages, with the pages near the current
+  one and the ends shown, and "Page 2 of 9" on phones. Looks:
+  `"numbers"`, `"simple"`.
+- **`Combobox`**: pick one of many options by typing part of it, driven
+  by the arrow keys. Looks: `"field"` (a text box) and `"button"` (a
+  button that opens a search box).
+- **`Drawer`** and **`DrawerFooter`**: a panel that slides in from the
+  right, the left or the bottom, keeping focus inside like `Dialog`. A
+  `DrawerFooter` holds its actions at the bottom while the rest scrolls.
+  Looks: `"attached"`, `"floating"`.
+- **`DatePicker`**: pick a day from a calendar, with `min`, `max` and
+  `monday_first`. Days are ISO strings such as `"2026-12-20"`. The arrow
+  keys move a day or a week, Page Up and Page Down a month. Looks:
+  `"popover"`, `"inline"`. It uses Python's `datetime`, so an app that uses
+  it is about 10 KB larger, gzipped; apps that don't are unchanged.
+- `Table(page_size=10)` shows that many rows at a time, with a
+  `Pagination` under them. `Table(label="Team")` names the table for
+  screen readers.
+- `Tabs(children=[...])` shows the selected tab's content in a panel tied
+  to its tab. Without it, Tabs is the row alone, as before.
+- `Button(expanded=, popup=)` tell screen readers that the button shows
+  or hides something, and what it opens.
+
+### Changed
+
+- **Toast** stays open while the pointer is over it or focus is inside
+  it, closes on Escape when focus is in it, and lasts 5 seconds by
+  default instead of 3.
+- **Tabs**: one Tab stop for the row; the arrow keys, Home and End move
+  between tabs. Each tab is now a `div` with `role="tab"`, not a `button`,
+  so Home and End don't scroll the page.
+- **Alert**: `info` and `success` are read out politely, waiting their
+  turn (`role="status"`); `warning` and `error` still interrupt.
+- **Contrast**, to WCAG AA: Avatar's coloured tones, unselected tabs,
+  the `danger` Button, TextField's placeholder and the icon-only close
+  buttons are darker.
+- In Windows High Contrast, Checkbox, Switch, Progress and Tabs keep
+  their shapes, in the system's own colours.
+
+### Fixed
+
+- Screen readers read a TextField's hint or error, a Checkbox's or
+  Switch's description, and a Dialog's title and description with the
+  control.
+- A TextField, Select or Switch with no `label` no longer gets an empty
+  name, which left screen readers with none at all. A TextField without
+  one is named by its `placeholder`.
+- Menu tells screen readers which item the arrow keys reach, and that its
+  button opens a menu.
+- Table no longer makes a narrow page scroll sideways when a column has
+  no label.
+
 ## 0.4.0
 
 `Switch` can be disabled. Needs spidder 0.8.0 or newer, as 0.3.0 does.
