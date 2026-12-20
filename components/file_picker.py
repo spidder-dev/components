@@ -2,9 +2,9 @@ from __future__ import annotations
 
 from typing import Callable, Optional
 
-from spidder import merge_classes, component, state, preview, div, input, span, button, img, ul, li
+from spidder import merge_classes, component, state, preview, div, input, span, button, img, ul, li, svg, path
 
-from .icon import Icon
+from .icon import ICONS, Icon
 from .progress import Progress
 from .styles import ACCENT_RING, SURFACE
 
@@ -128,7 +128,7 @@ def FileThumbnail(file: dict, size: str = "md", className: str = ""):
         children=[
             img(src=preview(file), alt="", className="size-full object-cover")
             if file_is_image(file)
-            else Icon("file", size="lg", className="size-7 stroke-[1.5]" if size == "fill" else "stroke-[1.5]"),
+            else _FileIcon("file", "size-7 stroke-[1.5]" if size == "fill" else "size-5 stroke-[1.5]"),
             None
             if file_is_image(file)
             else span(
@@ -209,12 +209,30 @@ def _FileDropArea(
 
 
 @component
+def _FileIcon(name: str, classes: str):
+    """An `Icon` drawn with classes of the pickers' own, which replace its
+    size. Given as plain classes, not a className, so an app with a picker
+    doesn't ship class merging for them."""
+    return svg(
+        view_box="0 0 24 24",
+        fill="none",
+        stroke="currentColor",
+        stroke_width="2",
+        stroke_linecap="round",
+        stroke_linejoin="round",
+        aria_hidden="true",
+        className="shrink-0 " + classes,
+        children=[path(d=ICONS.get(name, ""))],
+    )
+
+
+@component
 def _FileMessage(text: str, className: str = ""):
     """The line under a picker that says what went wrong."""
     return span(
         role="alert",
         className=merge_classes("flex items-start gap-1.5 text-xs font-medium text-red-600", className),
-        children=[Icon("error", size="sm", className="mt-px"), span(text)],
+        children=[_FileIcon("error", "size-3.5 mt-px"), span(text)],
     )
 
 
@@ -332,7 +350,9 @@ def FilePicker(
                                 className="flex flex-col gap-1.5 pt-0.5",
                                 children=[
                                     span(f"Uploading… {round(min(max(progress, 0), 100))}%", className="text-xs tabular-nums text-zinc-500"),
-                                    Progress(progress, className="[&_[role=progressbar]]:h-1"),
+                                    # The thin bar is set from a wrapper: a className on Progress
+                                    # would ship class merging to every app with a picker.
+                                    span(className="block [&_[role=progressbar]]:h-1", children=[Progress(progress)]),
                                 ],
                             )
                             if uploading
