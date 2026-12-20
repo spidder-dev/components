@@ -4,6 +4,24 @@ What changed in each release of spidder-ui on
 [PyPI](https://pypi.org/project/spidder-ui/). `pip install -U spidder-ui`
 gets the newest.
 
+## 0.5.3
+
+High Contrast mode and a link to spidder.in. Needs spidder 0.18.0 or
+newer, as 0.5.2 does.
+
+### Fixed
+
+- In Windows High Contrast mode, which drops shadows and rings, `Card`,
+  `Table`, `Alert`, `TextField`, `Select`, the filled `Button` variants,
+  `Dialog`, `Menu` and `Toast` lost their edges. They now have a border
+  there, in the mode's own text colour. Outside High Contrast nothing
+  changes (#68).
+- The PyPI page links to [spidder.in](https://spidder.in) and the
+  component docs (#70).
+
+A `Menu` picked with Enter no longer opens again at once. That fix is in
+spidder 0.18.3, not here: it works with any spidder-ui.
+
 ## 0.5.2
 
 A fix for the size of apps with a file picker. Needs spidder 0.18.0 or
