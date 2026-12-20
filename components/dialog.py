@@ -56,7 +56,7 @@ def Dialog(
                         className=merge_classes(
             "pointer-events-auto relative flex w-full flex-col gap-6 rounded-2xl bg-white p-6 "
                         "focus:outline-none "
-                        "ring-1 ring-zinc-950/10 shadow-[0_24px_64px_-16px_rgb(24_24_27/0.4)] transition duration-300 "
+                        "ring-1 ring-zinc-950/10 shadow-[0_24px_64px_-16px_rgb(24_24_27/0.4)] forced-colors:border transition duration-300 "
                         "ease-[cubic-bezier(.34,1.56,.64,1)] starting:translate-y-3 starting:scale-95 starting:opacity-0 "
                         "motion-reduce:transition-none "
                         + ("max-w-sm" if size == "sm" else "max-w-2xl" if size == "lg" else "max-w-md"), className

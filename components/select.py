@@ -26,7 +26,7 @@ def Select(value: str, options: list, on_change: Callable[[str], None], label: s
             "h-10 w-full cursor-pointer appearance-none rounded-lg bg-white pr-9 pl-3 text-sm "
                         "text-zinc-950 shadow-[0_1px_2px_rgb(24_24_27/0.05)] ring-1 ring-inset ring-zinc-950/12 "
                         "transition duration-150 hover:ring-zinc-950/20 focus:outline-4 focus:outline-offset-0 "
-                        "focus:outline-accent/10 focus:ring-accent", className
+                        "focus:outline-accent/10 focus:ring-accent forced-colors:border", className
         ),
                         children=[option(choice, value=choice, key=choice) for choice in options],
                     ),

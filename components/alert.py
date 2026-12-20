@@ -14,7 +14,7 @@ def Alert(title: str, children=None, tone: str = "info", className: str = ""):
         role="alert" if tone == "error" or tone == "warning" else "status",
         className=merge_classes(
             "relative flex gap-3.5 overflow-hidden rounded-xl bg-white p-4 text-sm ring-1 "
-        "shadow-[0_1px_2px_rgb(24_24_27/0.04)] "
+        "shadow-[0_1px_2px_rgb(24_24_27/0.04)] forced-colors:border "
         + (
             "bg-linear-to-r from-emerald-50 via-white to-white ring-emerald-600/15"
             if tone == "success"
