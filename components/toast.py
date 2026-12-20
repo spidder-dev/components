@@ -36,7 +36,7 @@ def Toast(message: str, on_close: Callable[[], None], seconds: float = 5, tone: 
             "fixed right-6 bottom-6 z-50 flex w-84 items-start gap-3 overflow-hidden rounded-2xl "
         "bg-zinc-900/95 p-4 text-sm text-white ring-1 ring-white/10 backdrop-blur-md "
         "shadow-[0_16px_40px_-12px_rgb(0_0_0/0.45)] transition duration-300 ease-[cubic-bezier(.34,1.56,.64,1)] "
-        "starting:translate-y-4 starting:scale-95 starting:opacity-0 motion-reduce:transition-none", className
+        "starting:translate-y-4 starting:scale-95 starting:opacity-0 motion-reduce:transition-none forced-colors:border", className
         ),
         children=[
             span(

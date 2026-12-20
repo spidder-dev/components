@@ -64,7 +64,7 @@ def Menu(
                 if key == "Escape" or key == "Tab"
                 else None,
                 className="absolute top-full z-50 mt-2 flex min-w-56 flex-col gap-px rounded-xl bg-white/95 p-1.5 "
-                "ring-1 ring-zinc-950/[0.08] backdrop-blur-xl "
+                "ring-1 ring-zinc-950/[0.08] backdrop-blur-xl forced-colors:border "
                 "shadow-[0_2px_6px_rgb(24_24_27/0.05),0_16px_40px_-12px_rgb(24_24_27/0.25)] transition duration-200 "
                 "ease-[cubic-bezier(.34,1.56,.64,1)] focus:outline-none starting:-translate-y-1 starting:scale-95 "
                 "starting:opacity-0 motion-reduce:transition-none "
