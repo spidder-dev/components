@@ -194,12 +194,18 @@ def Table(
                         f"{start + 1}–{end} of {len(rows)}" if end > start + 1 else f"{end} of {len(rows)}",
                         className="text-sm text-zinc-500 tabular-nums",
                     ),
-                    Pagination(
-                        current,
-                        pages,
-                        on_change=set_page,
-                        label=f"{label} pages" if label else "Table pages",
+                    # The margin is on a wrapper: a className on Pagination would
+                    # ship class merging to every app with a Table.
+                    div(
                         className="-my-1",
+                        children=[
+                            Pagination(
+                                current,
+                                pages,
+                                on_change=set_page,
+                                label=f"{label} pages" if label else "Table pages",
+                            ),
+                        ],
                     ),
                 ],
             )
