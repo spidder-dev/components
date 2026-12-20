@@ -29,6 +29,8 @@ classifiers = [
 ]
 
 [project.urls]
+Homepage = "https://spidder.in"
+Documentation = "https://spidder.in/components"
 Repository = "https://github.com/spidder-dev/components"
 Issues = "https://github.com/spidder-dev/components/issues"
 Changelog = "https://github.com/spidder-dev/components/blob/main/CHANGELOG.md"
