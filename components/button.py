@@ -23,6 +23,7 @@ def Button(
     className: str = "",
     expanded: Optional[bool] = None,
     popup: str = "",
+    id: str = "",
 ):
     """A button. `variant` is "primary", "secondary", "soft", "ghost",
     "danger" or "beam" (light travels round its border: for the one action
@@ -35,8 +36,12 @@ def Button(
     it is showing (`expanded=open`), and `popup` what it opens: "menu",
     "listbox" or "dialog". Screen readers announce both.
 
+    `id` is the button's id, for `focus(id)`: after a dialog closes or an
+    edit is cancelled, focus can go back to the button that started it.
+
     Primary and danger buttons catch a sweep of light on hover."""
     return button(
+        id=id if id else None,
         type=type,
         disabled=disabled or loading,
         aria_busy="true" if loading else None,
