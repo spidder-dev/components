@@ -4,6 +4,28 @@ What changed in each release of spidder-ui on
 [PyPI](https://pypi.org/project/spidder-ui/). `pip install -U spidder-ui`
 gets the newest.
 
+## 0.6.0
+
+`TextField` can take part in a form that checks its fields well. Needs
+spidder 0.18.0 or newer, as 0.5.3 does.
+
+### Added
+
+- **`TextField(..., id="signup-email")`** sets the box's id, so a form
+  can move the keyboard to its first field with an error with
+  `focus("signup-email")`. The hint's and error's ids follow it, so
+  screen readers still read them. Without one, the id is generated as
+  before (#73).
+- **`TextField(..., autocomplete="email")`** tells the browser what the
+  box holds, so autofill and password managers offer the right things:
+  `"name"`, `"email"`, `"tel"`, `"username"`, `"current-password"`,
+  `"new-password"`, `"one-time-code"`, or `"off"` (#73).
+- **`TextField(..., on_blur=...)`** runs when the person leaves the box,
+  for checking a field once it's filled in rather than at every
+  keystroke (#73).
+
+A field that uses none of them is unchanged.
+
 ## 0.5.3
 
 High Contrast mode and a link to spidder.in. Needs spidder 0.18.0 or
