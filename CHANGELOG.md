@@ -4,6 +4,17 @@ What changed in each release of spidder-ui on
 [PyPI](https://pypi.org/project/spidder-ui/). `pip install -U spidder-ui`
 gets the newest.
 
+## 0.8.0
+
+`Button` can be named, so focus can move to it. Needs spidder 0.18.0 or
+newer, as 0.7.0 does.
+
+### Added
+
+- `Button(..., id="save")`: an `id` for the button, so `focus("save")`
+  can move focus to it, or a test can find it. A button without one is
+  unchanged (#79).
+
 ## 0.7.0
 
 Icons for app shells: sidebars, dashboards and menus. Needs spidder 0.18.0
