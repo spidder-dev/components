@@ -4,6 +4,23 @@ What changed in each release of spidder-ui on
 [PyPI](https://pypi.org/project/spidder-ui/). `pip install -U spidder-ui`
 gets the newest.
 
+## 0.7.0
+
+Icons for app shells: sidebars, dashboards and menus. Needs spidder 0.18.0
+or newer, as 0.6.0 does.
+
+### Added
+
+- Icons: `users`, `home`, `folder`, `chart`, `help`, `log-out`,
+  `panel-left` (a sidebar toggle), `trending-up`, `trending-down` and
+  `clock`, drawn on the same 24-unit grid and 2-unit stroke as the rest
+  (#76).
+
+### Changed
+
+- An app that uses `Icon`, or a component that does, is about 0.3 KB
+  larger, gzipped: the set ships whole with it.
+
 ## 0.6.0
 
 `TextField` can take part in a form that checks its fields well. Needs
