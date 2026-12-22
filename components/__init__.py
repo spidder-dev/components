@@ -12,8 +12,8 @@ each, and contributions are welcome there.
 
 Components: Button, Badge, Avatar, Card, Stack, Icon, TextField, Textarea, Checkbox, RadioGroup,
 Switch, Slider, Select, Combobox, Tabs, Alert, Spinner, Skeleton, Progress, Toast, Tooltip, AsyncView,
-Dialog, DatePicker, Drawer and DrawerFooter, Accordion, Menu, Table and TableCell, Pagination, FilePicker, MultiFilePicker and
-FileThumbnail.
+Dialog, DatePicker, Drawer and DrawerFooter, Accordion, Menu, Table and TableCell, Pagination, FilePicker, MultiFilePicker,
+FileThumbnail and AudioPlayer.
 
 The look: zinc greys with one accent colour (near-black unless you set
 `accent` under `[tool.spidder]`), surfaces lifted by a

@@ -10,6 +10,7 @@ from spidder import a, aside, code, component, div, h1, h2, header, main, nav, p
 
 from previews.alert import AlertDemo
 from previews.async_view import AsyncViewDemo
+from previews.audio_player import AudioPlayerDemo
 from previews.avatar import AvatarDemo
 from previews.badge import BadgeDemo
 from previews.button import ButtonDemo
@@ -71,6 +72,7 @@ PAGES = [
     {"title": "Table", "file": "table"},
     {"title": "Pagination", "file": "pagination"},
     {"title": "FilePicker", "file": "file_picker"},
+    {"title": "AudioPlayer", "file": "audio_player"},
 ]
 
 
@@ -166,6 +168,7 @@ def Playground():
                     Preview("Table", "table", children=[TableDemo()]),
                     Preview("Pagination", "pagination", children=[PaginationDemo()]),
                     Preview("FilePicker", "file_picker", children=[FilePickerDemo()]),
+                    Preview("AudioPlayer", "audio_player", children=[AudioPlayerDemo()]),
                 ],
             ),
         ],
