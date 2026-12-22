@@ -4,6 +4,40 @@ What changed in each release of spidder-ui on
 [PyPI](https://pypi.org/project/spidder-ui/). `pip install -U spidder-ui`
 gets the newest.
 
+## 0.9.0
+
+Images, audio and video: `Image`, `AudioPlayer` and `VideoPlayer`, and four
+media icons. Needs spidder 0.20.0 or newer, the first that plays a video or
+an audio from state: `pip install -U spidder spidder-ui`.
+
+### Added
+
+- `Image(src, alt, ...)`: an image with a shimmering placeholder while it
+  loads, a fade in, and a quiet fallback with an icon if it can't be
+  loaded. `ratio=` ("square", "video", "photo", "portrait") or
+  `width=`/`height=` give the box its shape before the image arrives, so
+  the page doesn't jump. `fit=`, `srcset=`, `sizes=`, `lazy=`, `caption=`
+  (a figure with the caption below) and `fallback=` are optional (#82).
+- `AudioPlayer(src, title=..., subtitle=...)`: a compact player for one
+  sound, with a play button in the accent, a seek bar with the time, and
+  mute. `autoplay=` and `on_ended=` make a playlist: give each track a
+  `key` so it starts fresh (#83).
+- `VideoPlayer(src, poster=..., title=..., captions=..., chapters=...)`: a
+  video with controls of its own laid over the picture: play and pause,
+  skip 10 seconds, mute and volume, the time, and speed. `chapters=` splits
+  the seek bar into segments and adds a list of chapters to jump to.
+  Space, K, the arrow keys and M work with the video focused. The controls
+  follow the player's own width, so it fits a phone, and on a touch screen
+  they stay visible while it plays (#84).
+- `Icon` gains `play`, `pause`, `volume` and `volume-off`, 41 icons in
+  all (#83).
+
+### Changed
+
+- **Needs spidder 0.20.0 or newer.** 0.8.0 needed 0.18.0. `Image` needs
+  0.19.0's `figure` and `srcset`, and the players need 0.20.0's playback
+  from state and media event values.
+
 ## 0.8.0
 
 `Button` can be named, so focus can move to it. Needs spidder 0.18.0 or
