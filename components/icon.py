@@ -42,6 +42,10 @@ ICONS = {
     "image": "M5 4h14a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1zM4 16l4.5-4.5 3.5 3.5 2.5-2.5L20 18M15.5 8.5v.01",
     "more": "M5 12h.01M12 12h.01M19 12h.01",
     "calendar": "M4 6h16v14H4zM4 10h16M8 3v4M16 3v4",
+    "play": "M7 4.5v15l12-7.5z",
+    "pause": "M6.5 5h3.5v14H6.5zM14 5h3.5v14H14z",
+    "volume": "M11 5L6 9H3v6h3l5 4zM15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13",
+    "volume-off": "M11 5L6 9H3v6h3l5 4zM16 9.5l5 5M21 9.5l-5 5",
 }
 
 
@@ -52,7 +56,8 @@ def Icon(name: str, size: str = "md", className: str = ""):
     arrow-right, info, success, warning, error, search, mail, user, users,
     settings, home, folder, chart, help, log-out, panel-left, trending-up,
     trending-down, clock, edit, copy, trash, download, upload, file, image,
-    more, calendar. `size` is "sm", "md" or "lg"."""
+    more, calendar, play, pause, volume, volume-off. `size` is "sm", "md" or
+    "lg"."""
     return svg(
         view_box="0 0 24 24",
         fill="none",
