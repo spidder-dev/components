@@ -59,6 +59,7 @@ ORDER = [
     "pagination",
     "table",
     "file_picker",
+    "audio_player",
     "video_player",
 ]
 
