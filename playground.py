@@ -40,6 +40,7 @@ from previews.text_field import TextFieldDemo
 from previews.textarea import TextareaDemo
 from previews.toast import ToastDemo
 from previews.tooltip import TooltipDemo
+from previews.video_player import VideoPlayerDemo
 
 # The side menu: (title, file), in the order the page shows them.
 PAGES = [
@@ -75,6 +76,7 @@ PAGES = [
     {"title": "Pagination", "file": "pagination"},
     {"title": "FilePicker", "file": "file_picker"},
     {"title": "AudioPlayer", "file": "audio_player"},
+    {"title": "VideoPlayer", "file": "video_player"},
 ]
 
 
@@ -172,6 +174,7 @@ def Playground():
                     Preview("Pagination", "pagination", children=[PaginationDemo()]),
                     Preview("FilePicker", "file_picker", children=[FilePickerDemo()]),
                     Preview("AudioPlayer", "audio_player", children=[AudioPlayerDemo()]),
+                    Preview("VideoPlayer", "video_player", children=[VideoPlayerDemo()]),
                 ],
             ),
         ],
