@@ -8,9 +8,11 @@ from .icon import Icon
 
 
 @component
-def Select(value: str, options: list, on_change: Callable[[str], None], label: str = "", className: str = ""):
+def Select(value: str, options: list, on_change: Callable[[str], None], label: str = "", placeholder: str = "", className: str = ""):
     """A drop-down of `options`, a list of strings. `on_change` receives the
-    option picked."""
+    option picked. `placeholder` is shown while `value` is `""`, and can't be
+    picked itself."""
+    entries = ([""] + options) if placeholder else options
     return label(
         className="group/field flex flex-col gap-1.5",
         children=[
@@ -24,11 +26,20 @@ def Select(value: str, options: list, on_change: Callable[[str], None], label: s
                         on_change=on_change,
                         className=merge_classes(
             "h-10 w-full cursor-pointer appearance-none rounded-lg bg-white pr-9 pl-3 text-sm "
-                        "text-zinc-950 shadow-[0_1px_2px_rgb(24_24_27/0.05)] ring-1 ring-inset ring-zinc-950/12 "
+                        + ("text-zinc-500 " if placeholder and value == "" else "text-zinc-950 ") +
+                        "shadow-[0_1px_2px_rgb(24_24_27/0.05)] ring-1 ring-inset ring-zinc-950/12 "
                         "transition duration-150 hover:ring-zinc-950/20 focus:outline-4 focus:outline-offset-0 "
                         "focus:outline-accent/10 focus:ring-accent forced-colors:border", className
         ),
-                        children=[option(choice, value=choice, key=choice) for choice in options],
+                        children=[
+                            option(
+                                placeholder if choice == "" else choice,
+                                value=choice,
+                                disabled=choice == "",
+                                key=choice,
+                            )
+                            for choice in entries
+                        ],
                     ),
                     span(
                         className="pointer-events-none absolute right-2.5 text-zinc-400 transition-colors "
