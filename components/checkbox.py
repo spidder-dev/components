@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from typing import Callable
 
-from spidder import merge_classes, component, input, span
+from spidder import merge_classes, component, input, span, unique_id
 
 from .icon import Icon
 
@@ -12,7 +12,9 @@ def Checkbox(checked: bool, on_change: Callable[[bool], None], label: str, descr
     """A checkbox with its label, and an optional description under it.
     Clicking anywhere on it toggles it; it is a real checkbox underneath, so
     keyboards and forms treat it as one.
-    `disabled` locks it as it is: it is dimmed, and neither mouse nor keyboard can toggle it."""
+    `disabled` locks it as it is: it is dimmed, and neither mouse nor keyboard can toggle it.
+    Screen readers read the description after the label."""
+    box = unique_id("checkbox")
     return label(
         className=merge_classes(
             "group flex w-fit items-start gap-3 select-none "
@@ -24,6 +26,7 @@ def Checkbox(checked: bool, on_change: Callable[[bool], None], label: str, descr
                 type="checkbox",
                 checked=checked,
                 aria_label=label,
+                aria_describedby=f"{box}-description" if description else None,
                 disabled=disabled,
                 on_change=on_change,
                 className="peer sr-only",
@@ -55,7 +58,7 @@ def Checkbox(checked: bool, on_change: Callable[[bool], None], label: str, descr
                 className="flex flex-col gap-0.5",
                 children=[
                     span(label, className="text-sm font-medium text-zinc-900"),
-                    span(description, className="text-sm text-zinc-500") if description else None,
+                    span(description, id=f"{box}-description", className="text-sm text-zinc-500") if description else None,
                 ],
             ),
         ],

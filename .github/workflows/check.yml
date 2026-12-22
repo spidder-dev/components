@@ -45,7 +45,7 @@ jobs:
           print(f"spidder_ui holds all {len(names)} components")
           PY
 
-  # The oldest versions pyproject.toml promises: spidder 0.8.0 and Python
+  # The oldest versions pyproject.toml promises: spidder 0.20.0 and Python
   # 3.10. A component that uses something newer fails here.
   oldest:
     runs-on: ubuntu-latest
@@ -54,8 +54,25 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.10"
-      - run: pip install "spidder==0.8.0"
+      - run: pip install "spidder==0.20.0"
       - run: python tools/check.py
+
+  # Accessibility: axe-core, ids, a visible focus on every Tab stop, and
+  # reflow at 320 px, over the playground in Chrome. See tools/a11y/check.mjs.
+  a11y:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: pip install spidder
+      - run: spidder build --out-dir build/a11y
+      - run: npm ci --prefix tools/a11y
+      - run: node tools/a11y/check.mjs build/a11y
 
   # Undefined names, unused imports and syntax errors.
   lint:

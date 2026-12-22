@@ -10,49 +10,73 @@ from spidder import a, aside, code, component, div, h1, h2, header, main, nav, p
 
 from previews.alert import AlertDemo
 from previews.async_view import AsyncViewDemo
+from previews.audio_player import AudioPlayerDemo
 from previews.avatar import AvatarDemo
 from previews.badge import BadgeDemo
 from previews.button import ButtonDemo
 from previews.card import CardDemo
 from previews.checkbox import CheckboxDemo
+from previews.radio_group import RadioGroupDemo
 from previews.dialog import DialogDemo
+from previews.date_picker import DatePickerDemo
+from previews.drawer import DrawerDemo
+from previews.accordion import AccordionDemo
 from previews.file_picker import FilePickerDemo
 from previews.icon import IconDemo
+from previews.image import ImageDemo
 from previews.menu import MenuDemo
 from previews.progress import ProgressDemo
 from previews.select import SelectDemo
+from previews.combobox import ComboboxDemo
 from previews.skeleton import SkeletonDemo
 from previews.spinner import SpinnerDemo
 from previews.stack import StackDemo
 from previews.switch import SwitchDemo
+from previews.slider import SliderDemo
 from previews.table import TableDemo
+from previews.pagination import PaginationDemo
 from previews.tabs import TabsDemo
 from previews.text_field import TextFieldDemo
+from previews.textarea import TextareaDemo
 from previews.toast import ToastDemo
+from previews.tooltip import TooltipDemo
+from previews.video_player import VideoPlayerDemo
 
 # The side menu: (title, file), in the order the page shows them.
 PAGES = [
     {"title": "Button", "file": "button"},
     {"title": "Badge", "file": "badge"},
     {"title": "Avatar", "file": "avatar"},
+    {"title": "Image", "file": "image"},
     {"title": "Icon", "file": "icon"},
     {"title": "Card", "file": "card"},
     {"title": "Stack", "file": "stack"},
     {"title": "TextField", "file": "text_field"},
+    {"title": "Textarea", "file": "textarea"},
     {"title": "Checkbox", "file": "checkbox"},
+    {"title": "RadioGroup", "file": "radio_group"},
     {"title": "Switch", "file": "switch"},
+    {"title": "Slider", "file": "slider"},
     {"title": "Select", "file": "select"},
+    {"title": "Combobox", "file": "combobox"},
     {"title": "Tabs", "file": "tabs"},
     {"title": "Alert", "file": "alert"},
     {"title": "Toast", "file": "toast"},
+    {"title": "Tooltip", "file": "tooltip"},
     {"title": "Spinner", "file": "spinner"},
     {"title": "Skeleton", "file": "skeleton"},
     {"title": "Progress", "file": "progress"},
     {"title": "AsyncView", "file": "async_view"},
     {"title": "Dialog", "file": "dialog"},
+    {"title": "DatePicker", "file": "date_picker"},
+    {"title": "Drawer", "file": "drawer"},
+    {"title": "Accordion", "file": "accordion"},
     {"title": "Menu", "file": "menu"},
     {"title": "Table", "file": "table"},
+    {"title": "Pagination", "file": "pagination"},
     {"title": "FilePicker", "file": "file_picker"},
+    {"title": "AudioPlayer", "file": "audio_player"},
+    {"title": "VideoPlayer", "file": "video_player"},
 ]
 
 
@@ -121,24 +145,36 @@ def Playground():
                     Preview("Button", "button", children=[ButtonDemo()]),
                     Preview("Badge", "badge", children=[BadgeDemo()]),
                     Preview("Avatar", "avatar", children=[AvatarDemo()]),
+                    Preview("Image", "image", children=[ImageDemo()]),
                     Preview("Icon", "icon", children=[IconDemo()]),
                     Preview("Card", "card", children=[CardDemo()]),
                     Preview("Stack", "stack", children=[StackDemo()]),
                     Preview("TextField", "text_field", children=[TextFieldDemo()]),
+                    Preview("Textarea", "textarea", children=[TextareaDemo()]),
                     Preview("Checkbox", "checkbox", children=[CheckboxDemo()]),
+                    Preview("RadioGroup", "radio_group", children=[RadioGroupDemo()]),
                     Preview("Switch", "switch", children=[SwitchDemo()]),
+                    Preview("Slider", "slider", children=[SliderDemo()]),
                     Preview("Select", "select", children=[SelectDemo()]),
+                    Preview("Combobox", "combobox", children=[ComboboxDemo()]),
                     Preview("Tabs", "tabs", children=[TabsDemo()]),
                     Preview("Alert", "alert", children=[AlertDemo()]),
                     Preview("Toast", "toast", children=[ToastDemo()]),
+                    Preview("Tooltip", "tooltip", children=[TooltipDemo()]),
                     Preview("Spinner", "spinner", children=[SpinnerDemo()]),
                     Preview("Skeleton", "skeleton", children=[SkeletonDemo()]),
                     Preview("Progress", "progress", children=[ProgressDemo()]),
                     Preview("AsyncView", "async_view", children=[AsyncViewDemo()]),
                     Preview("Dialog", "dialog", children=[DialogDemo()]),
+                    Preview("DatePicker", "date_picker", children=[DatePickerDemo()]),
+                    Preview("Drawer", "drawer", children=[DrawerDemo()]),
+                    Preview("Accordion", "accordion", children=[AccordionDemo()]),
                     Preview("Menu", "menu", children=[MenuDemo()]),
                     Preview("Table", "table", children=[TableDemo()]),
+                    Preview("Pagination", "pagination", children=[PaginationDemo()]),
                     Preview("FilePicker", "file_picker", children=[FilePickerDemo()]),
+                    Preview("AudioPlayer", "audio_player", children=[AudioPlayerDemo()]),
+                    Preview("VideoPlayer", "video_player", children=[VideoPlayerDemo()]),
                 ],
             ),
         ],
