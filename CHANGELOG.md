@@ -4,6 +4,18 @@ What changed in each release of spidder-ui on
 [PyPI](https://pypi.org/project/spidder-ui/). `pip install -U spidder-ui`
 gets the newest.
 
+## 0.9.2
+
+A fix for `Select`'s placeholder. Needs spidder 0.20.0 or newer, as 0.9.1
+does.
+
+### Fixed
+
+- `Select(..., placeholder=...)` showed an empty box instead of its
+  placeholder in 0.9.1. The placeholder option lost its `value=""`, so the
+  select matched no option. It now shows the placeholder, muted, until
+  something is picked (#95).
+
 ## 0.9.1
 
 A placeholder for `Select`, a close button for `Alert`, and five more
