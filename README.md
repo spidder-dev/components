@@ -8,7 +8,7 @@
 <h3 align="center">spidder-ui: the components of spidder, written in Python</h3>
 
 <p align="center">
-  Twenty-four components, from <code>Button</code> to <code>Table</code> and <code>FilePicker</code>, for apps built with
+  Thirty-seven components, from <code>Button</code> to <code>Table</code> and <code>DatePicker</code>, for apps built with
   <a href="https://pypi.org/project/spidder/">spidder</a>, the framework that compiles Python into web UIs.
 </p>
 
@@ -82,11 +82,12 @@ spidder dev app.py      # serves it at http://127.0.0.1:8000, and reloads as you
 
 | | |
 |---|---|
-| **Actions** | `Button` (six variants, icons, three sizes and a loading state) · `Menu` (a button that opens a list of actions, driven by the keyboard) |
-| **Forms** | `TextField` · `Select` · `Checkbox` · `Switch` |
-| **Layout** | `Card` · `Stack` · `Tabs` · `Dialog` (a modal window that keeps focus inside it) |
+| **Actions** | `Button` (six variants, icons, three sizes and a loading state) · `Menu` (a button that opens a list of actions, driven by the keyboard) · `Tooltip` |
+| **Forms** | `TextField` · `Textarea` · `Select` · `Combobox` (type to find an option) · `Checkbox` · `RadioGroup` · `Switch` · `Slider` · `DatePicker` (a calendar, driven by the keyboard) |
+| **Layout** | `Card` · `Stack` · `Tabs` · `Accordion` · `Dialog` (a modal window that keeps focus inside it) · `Drawer` (a panel from the edge of the screen) · `DrawerFooter` |
 | **Files** | `FilePicker` (one file, chosen or dropped, shown with its picture) · `MultiFilePicker` (several, as a list or a photo grid, with type, size and count limits and upload progress) · `FileThumbnail` |
-| **Data** | `Table` (sortable columns, avatars and badges in cells, or your own elements with `cell=`) · `TableCell` · `Badge` · `Avatar` · `Icon` (27 icons) |
+| **Data** | `Table` (sortable columns, avatars and badges in cells, or your own elements with `cell=`) · `TableCell` · `Pagination` · `Badge` · `Avatar` · `Icon` (41 icons) |
+| **Media** | `Image` (a placeholder while it loads, a fade in, and a fallback if it can't be loaded) · `AudioPlayer` (play, seek and mute, for one sound or a playlist) · `VideoPlayer` (its own controls over the video, chapters, captions and keyboard control) |
 | **Feedback** | `Alert` · `Toast` · `Progress` · `Spinner` · `Skeleton` · `AsyncView` (loading, error and retry, for data you fetch) |
 
 Every component's docstring says what each prop does, so your editor shows it as you type. The [`previews/`](https://github.com/spidder-dev/components/tree/main/previews) folder has a small app for each component, showing what it can do.
@@ -114,7 +115,7 @@ Button("Save", className="bg-emerald-600 rounded-full")    # a green pill
 pip install -U spidder-ui
 ```
 
-Apps import the components as `spidder.ui` or `spidder_ui`; both are the same module. spidder-ui 0.4.0 needs spidder 0.8.0 or newer; to upgrade both, `pip install -U spidder spidder-ui`. What changed in each release is in the [changelog](https://github.com/spidder-dev/components/blob/main/CHANGELOG.md).
+Apps import the components as `spidder.ui` or `spidder_ui`; both are the same module. spidder-ui 0.9.0 needs spidder 0.20.0 or newer; to upgrade both, `pip install -U spidder spidder-ui`. What changed in each release is in the [changelog](https://github.com/spidder-dev/components/blob/main/CHANGELOG.md).
 
 ## Contributing
 

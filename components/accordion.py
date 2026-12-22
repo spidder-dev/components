@@ -35,7 +35,7 @@ def Accordion(
         children=[
             div(
                 className=(
-                    "rounded-2xl forced-colors:border " + SURFACE
+                    "rounded-2xl " + SURFACE
                     if cards
                     else "border-b border-zinc-950/[0.08] last:border-b-0"
                 ),

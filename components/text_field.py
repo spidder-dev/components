@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from typing import Callable
+from typing import Callable, Optional
 
 from spidder import merge_classes, component, div, input, span, unique_id
 
@@ -17,16 +17,27 @@ def TextField(
     hint: str = "",
     error: str = "",
     icon: str = "",
+    id: str = "",
+    autocomplete: str = "",
+    on_blur: Optional[Callable[[], None]] = None,
     className: str = "",
 ):
     """A text box with an optional label, hint and leading `icon`. `on_input`
     receives the text on every keystroke. `error` shows the box in red with
     the message under it, in place of the hint.
 
+    `id` is the box's id, for `focus(id)`: a form can move the keyboard to
+    its first field with an error. `autocomplete` tells the browser what the
+    box holds, so it can offer what it knows: `"name"`, `"email"`, `"tel"`,
+    `"username"`, `"current-password"`, `"new-password"`, `"one-time-code"`,
+    or `"off"`. `on_blur` runs when the box loses focus, for checking a
+    field once the person has left it rather than at every keystroke.
+
     Without a `label`, screen readers name the box by its `placeholder`:
     give it one or the other. They read the hint, or the error, after the
     name."""
-    field = unique_id("field")
+    generated = unique_id("field")
+    field = id if id else generated
     return label(
         className="group/field flex flex-col gap-1.5",
         children=[
@@ -42,16 +53,19 @@ def TextField(
                     if icon
                     else None,
                     input(
+                        id=id if id else None,
                         type=type,
                         value=value,
+                        autocomplete=autocomplete if autocomplete else None,
                         placeholder=placeholder,
                         aria_label=label if label else placeholder if placeholder else None,
                         aria_invalid="true" if error else None,
                         aria_describedby=f"{field}-error" if error else f"{field}-hint" if hint else None,
                         on_input=on_input,
+                        on_blur=on_blur,
                         className=merge_classes(
             "h-10 w-full rounded-lg bg-white px-3 text-sm text-zinc-950 "
-                        "shadow-[0_1px_2px_rgb(24_24_27/0.05)] ring-1 ring-inset transition duration-150 "
+                        "shadow-[0_1px_2px_rgb(24_24_27/0.05)] ring-1 ring-inset transition duration-150 forced-colors:border "
                         "placeholder:text-zinc-500 focus:outline-4 focus:outline-offset-0 "
                         + ("pl-9.5 " if icon else "")
                         + (

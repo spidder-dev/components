@@ -10,6 +10,7 @@ from spidder import a, aside, code, component, div, h1, h2, header, main, nav, p
 
 from previews.alert import AlertDemo
 from previews.async_view import AsyncViewDemo
+from previews.audio_player import AudioPlayerDemo
 from previews.avatar import AvatarDemo
 from previews.badge import BadgeDemo
 from previews.button import ButtonDemo
@@ -22,6 +23,7 @@ from previews.drawer import DrawerDemo
 from previews.accordion import AccordionDemo
 from previews.file_picker import FilePickerDemo
 from previews.icon import IconDemo
+from previews.image import ImageDemo
 from previews.menu import MenuDemo
 from previews.progress import ProgressDemo
 from previews.select import SelectDemo
@@ -38,12 +40,14 @@ from previews.text_field import TextFieldDemo
 from previews.textarea import TextareaDemo
 from previews.toast import ToastDemo
 from previews.tooltip import TooltipDemo
+from previews.video_player import VideoPlayerDemo
 
 # The side menu: (title, file), in the order the page shows them.
 PAGES = [
     {"title": "Button", "file": "button"},
     {"title": "Badge", "file": "badge"},
     {"title": "Avatar", "file": "avatar"},
+    {"title": "Image", "file": "image"},
     {"title": "Icon", "file": "icon"},
     {"title": "Card", "file": "card"},
     {"title": "Stack", "file": "stack"},
@@ -71,6 +75,8 @@ PAGES = [
     {"title": "Table", "file": "table"},
     {"title": "Pagination", "file": "pagination"},
     {"title": "FilePicker", "file": "file_picker"},
+    {"title": "AudioPlayer", "file": "audio_player"},
+    {"title": "VideoPlayer", "file": "video_player"},
 ]
 
 
@@ -139,6 +145,7 @@ def Playground():
                     Preview("Button", "button", children=[ButtonDemo()]),
                     Preview("Badge", "badge", children=[BadgeDemo()]),
                     Preview("Avatar", "avatar", children=[AvatarDemo()]),
+                    Preview("Image", "image", children=[ImageDemo()]),
                     Preview("Icon", "icon", children=[IconDemo()]),
                     Preview("Card", "card", children=[CardDemo()]),
                     Preview("Stack", "stack", children=[StackDemo()]),
@@ -166,6 +173,8 @@ def Playground():
                     Preview("Table", "table", children=[TableDemo()]),
                     Preview("Pagination", "pagination", children=[PaginationDemo()]),
                     Preview("FilePicker", "file_picker", children=[FilePickerDemo()]),
+                    Preview("AudioPlayer", "audio_player", children=[AudioPlayerDemo()]),
+                    Preview("VideoPlayer", "video_player", children=[VideoPlayerDemo()]),
                 ],
             ),
         ],

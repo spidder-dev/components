@@ -35,6 +35,7 @@ ORDER = [
     "button",
     "badge",
     "avatar",
+    "image",
     "card",
     "stack",
     "text_field",
@@ -58,6 +59,8 @@ ORDER = [
     "pagination",
     "table",
     "file_picker",
+    "audio_player",
+    "video_player",
 ]
 
 # The modules a component may import from, besides the other files here.
