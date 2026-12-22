@@ -12,9 +12,11 @@
 // 2. every id is used once, and every aria-labelledby, aria-describedby,
 //    aria-controls, aria-activedescendant and label `for` names an element
 //    that is on the page;
-// 3. each stop of the Tab key shows that it has the focus: the page looks
+// 3. every select shows an option: one with none selected is a blank box,
+//    as Select's placeholder was in 0.9.1 (#95);
+// 4. each stop of the Tab key shows that it has the focus: the page looks
 //    different with the focus there than without it;
-// 4. the page fits 320 px without scrolling sideways (WCAG 1.4.10).
+// 5. the page fits 320 px without scrolling sideways (WCAG 1.4.10).
 //
 // What it can't judge: text on a gradient (axe leaves it "incomplete"), what
 // a real screen reader says, and the arrow keys inside each component.
@@ -108,7 +110,17 @@ try {
   for (const ref of ids.missing) fail(`${ref} names no element`);
   if (!ids.twice.length && !ids.missing.length) ok(`${ids.count} ids, each used once, and every reference finds its element`);
 
-  console.log("\n3. Every Tab stop shows that it has the focus");
+  console.log("\n3. Every select shows an option");
+  const selects = await page.evaluate(() =>
+    [...document.querySelectorAll("select")].map((el) => ({
+      name: `${el.closest("section[id]")?.id ?? "(page)"}: <select> ${el.getAttribute("aria-label") ?? ""}`.trim(),
+      blank: el.selectedIndex === -1,
+    })),
+  );
+  for (const s of selects.filter((s) => s.blank)) fail(`${s.name} has no option selected, so it shows an empty box`);
+  if (!selects.some((s) => s.blank)) ok(`all ${selects.length} selects show an option`);
+
+  console.log("\n4. Every Tab stop shows that it has the focus");
   const shot = async (clip) => PNG.sync.read(Buffer.from(await page.screenshot({ clip, captureBeyondViewport: true })));
   const differs = (a, b) => a.data.length !== b.data.length || !a.data.equals(b.data);
   const seen = new Set();
@@ -151,7 +163,7 @@ try {
   if (stops === 0) fail("the Tab key reaches nothing");
   else if (!failures.some((f) => f.startsWith("no visible focus"))) ok(`focus is visible on all ${stops} stops`);
 
-  console.log("\n4. The page fits 320 px");
+  console.log("\n5. The page fits 320 px");
   await page.setViewport({ width: 320, height: 800 });
   await wait(300);
   const width = await page.evaluate(() => document.documentElement.scrollWidth);
