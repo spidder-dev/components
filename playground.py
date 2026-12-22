@@ -22,6 +22,7 @@ from previews.drawer import DrawerDemo
 from previews.accordion import AccordionDemo
 from previews.file_picker import FilePickerDemo
 from previews.icon import IconDemo
+from previews.image import ImageDemo
 from previews.menu import MenuDemo
 from previews.progress import ProgressDemo
 from previews.select import SelectDemo
@@ -44,6 +45,7 @@ PAGES = [
     {"title": "Button", "file": "button"},
     {"title": "Badge", "file": "badge"},
     {"title": "Avatar", "file": "avatar"},
+    {"title": "Image", "file": "image"},
     {"title": "Icon", "file": "icon"},
     {"title": "Card", "file": "card"},
     {"title": "Stack", "file": "stack"},
@@ -139,6 +141,7 @@ def Playground():
                     Preview("Button", "button", children=[ButtonDemo()]),
                     Preview("Badge", "badge", children=[BadgeDemo()]),
                     Preview("Avatar", "avatar", children=[AvatarDemo()]),
+                    Preview("Image", "image", children=[ImageDemo()]),
                     Preview("Icon", "icon", children=[IconDemo()]),
                     Preview("Card", "card", children=[CardDemo()]),
                     Preview("Stack", "stack", children=[StackDemo()]),
