@@ -1,15 +1,21 @@
 from __future__ import annotations
 
-from spidder import merge_classes, component, div, span
+from typing import Callable, Optional
+
+from spidder import merge_classes, button, component, div, span
 
 from .icon import Icon
+from .styles import ACCENT_RING
 
 
 @component
-def Alert(title: str, children=None, tone: str = "info", className: str = ""):
+def Alert(title: str, children=None, tone: str = "info", on_close: Optional[Callable[[], None]] = None, className: str = ""):
     """A message box with an icon. `tone` is "info", "success", "warning" or
     "error". Screen readers read an error or a warning out as soon as it
-    appears, interrupting; an info or success message waits its turn."""
+    appears, interrupting; an info or success message waits its turn. When
+    `on_close` is given, a close button sits in the top-right corner and runs
+    `on_close` on a click; the app decides whether to hide the alert, so the
+    alert keeps no state of its own."""
     return div(
         role="alert" if tone == "error" or tone == "warning" else "status",
         className=merge_classes(
@@ -52,11 +58,21 @@ def Alert(title: str, children=None, tone: str = "info", className: str = ""):
                 children=[Icon(tone if tone == "success" or tone == "warning" or tone == "error" else "info")],
             ),
             div(
-                className="flex flex-col gap-1 pt-1",
+                className="flex flex-col gap-1 pt-1" + (" pr-8" if on_close else ""),
                 children=[
                     span(title, className="font-semibold text-zinc-950"),
                     div(children, className="text-zinc-600"),
                 ],
             ),
+            button(
+                type="button",
+                aria_label="Dismiss",
+                on_click=on_close,
+                className="absolute top-3 right-3 cursor-pointer rounded-md p-1 text-zinc-500 transition hover:text-zinc-700 "
+                + ACCENT_RING,
+                children=[Icon("x", size="sm")],
+            )
+            if on_close
+            else None,
         ],
     )
