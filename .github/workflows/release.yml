@@ -1,15 +1,27 @@
-# Build spidder-ui and publish it to PyPI when a version tag is pushed
-# (git tag v0.1.0 && git push origin v0.1.0).
+# Build spidder-ui and publish it to PyPI, when a version that hasn't been
+# released reaches main.
+#
+# A release is a pull request that sets the new version in pyproject.toml and
+# adds its section to CHANGELOG.md. Once it merges and `check` passes on main,
+# this workflow sees there is no tag v<version> yet. It builds the package,
+# publishes it, then creates the tag and the GitHub release, with that
+# CHANGELOG section as the notes. A merge that doesn't change the version
+# publishes nothing.
+#
+# Pushing a tag by hand (git tag v0.3.2 && git push origin v0.3.2) still
+# publishes that version. Running it from the Actions tab (Actions > release >
+# Run workflow) builds and checks the package without publishing anything.
 #
 # Publishing uses PyPI's trusted publishing: no token is stored here. On PyPI,
 # this repository is the publisher for spidder-ui: owner spidder-dev,
 # repository components, workflow release.yml, environment pypi.
-#
-# Running it by hand (Actions > release > Run workflow) builds and checks the
-# package without publishing anything.
 name: release
 
 on:
+  workflow_run:
+    workflows: [check]
+    types: [completed]
+    branches: [main]
   push:
     tags: ["v*"]
   workflow_dispatch:
@@ -17,25 +29,75 @@ on:
 permissions:
   contents: read
 
+# One release at a time; a second waits rather than cancelling the first.
+concurrency:
+  group: release
+  cancel-in-progress: false
+
 jobs:
+  # Which commit and version, and whether to build and publish them.
+  version:
+    # After `check`: only a passing run for a push to main.
+    if: >-
+      github.event_name != 'workflow_run' ||
+      (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
+    runs-on: ubuntu-latest
+    outputs:
+      sha: ${{ steps.decide.outputs.sha }}
+      version: ${{ steps.decide.outputs.version }}
+      build: ${{ steps.decide.outputs.build }}
+      publish: ${{ steps.decide.outputs.publish }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+      - id: decide
+        run: |
+          version="$(grep -m1 '^version' pyproject.toml | cut -d'"' -f2)"
+          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          case "$GITHUB_EVENT_NAME" in
+            workflow_run)
+              if git ls-remote --exit-code --tags origin "refs/tags/v$version" > /dev/null; then
+                echo "spidder-ui $version is already released: nothing to publish."
+                publish=false
+              else
+                echo "spidder-ui $version has no tag yet: publishing it."
+                publish=true
+              fi ;;
+            push)
+              if [ "$GITHUB_REF_NAME" != "v$version" ]; then
+                echo "::error::the tag is $GITHUB_REF_NAME, but pyproject.toml says $version"
+                exit 1
+              fi
+              publish=true ;;
+            *) publish=false ;;
+          esac
+          if [ "$publish" = true ] && ! grep -qx "## $version" CHANGELOG.md; then
+            echo "::error::CHANGELOG.md has no '## $version' section, which the GitHub release needs."
+            exit 1
+          fi
+          echo "publish=$publish" >> "$GITHUB_OUTPUT"
+          if [ "$publish" = true ] || [ "$GITHUB_EVENT_NAME" = workflow_dispatch ]; then
+            echo "build=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "build=false" >> "$GITHUB_OUTPUT"
+          fi
+
   build:
+    needs: version
+    if: needs.version.outputs.build == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.version.outputs.sha }}
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
       - run: python -m pip install build spidder
       - name: The checks
         run: python tools/check.py
-      - name: The tag matches the version
-        if: startsWith(github.ref, 'refs/tags/')
-        run: |
-          version="$(grep -m1 '^version' pyproject.toml | cut -d'"' -f2)"
-          if [ "$GITHUB_REF_NAME" != "v$version" ]; then
-            echo "error: the tag is $GITHUB_REF_NAME, but pyproject.toml says $version" >&2
-            exit 1
-          fi
       - run: python -m build
       - name: The wheel holds every component
         run: |
@@ -53,8 +115,8 @@ jobs:
           path: dist/
 
   publish:
-    needs: build
-    if: startsWith(github.ref, 'refs/tags/')
+    needs: [version, build]
+    if: needs.version.outputs.publish == 'true'
     runs-on: ubuntu-latest
     environment: pypi
     permissions:
@@ -64,4 +126,33 @@ jobs:
         with:
           name: dist
           path: dist/
+      - name: The files are the version being released
+        run: |
+          ls dist
+          test -f "dist/spidder_ui-${{ needs.version.outputs.version }}.tar.gz"
+      # skip-existing: re-running after a later step failed doesn't fail here.
       - uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          skip-existing: true
+
+  # The tag (unless it was pushed by hand) and the GitHub release.
+  github-release:
+    needs: [version, publish]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.version.outputs.sha }}
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.version.outputs.version }}
+          SHA: ${{ needs.version.outputs.sha }}
+        run: |
+          if gh release view "v$VERSION" > /dev/null 2>&1; then
+            echo "The GitHub release v$VERSION already exists."
+            exit 0
+          fi
+          awk -v heading="## $VERSION" '$0 == heading {on = 1; next} on && /^## / {exit} on' CHANGELOG.md > notes.md
+          gh release create "v$VERSION" --target "$SHA" --title "spidder-ui $VERSION" --notes-file notes.md

@@ -8,12 +8,13 @@ from .icon import Icon
 @component
 def Alert(title: str, children=None, tone: str = "info", className: str = ""):
     """A message box with an icon. `tone` is "info", "success", "warning" or
-    "error"."""
+    "error". Screen readers read an error or a warning out as soon as it
+    appears, interrupting; an info or success message waits its turn."""
     return div(
-        role="alert",
+        role="alert" if tone == "error" or tone == "warning" else "status",
         className=merge_classes(
             "relative flex gap-3.5 overflow-hidden rounded-xl bg-white p-4 text-sm ring-1 "
-        "shadow-[0_1px_2px_rgb(24_24_27/0.04)] "
+        "shadow-[0_1px_2px_rgb(24_24_27/0.04)] forced-colors:border "
         + (
             "bg-linear-to-r from-emerald-50 via-white to-white ring-emerald-600/15"
             if tone == "success"

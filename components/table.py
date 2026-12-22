@@ -1,6 +1,9 @@
 from __future__ import annotations
 
+from typing import Callable
+
 from spidder import (
+    Element,
     merge_classes,
     button,
     component,
@@ -18,6 +21,7 @@ from spidder import (
 from .avatar import Avatar
 from .badge import Badge
 from .icon import Icon
+from .pagination import Pagination
 from .styles import ACCENT_RING, SURFACE
 
 
@@ -27,7 +31,10 @@ def Table(
     rows: list,
     empty: str = "Nothing here yet",
     striped: bool = False,
+    cell: Callable[[dict, str], Element] = None,
     className: str = "",
+    label: str = "",
+    page_size: int = 0,
 ):
     """A table. `columns` is a list of dicts: `{"key": "name", "label":
     "Name"}`, plus any of:
@@ -40,16 +47,44 @@ def Table(
 
     `rows` is a list of dicts, one per row. Clicking a column's header sorts
     by it; clicking again reverses the order, and a third time restores the
-    original. With no rows it shows `empty`."""
+    original. With no rows it shows `empty`.
+
+    `cell` puts your own elements in cells: a lambda given the row and the
+    column's key, which returns elements for that cell, or `None` for the
+    table's own (`TableCell`)::
+
+        Table(columns, people, cell=lambda row, key: Button(
+            "Remove", size="sm", on_click=lambda: remove(row["id"])
+        ) if key == "actions" else None)
+
+    The lambda can use your component's state. A column only your lambda
+    fills needs no value in the rows, if it is not sortable:
+    `{"key": "actions", "label": "", "sortable": False}`. A header with no
+    label is still named, for screen readers, by its key.
+
+    `label` names the table for screen readers, e.g. `label="Team"`.
+
+    `page_size` shows that many rows at a time, with a `Pagination` under
+    them to move between pages. Sorting goes back to the first page."""
     sort_by, set_sort_by = state("")
     descending, set_descending = state(False)
+    page, set_page = state(1)
+    pages = max(1, (len(rows) + page_size - 1) // page_size) if page_size else 1
+    # Removing rows can leave fewer pages than the one showing.
+    current = min(page, pages)
+    start = (current - 1) * page_size
+    end = min(start + page_size, len(rows))
     shown = sorted(rows, key=lambda row: row[sort_by], reverse=descending) if sort_by else rows
+    # relative: the scroll box holds the hidden header text of a column
+    # without a label too, which is absolutely positioned; without it, that
+    # text sits outside the box and makes a narrow page scroll sideways.
     return div(
         className=merge_classes(
-            "overflow-x-auto rounded-2xl " + SURFACE, className
+            "relative overflow-x-auto rounded-2xl " + SURFACE, className
         ),
         children=[
             table(
+                aria_label=label if label else None,
                 className="w-full border-collapse text-left text-sm",
                 children=[
                     thead(
@@ -68,11 +103,11 @@ def Table(
                                         children=[
                                             button(
                                                 type="button",
-                                                on_click=lambda: (set_sort_by(column["key"]), set_descending(False))
+                                                on_click=lambda: (set_sort_by(column["key"]), set_descending(False), set_page(1))
                                                 if sort_by != column["key"]
-                                                else set_descending(True)
+                                                else (set_descending(True), set_page(1))
                                                 if not descending
-                                                else (set_sort_by(""), set_descending(False)),
+                                                else (set_sort_by(""), set_descending(False), set_page(1)),
                                                 className="group -mx-1.5 inline-flex cursor-pointer items-center gap-1 rounded-md "
                                                 "px-1.5 py-0.5 uppercase transition hover:text-zinc-950 " + ACCENT_RING + " "
                                                 + ("text-zinc-950" if column["key"] == sort_by else ""),
@@ -97,7 +132,9 @@ def Table(
                                                 ],
                                             )
                                             if column.get("sortable", True)
-                                            else span(column["label"]),
+                                            else span(column["label"])
+                                            if column["label"]
+                                            else span(column["key"], className="sr-only"),
                                         ],
                                     )
                                     for column in columns
@@ -124,24 +161,15 @@ def Table(
                                             else "text-zinc-600"
                                         ),
                                         children=[
-                                            div(
-                                                className="flex items-center gap-3",
-                                                children=[Avatar(str(row[column["key"]]), size="sm"), span(str(row[column["key"]]))],
-                                            )
-                                            if column.get("avatar", False)
-                                            else Badge(
-                                                str(row[column["key"]]),
-                                                tone=column["badge"].get(str(row[column["key"]]), "slate"),
-                                                dot=True,
-                                            )
-                                            if column.get("badge", None)
-                                            else span(str(row[column["key"]])),
+                                            cell(row, column["key"]) or TableCell(column, row)
+                                            if cell
+                                            else TableCell(column, row)
                                         ],
                                     )
                                     for column in columns
                                 ],
                             )
-                            for row in shown
+                            for row in (shown[start:end] if page_size else shown)
                         ],
                     ),
                 ],
@@ -159,5 +187,51 @@ def Table(
             )
             if not shown
             else None,
+            div(
+                className="flex flex-wrap items-center justify-between gap-3 border-t border-zinc-950/[0.06] px-5 py-3",
+                children=[
+                    span(
+                        f"{start + 1}–{end} of {len(rows)}" if end > start + 1 else f"{end} of {len(rows)}",
+                        className="text-sm text-zinc-500 tabular-nums",
+                    ),
+                    # The margin is on a wrapper: a className on Pagination would
+                    # ship class merging to every app with a Table.
+                    div(
+                        className="-my-1",
+                        children=[
+                            Pagination(
+                                current,
+                                pages,
+                                on_change=set_page,
+                                label=f"{label} pages" if label else "Table pages",
+                            ),
+                        ],
+                    ),
+                ],
+            )
+            if pages > 1
+            else None,
         ],
+    )
+
+
+@component
+def TableCell(column: dict, row: dict, className: str = ""):
+    """What `Table` shows in a cell: the row's value for the column, as text,
+    with its `Avatar`, or as a `Badge`, as the column says. A `cell` lambda
+    can show it beside elements of its own."""
+    return (
+        div(
+            className=merge_classes("flex items-center gap-3", className),
+            children=[Avatar(str(row[column["key"]]), size="sm"), span(str(row[column["key"]]))],
+        )
+        if column.get("avatar", False)
+        else Badge(
+            str(row[column["key"]]),
+            tone=column["badge"].get(str(row[column["key"]]), "slate"),
+            dot=True,
+            className=className,
+        )
+        if column.get("badge", None)
+        else span(str(row[column["key"]]), className=className)
     )

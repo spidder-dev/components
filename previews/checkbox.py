@@ -17,6 +17,14 @@ def CheckboxDemo():
                 label="Send me product news",
                 description="One email a month. Unsubscribe at any time.",
             ),
+            Checkbox(True, on_change=set_terms, label="Terms accepted", disabled=True),
+            Checkbox(
+                False,
+                on_change=set_news,
+                label="Beta features",
+                description="Not available on your plan.",
+                disabled=True,
+            ),
             p("Ready to sign up." if terms else "Accept the terms to continue.", className="text-sm text-zinc-500"),
         ],
     )

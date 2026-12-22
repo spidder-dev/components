@@ -29,12 +29,13 @@ def Progress(value: float, label: str = "", tone: str = "accent", className: str
                 aria_valuemax="100",
                 aria_valuenow=str(round(shown)),
                 className="relative h-2 w-full overflow-hidden rounded-full bg-zinc-950/[0.06] "
-                "inset-shadow-[0_1px_2px_rgb(24_24_27/0.08)]",
+                "inset-shadow-[0_1px_2px_rgb(24_24_27/0.08)] forced-colors:border forced-colors:border-[color:CanvasText]",
                 children=[
                     div(
                         style=f"width: {shown}%",
                         className="relative h-full overflow-hidden rounded-full transition-[width] duration-500 ease-out "
-                        "motion-reduce:transition-none "
+                        "motion-reduce:transition-none forced-colors:forced-color-adjust-none "
+                        "forced-colors:bg-[color:CanvasText] forced-colors:bg-none "
                         + (
                             "bg-linear-to-r from-emerald-400 to-teal-500"
                             if tone == "green"
@@ -43,7 +44,7 @@ def Progress(value: float, label: str = "", tone: str = "accent", className: str
                         children=[
                             span(
                                 className="absolute inset-0 bg-[linear-gradient(90deg,transparent,rgb(255_255_255/0.4),"
-                                "transparent)] bg-size-[200%_100%] animate-spidder-shimmer motion-reduce:hidden"
+                                "transparent)] bg-size-[200%_100%] animate-spidder-shimmer motion-reduce:hidden forced-colors:hidden"
                             )
                         ],
                     ),

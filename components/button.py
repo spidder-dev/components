@@ -21,6 +21,9 @@ def Button(
     loading: bool = False,
     end_icon: str = "",
     className: str = "",
+    expanded: Optional[bool] = None,
+    popup: str = "",
+    id: str = "",
 ):
     """A button. `variant` is "primary", "secondary", "soft", "ghost",
     "danger" or "beam" (light travels round its border: for the one action
@@ -29,11 +32,21 @@ def Button(
     `loading=True` shows a spinner and disables it, e.g. `loading=saving`
     with `save, saving, error = post(...)`. `type="submit"` submits its form.
 
+    For a button that shows and hides something, `expanded` says whether
+    it is showing (`expanded=open`), and `popup` what it opens: "menu",
+    "listbox" or "dialog". Screen readers announce both.
+
+    `id` is the button's id, for `focus(id)`: after a dialog closes or an
+    edit is cancelled, focus can go back to the button that started it.
+
     Primary and danger buttons catch a sweep of light on hover."""
     return button(
+        id=id if id else None,
         type=type,
         disabled=disabled or loading,
         aria_busy="true" if loading else None,
+        aria_expanded=None if expanded is None else "true" if expanded else "false",
+        aria_haspopup=popup if popup else None,
         on_click=on_click,
         className=merge_classes(
             "group/button relative isolate inline-flex w-fit shrink-0 cursor-pointer items-center "
@@ -43,9 +56,9 @@ def Button(
         + ("h-8 rounded-lg px-3 text-xs " if size == "sm" else "h-11 rounded-xl px-5 text-base " if size == "lg" else "h-9 rounded-lg px-3.5 text-sm ")
         + (
             "bg-white text-zinc-800 ring-1 ring-zinc-950/10 shadow-[0_1px_2px_rgb(24_24_27/0.06)] "
-            "hover:bg-zinc-50 hover:text-zinc-950 hover:ring-zinc-950/15"
+            "hover:bg-zinc-50 hover:text-zinc-950 hover:ring-zinc-950/15 forced-colors:border"
             if variant == "secondary"
-            else "bg-accent-soft text-accent-ink ring-1 ring-inset ring-accent/10 hover:bg-accent/10"
+            else "bg-accent-soft text-accent-ink ring-1 ring-inset ring-accent/10 hover:bg-accent/10 forced-colors:border"
             if variant == "soft"
             else "text-zinc-600 hover:bg-zinc-950/5 hover:text-zinc-950"
             if variant == "ghost"
@@ -56,16 +69,16 @@ def Button(
             "shadow-md shadow-accent/15 hover:shadow-lg hover:shadow-accent/20 "
             "motion-reduce:animate-none"
             if variant == "beam"
-            else "bg-red-600 bg-linear-to-b from-white/15 to-transparent text-white ring-1 ring-red-700/70 "
+            else "bg-red-600 bg-linear-to-b from-red-600 to-red-700 text-white ring-1 ring-red-700/70 "
             "inset-shadow-[0_1px_0_rgb(255_255_255/0.22)] "
             "shadow-[0_1px_2px_rgb(127_29_29/0.25),0_6px_16px_-6px_rgb(220_38_38/0.55)] "
-            "hover:bg-red-500 " + "before:absolute before:inset-0 before:-z-10 before:-translate-x-full "
+            "hover:from-red-700 hover:to-red-800 forced-colors:border " + "before:absolute before:inset-0 before:-z-10 before:-translate-x-full "
             "before:bg-linear-to-r before:from-transparent before:via-white/25 before:to-transparent "
             "before:transition-transform before:duration-700 hover:before:translate-x-full motion-reduce:before:hidden"
             if variant == "danger"
             else "bg-accent bg-linear-to-b from-white/15 to-transparent text-accent-contrast ring-1 ring-accent-strong "
             "inset-shadow-[0_1px_0_rgb(255_255_255/0.18)] shadow-md shadow-accent/25 "
-            "hover:shadow-lg hover:shadow-accent/30 "
+            "hover:shadow-lg hover:shadow-accent/30 forced-colors:border "
             "before:absolute before:inset-0 before:-z-10 before:-translate-x-full "
             "before:bg-linear-to-r before:from-transparent before:via-white/25 before:to-transparent "
             "before:transition-transform before:duration-700 hover:before:translate-x-full motion-reduce:before:hidden"

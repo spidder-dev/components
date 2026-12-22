@@ -4,6 +4,277 @@ What changed in each release of spidder-ui on
 [PyPI](https://pypi.org/project/spidder-ui/). `pip install -U spidder-ui`
 gets the newest.
 
+## 0.9.0
+
+Images, audio and video: `Image`, `AudioPlayer` and `VideoPlayer`, and four
+media icons. Needs spidder 0.20.0 or newer, the first that plays a video or
+an audio from state: `pip install -U spidder spidder-ui`.
+
+### Added
+
+- `Image(src, alt, ...)`: an image with a shimmering placeholder while it
+  loads, a fade in, and a quiet fallback with an icon if it can't be
+  loaded. `ratio=` ("square", "video", "photo", "portrait") or
+  `width=`/`height=` give the box its shape before the image arrives, so
+  the page doesn't jump. `fit=`, `srcset=`, `sizes=`, `lazy=`, `caption=`
+  (a figure with the caption below) and `fallback=` are optional (#82).
+- `AudioPlayer(src, title=..., subtitle=...)`: a compact player for one
+  sound, with a play button in the accent, a seek bar with the time, and
+  mute. `autoplay=` and `on_ended=` make a playlist: give each track a
+  `key` so it starts fresh (#83).
+- `VideoPlayer(src, poster=..., title=..., captions=..., chapters=...)`: a
+  video with controls of its own laid over the picture: play and pause,
+  skip 10 seconds, mute and volume, the time, and speed. `chapters=` splits
+  the seek bar into segments and adds a list of chapters to jump to.
+  Space, K, the arrow keys and M work with the video focused. The controls
+  follow the player's own width, so it fits a phone, and on a touch screen
+  they stay visible while it plays (#84).
+- `Icon` gains `play`, `pause`, `volume` and `volume-off`, 41 icons in
+  all (#83).
+
+### Changed
+
+- **Needs spidder 0.20.0 or newer.** 0.8.0 needed 0.18.0. `Image` needs
+  0.19.0's `figure` and `srcset`, and the players need 0.20.0's playback
+  from state and media event values.
+
+## 0.8.0
+
+`Button` can be named, so focus can move to it. Needs spidder 0.18.0 or
+newer, as 0.7.0 does.
+
+### Added
+
+- `Button(..., id="save")`: an `id` for the button, so `focus("save")`
+  can move focus to it, or a test can find it. A button without one is
+  unchanged (#79).
+
+## 0.7.0
+
+Icons for app shells: sidebars, dashboards and menus. Needs spidder 0.18.0
+or newer, as 0.6.0 does.
+
+### Added
+
+- Icons: `users`, `home`, `folder`, `chart`, `help`, `log-out`,
+  `panel-left` (a sidebar toggle), `trending-up`, `trending-down` and
+  `clock`, drawn on the same 24-unit grid and 2-unit stroke as the rest
+  (#76).
+
+### Changed
+
+- An app that uses `Icon`, or a component that does, is about 0.3 KB
+  larger, gzipped: the set ships whole with it.
+
+## 0.6.0
+
+`TextField` can take part in a form that checks its fields well. Needs
+spidder 0.18.0 or newer, as 0.5.3 does.
+
+### Added
+
+- **`TextField(..., id="signup-email")`** sets the box's id, so a form
+  can move the keyboard to its first field with an error with
+  `focus("signup-email")`. The hint's and error's ids follow it, so
+  screen readers still read them. Without one, the id is generated as
+  before (#73).
+- **`TextField(..., autocomplete="email")`** tells the browser what the
+  box holds, so autofill and password managers offer the right things:
+  `"name"`, `"email"`, `"tel"`, `"username"`, `"current-password"`,
+  `"new-password"`, `"one-time-code"`, or `"off"` (#73).
+- **`TextField(..., on_blur=...)`** runs when the person leaves the box,
+  for checking a field once it's filled in rather than at every
+  keystroke (#73).
+
+A field that uses none of them is unchanged.
+
+## 0.5.3
+
+High Contrast mode and a link to spidder.in. Needs spidder 0.18.0 or
+newer, as 0.5.2 does.
+
+### Fixed
+
+- In Windows High Contrast mode, which drops shadows and rings, `Card`,
+  `Table`, `Alert`, `TextField`, `Select`, the filled `Button` variants,
+  `Dialog`, `Menu` and `Toast` lost their edges. They now have a border
+  there, in the mode's own text colour. Outside High Contrast nothing
+  changes (#68).
+- The PyPI page links to [spidder.in](https://spidder.in) and the
+  component docs (#70).
+
+A `Menu` picked with Enter no longer opens again at once. That fix is in
+spidder 0.18.3, not here: it works with any spidder-ui.
+
+## 0.5.2
+
+A fix for the size of apps with a file picker. Needs spidder 0.18.0 or
+newer, as 0.5.1 does.
+
+### Fixed
+
+- An app with a `FilePicker`, `MultiFilePicker` or `FileThumbnail` is
+  about 1.8 to 2.0 KB smaller, gzipped, than with 0.5.1. They gave `Icon`
+  and `Progress` a `className`, which made every app with one ship
+  spidder's class merging. They look the same (#65).
+
+## 0.5.1
+
+A fix for the size of apps with a `Table`. Needs spidder 0.18.0 or newer,
+as 0.5.0 does.
+
+### Fixed
+
+- An app with a `Table` is about 1.9 KB smaller, gzipped, than with
+  0.5.0. `Table` gave its `Pagination` a `className`, which made every app
+  with a Table ship spidder's class merging, even without `page_size`. It
+  looks the same (#62).
+
+## 0.5.0
+
+Ten new components, each in two looks you pick with `variant=`, and an
+accessibility pass over the rest. **Needs spidder 0.18.0 or newer**, the
+first with `unique_id()` and `focus()`: `pip install -U spidder spidder-ui`.
+
+### Added
+
+- **`Textarea`**: several lines of text, with a `label`, `hint` and
+  `error`, a character counter with `max_length` (amber near the limit),
+  and `autogrow` to grow with its text. Looks: `"outline"`, `"filled"`.
+- **`RadioGroup`**: pick one of a few options, each a string or a dict
+  with a `description`, and disabled ones. Looks: `"list"`, `"cards"`
+  (with `columns`).
+- **`Slider`**: a number from a range, with `min`, `max`, `step` and a
+  `suffix` for the value it shows, such as "%". Looks: `"default"`,
+  `"thick"`.
+- **`Tooltip`**: a short label beside a control, on hover after a moment
+  or at once on keyboard focus, with an optional `shortcut`. It stays while
+  the pointer moves onto it, and Escape hides it. Looks: `"dark"`,
+  `"light"`; `side` is top, bottom, left or right.
+- **`Accordion`**: sections that open by their titles, one at a time or
+  `multiple`. Each title is a button in a heading. Looks: `"lines"`,
+  `"cards"`.
+- **`Pagination`**: move between pages, with the pages near the current
+  one and the ends shown, and "Page 2 of 9" on phones. Looks:
+  `"numbers"`, `"simple"`.
+- **`Combobox`**: pick one of many options by typing part of it, driven
+  by the arrow keys. Looks: `"field"` (a text box) and `"button"` (a
+  button that opens a search box).
+- **`Drawer`** and **`DrawerFooter`**: a panel that slides in from the
+  right, the left or the bottom, keeping focus inside like `Dialog`. A
+  `DrawerFooter` holds its actions at the bottom while the rest scrolls.
+  Looks: `"attached"`, `"floating"`.
+- **`DatePicker`**: pick a day from a calendar, with `min`, `max` and
+  `monday_first`. Days are ISO strings such as `"2026-12-20"`. The arrow
+  keys move a day or a week, Page Up and Page Down a month. Looks:
+  `"popover"`, `"inline"`. It uses Python's `datetime`, so an app that uses
+  it is about 10 KB larger, gzipped; apps that don't are unchanged.
+- `Table(page_size=10)` shows that many rows at a time, with a
+  `Pagination` under them. `Table(label="Team")` names the table for
+  screen readers.
+- `Tabs(children=[...])` shows the selected tab's content in a panel tied
+  to its tab. Without it, Tabs is the row alone, as before.
+- `Button(expanded=, popup=)` tell screen readers that the button shows
+  or hides something, and what it opens.
+
+### Changed
+
+- **Toast** stays open while the pointer is over it or focus is inside
+  it, closes on Escape when focus is in it, and lasts 5 seconds by
+  default instead of 3.
+- **Tabs**: one Tab stop for the row; the arrow keys, Home and End move
+  between tabs. Each tab is now a `div` with `role="tab"`, not a `button`,
+  so Home and End don't scroll the page.
+- **Alert**: `info` and `success` are read out politely, waiting their
+  turn (`role="status"`); `warning` and `error` still interrupt.
+- **Contrast**, to WCAG AA: Avatar's coloured tones, unselected tabs,
+  the `danger` Button, TextField's placeholder and the icon-only close
+  buttons are darker.
+- In Windows High Contrast, Checkbox, Switch, Progress and Tabs keep
+  their shapes, in the system's own colours.
+
+### Fixed
+
+- Screen readers read a TextField's hint or error, a Checkbox's or
+  Switch's description, and a Dialog's title and description with the
+  control.
+- A TextField, Select or Switch with no `label` no longer gets an empty
+  name, which left screen readers with none at all. A TextField without
+  one is named by its `placeholder`.
+- Menu tells screen readers which item the arrow keys reach, and that its
+  button opens a menu.
+- Table no longer makes a narrow page scroll sideways when a column has
+  no label.
+
+## 0.4.0
+
+`Switch` can be disabled. Needs spidder 0.8.0 or newer, as 0.3.0 does.
+
+### Added
+
+- `Switch(..., disabled=True)` locks a switch as it is: it is dimmed, and
+  neither a click, the keyboard nor a click on its label toggles it
+  (#26, by DYYKARE).
+
+## 0.3.1
+
+A fix for `FileThumbnail`. Needs spidder 0.8.0 or newer, as 0.3.0 does.
+
+### Fixed
+
+- `FileThumbnail` can be a list row of its own,
+  `[FileThumbnail(f, key=f["name"]) for f in files]`: it always returns one
+  element now (#20).
+
+## 0.3.0
+
+File pickers: `FilePicker` for one file and `MultiFilePicker` for several,
+picked with a click or dropped. Needs spidder 0.8.0 or newer, the first
+with file uploads: `pip install -U spidder spidder-ui`.
+
+### Added
+
+- **`FilePicker`**: one file, chosen with a click or dropped on it. The
+  dashed area lifts its icon and fills with the accent while a file is
+  dragged over it. Once picked, the file shows as a card with its picture
+  (an image's own, or its extension on a page), name and size, and buttons
+  to replace or remove it; dropping another file on the card replaces it.
+  `FilePicker(file, set_file, accept="image/*", max_size=2_000_000)`.
+- **`MultiFilePicker`**: several files, added a few at a time, as a `list`
+  of rows or a `grid` of tiles (`view="grid"`, for photos). A header counts
+  them, adds up their size and clears them all; a file already in the list
+  isn't added twice.
+- Both check `accept` and `max_size` for dropped files too, which skip the
+  browser's own filter, and `MultiFilePicker` takes `max_files`. A file
+  that breaks a limit is turned away with a message naming it and saying
+  why ("huge.png can't be used: it's larger than 2 MB.").
+- Both take `uploading` and `progress`, `post`'s second and fifth names,
+  to show an upload's progress and lock the files while it runs.
+- `FileThumbnail(file)`: a picked file's picture, for lists of your own.
+- Icons: `upload`, `file` and `image`.
+
+### Changed
+
+- Needs spidder 0.8.0 or newer (was 0.7.0).
+
+## 0.2.0
+
+Your own elements in a Table's cells, and a Checkbox that can be locked.
+Needs spidder 0.7.0 or newer: `pip install -U spidder spidder-ui`.
+
+### Added
+
+- **Your own elements in a Table's cells.** `Table(..., cell=lambda row, key:
+  ...)` builds a cell from the row and the column's key: a button, a link, any
+  component. `None` from the lambda keeps the table's own cell. The lambda can
+  use your component's state, so a Remove button can change your list, and
+  what it builds updates in place when the row does. Needs spidder 0.7.0,
+  which compiles props that build elements.
+- `TableCell(column, row)`: the table's own cell, as text, an `Avatar` or a
+  `Badge`, for a `cell` lambda to show beside elements of its own.
+- `Checkbox(..., disabled=True)`: dimmed, and neither mouse nor keyboard can
+  toggle it (#13).
+
 ## 0.1.0
 
 The first release as a package of its own. The twenty components are those of

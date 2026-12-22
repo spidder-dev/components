@@ -3,14 +3,15 @@ from __future__ import annotations
 from spidder import merge_classes, component, span
 
 
-# Avatar colours, picked from the name so a person keeps theirs.
+# Avatar colours, picked from the name so a person keeps theirs. White
+# letters stay at 4.5:1 or more (WCAG AA) on both ends of each gradient.
 AVATAR_TONES = [
     "bg-linear-to-br from-zinc-600 to-zinc-900",
-    "bg-linear-to-br from-emerald-400 to-teal-500",
-    "bg-linear-to-br from-amber-400 to-orange-500",
-    "bg-linear-to-br from-sky-400 to-blue-500",
-    "bg-linear-to-br from-rose-400 to-pink-500",
-    "bg-linear-to-br from-lime-500 to-green-600",
+    "bg-linear-to-br from-emerald-700 to-teal-800",
+    "bg-linear-to-br from-amber-700 to-orange-800",
+    "bg-linear-to-br from-sky-700 to-blue-800",
+    "bg-linear-to-br from-rose-700 to-pink-800",
+    "bg-linear-to-br from-lime-700 to-green-800",
 ]
 
 

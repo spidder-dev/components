@@ -67,7 +67,9 @@ def main() -> int:
     listed = (ROOT / "components" / "__init__.py").read_text()
     for name in sorted(p.stem for p in (ROOT / "components").glob("*.py") if p.stem != "__init__"):
         source = (ROOT / "components" / f"{name}.py").read_text()
-        for component in re.findall(r"^@component\s*\ndef (\w+)", source, re.M):
+        # A component named with a leading _ is a part of another, not one
+        # of the library's own: it needs no preview or listing.
+        for component in re.findall(r"^@component\s*\ndef ([A-Za-z]\w*)", source, re.M):
             preview = ROOT / "previews" / f"{name}.py"
             if not preview.is_file():
                 fail(f"{component} has no preview: add previews/{name}.py")

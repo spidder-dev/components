@@ -18,5 +18,13 @@ def SwitchDemo():
                 description="Get an email when a build fails.",
             ),
             p("Dark mode is on." if dark else "Dark mode is off.", className="text-sm text-zinc-500"),
+            Switch(
+                True,
+                on_change=set_alerts,
+                label="Single sign-on",
+                description="Included in the Business plan.",
+                disabled=True,
+            ),
+            Switch(False, on_change=set_dark, label="Audit log export", disabled=True),
         ],
     )

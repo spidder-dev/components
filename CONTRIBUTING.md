@@ -18,7 +18,7 @@ These exist so that no one spends a weekend on work that can't be merged, and so
 8. **Design is decided on the issue.** New props, renamed props and new components are agreed on the issue before any code. The maintainers have the final say on what goes into the library.
 9. **Be patient with reviews.** Maintainers review as soon as they can. If a week passes with no reply, one polite reminder on the pull request is fine.
 
-The maintainers are listed in [CODEOWNERS](.github/CODEOWNERS). Questions that aren't bugs or proposals go to [Discussions](https://github.com/spidder-dev/components/discussions), and security problems are reported privately, as [SECURITY.md](SECURITY.md) explains.
+The maintainers are listed in [CODEOWNERS](.github/CODEOWNERS). Questions that aren't bugs or proposals go to [Discussions](https://github.com/spidder-dev/components/discussions) or the [Discord server](https://discord.gg/Gth6aVUfzR), and security problems are reported privately, as [SECURITY.md](SECURITY.md) explains.
 
 ### Good issues to start with
 
@@ -114,7 +114,19 @@ A new component starts, like any change, with an issue (use the new component fo
 3. the playground compiles, both as `spidder dev` serves it and as a release build;
 4. `tools/bundle.py` joins `components/` into one file, and that file compiles. That file is what spidder ships.
 
-CI uses the newest spidder on PyPI. If your change needs something only spidder's unreleased main line has, say so in the pull request.
+CI runs them twice: with the newest spidder on PyPI, and with the oldest versions `pyproject.toml` promises, spidder 0.20.0 on Python 3.10. A change that works only on newer ones fails the second run. If your change needs something only spidder's unreleased main line has, say so in the pull request.
+
+CI also runs `ruff check`, for undefined names, unused imports and syntax errors (`pipx run ruff check` runs it locally), and checks that the built wheel holds every component.
+
+And it checks accessibility, over the playground in Chrome: axe-core finds nothing against WCAG 2.2 A and AA and its best practices, every id is used once and every `aria-labelledby`, `aria-describedby`, `aria-controls`, `aria-activedescendant` and label `for` finds its element, every stop of the Tab key shows its focus, and the page fits 320 px without scrolling sideways. To run it locally (it needs Node and Chrome; set `CHROME_PATH` if Chrome isn't at `/usr/bin/google-chrome`):
+
+```sh
+spidder build --out-dir build/a11y
+npm ci --prefix tools/a11y
+node tools/a11y/check.mjs build/a11y
+```
+
+It can't hear what a screen reader says, or try each component's arrow keys, so a new component still needs a try with the keyboard alone.
 
 ## What happens after merging
 
@@ -126,9 +138,9 @@ For maintainers:
 
 1. Set the new version in `pyproject.toml`, and turn `Unreleased` in `CHANGELOG.md` into that version.
 2. If the components now need a newer spidder, raise `spidder>=` in `pyproject.toml` to match.
-3. Merge to `main`, then `git tag vX.Y.Z && git push origin vX.Y.Z`.
+3. Merge to `main`. That publishes it.
 
-`.github/workflows/release.yml` runs the checks, makes sure the tag matches the version, builds the package, checks the wheel, and publishes it to PyPI with trusted publishing. No token is stored. spidder's next release then refreshes the copy built into the compiler.
+Once `check` passes on `main`, `.github/workflows/release.yml` sees a version with no `vX.Y.Z` tag. It runs the checks, builds the package, checks the wheel, and publishes it to PyPI with trusted publishing (no token is stored). Then it creates the tag and the GitHub release, with the version's CHANGELOG section as the notes. A merge that leaves the version alone publishes nothing, and a release without its CHANGELOG section fails before publishing. spidder's next release then refreshes the copy built into the compiler.
 
 ## License
 
