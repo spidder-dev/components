@@ -35,6 +35,7 @@ ORDER = [
     "button",
     "badge",
     "avatar",
+    "image",
     "card",
     "stack",
     "text_field",

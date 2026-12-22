@@ -10,7 +10,7 @@ release build includes only the ones you use.
 They are developed at https://github.com/spidder-dev/components, one file
 each, and contributions are welcome there.
 
-Components: Button, Badge, Avatar, Card, Stack, Icon, TextField, Textarea, Checkbox, RadioGroup,
+Components: Button, Badge, Avatar, Image, Card, Stack, Icon, TextField, Textarea, Checkbox, RadioGroup,
 Switch, Slider, Select, Combobox, Tabs, Alert, Spinner, Skeleton, Progress, Toast, Tooltip, AsyncView,
 Dialog, DatePicker, Drawer and DrawerFooter, Accordion, Menu, Table and TableCell, Pagination, FilePicker, MultiFilePicker,
 FileThumbnail and VideoPlayer.
