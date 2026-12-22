@@ -34,6 +34,7 @@ _VIDEO_SPEAKER = "M4 9.5v5h3.5L12 18V6L7.5 9.5z"
 _VIDEO_LOUD = "M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"
 _VIDEO_SILENT = "M16 9.5l5 5M21 9.5l-5 5"
 _VIDEO_LIST = "M4 6h16M4 12h16M4 18h10"
+_VIDEO_CLOSE = "M6 6l12 12M18 6L6 18"
 
 _VIDEO_SPEEDS = ["0.5", "0.75", "1", "1.25", "1.5", "2"]
 _VIDEO_SKIP = 10.0
@@ -167,10 +168,14 @@ def VideoPlayer(
         # A start the browser refused before anyone clicked isn't a fault of the file.
         set_problem("" if why.startswith("The browser wouldn't start") else why)
 
-    control = (
-        "grid size-9 shrink-0 cursor-pointer place-items-center rounded-full text-white/90 transition "
-        "hover:bg-white/15 hover:text-white focus-visible:outline-2 focus-visible:outline-white"
+    # The controls size themselves by the player's width, not the screen's: a small player has smaller buttons,
+    # and the skip buttons and speed give way first.
+    button_look = (
+        "size-8 shrink-0 cursor-pointer place-items-center rounded-full text-white/90 transition "
+        "hover:bg-white/15 hover:text-white focus-visible:outline-2 focus-visible:outline-white @md:size-9"
     )
+    control = "grid " + button_look
+    skip = "hidden @xs:grid " + button_look
     return section(
         aria_label=name,
         # Escape closes the chapters list from anywhere in the player, the Chapters button included.
@@ -207,22 +212,24 @@ def VideoPlayer(
                 on_keydown=key,
                 # Captions sit above the controls, in the browsers that let a page move them (not Firefox).
                 className="block aspect-video w-full cursor-pointer focus-visible:outline-2 focus-visible:-outline-offset-2 "
-                "focus-visible:outline-white [&::-webkit-media-text-track-container]:[transform:translateY(-4.5rem)]",
+                "focus-visible:outline-white [&::-webkit-media-text-track-container]:[transform:translateY(-4rem)] "
+                "@md:[&::-webkit-media-text-track-container]:[transform:translateY(-4.5rem)]",
             ),
-            # A big play sign while paused. A click on it reaches the video below.
+            # A big play sign while paused. A click on it reaches the video below. On a small player it centres in the
+            # space above the controls, so it never covers them.
             div(
                 aria_hidden="true",
-                className="pointer-events-none absolute inset-0 grid place-items-center",
+                className="pointer-events-none absolute inset-x-0 top-0 bottom-14 grid place-items-center @md:bottom-0",
                 children=[
                     span(
-                        _VideoGlyph(_VIDEO_PLAY, size="size-8 translate-x-0.5"),
-                        className="grid size-18 place-items-center rounded-full bg-white/15 shadow-xl ring-1 ring-white/30 "
+                        _VideoGlyph(_VIDEO_PLAY, size="size-5 translate-x-0.5 @3xs:size-6 @md:size-8"),
+                        className="grid size-12 place-items-center rounded-full bg-white/15 shadow-xl ring-1 ring-white/30 "
                         "backdrop-blur-md transition group-hover/player:scale-105 group-hover/player:bg-white/25 "
-                        "motion-reduce:transition-none",
+                        "motion-reduce:transition-none @3xs:size-14 @md:size-18",
                     )
                 ],
             )
-            if not playing and not problem
+            if not playing and not problem and not listing
             else None,
             p(
                 problem,
@@ -232,13 +239,29 @@ def VideoPlayer(
             )
             if problem
             else None,
-            # The chapters, over the video, while Chapters is open.
+            # The chapters, while Chapters is open: over the whole video on a small player, above the controls on a
+            # wider one.
             div(
                 id=f"{ids}-list",
-                className="absolute right-3 bottom-[4.75rem] z-10 max-h-[calc(100%-5.5rem)] w-64 max-w-[calc(100%-1.5rem)] "
-                "overflow-y-auto rounded-2xl bg-zinc-900/90 p-1.5 shadow-2xl ring-1 ring-white/10 backdrop-blur-xl",
+                className="absolute inset-2 z-10 overflow-y-auto rounded-xl bg-zinc-900/95 p-1.5 shadow-2xl ring-1 "
+                "ring-white/10 backdrop-blur-xl @md:inset-auto @md:right-3 @md:bottom-[4.75rem] "
+                "@md:max-h-[calc(100%-5.5rem)] @md:w-64 @md:rounded-2xl @md:bg-zinc-900/90",
                 children=[
-                    p("Chapters", className="px-2.5 pt-1.5 pb-1 text-xs font-medium text-white/60"),
+                    div(
+                        className="flex items-center justify-between",
+                        children=[
+                            p("Chapters", className="px-2.5 text-xs font-medium text-white/60"),
+                            # A way out on a touch screen, where there is no Escape key.
+                            button(
+                                _VideoGlyph(_VIDEO_CLOSE, solid=False, size="size-4"),
+                                type="button",
+                                aria_label="Close chapters",
+                                on_click=close_list,
+                                className="grid size-8 cursor-pointer place-items-center rounded-full text-white/70 transition "
+                                "hover:bg-white/10 hover:text-white focus-visible:outline-2 focus-visible:outline-white",
+                            ),
+                        ],
+                    ),
                     ol(
                         children=[
                             li(
@@ -274,12 +297,14 @@ def VideoPlayer(
             )
             if listing and chapters
             else None,
-            # The controls, over a dark fade. While it plays they fade away, and come back for the pointer or keyboard.
+            # The controls, over a dark fade. While it plays they fade away, and come back for the pointer or keyboard;
+            # on a touch screen, which has no pointer to hover, they stay.
             div(
                 className="pointer-events-none absolute inset-x-0 bottom-0 bg-linear-to-t from-black/85 via-black/40 "
-                "to-transparent px-3 pt-16 pb-2.5 transition-opacity duration-300 motion-reduce:transition-none @md:px-4 "
+                "to-transparent px-2 pt-10 pb-1.5 transition-opacity duration-300 motion-reduce:transition-none "
+                "@md:px-4 @md:pt-16 @md:pb-2.5 "
                 + (
-                    "opacity-0 group-hover/player:opacity-100 group-focus-within/player:opacity-100"
+                    "opacity-0 group-hover/player:opacity-100 group-focus-within/player:opacity-100 pointer-coarse:opacity-100"
                     if playing and not listing
                     else "opacity-100"
                 ),
@@ -330,7 +355,7 @@ def VideoPlayer(
                         ],
                     ),
                     div(
-                        className="pointer-events-auto mt-1 flex items-center gap-0.5",
+                        className="pointer-events-auto mt-0.5 flex items-center @md:mt-1 @md:gap-0.5",
                         children=[
                             button(
                                 _VideoGlyph(_VIDEO_PAUSE if playing else _VIDEO_PLAY),
@@ -344,14 +369,14 @@ def VideoPlayer(
                                 type="button",
                                 aria_label="Back 10 seconds",
                                 on_click=lambda: go_to(at - _VIDEO_SKIP),
-                                className=control,
+                                className=skip,
                             ),
                             button(
                                 _VideoGlyph(_VIDEO_FORWARD, solid=False),
                                 type="button",
                                 aria_label="Forward 10 seconds",
                                 on_click=lambda: go_to(at + _VIDEO_SKIP),
-                                className=control,
+                                className=skip,
                             ),
                             button(
                                 svg(
@@ -385,7 +410,7 @@ def VideoPlayer(
                                 className="hidden w-20 cursor-pointer accent-white @md:block",
                             ),
                             p(
-                                className="ml-2 flex min-w-0 items-baseline gap-2 text-sm",
+                                className="ml-1 flex min-w-0 flex-1 items-baseline gap-2 text-sm @md:ml-2",
                                 children=[
                                     span(
                                         f"{_video_clock(at)} / {_video_clock(length)}",
@@ -405,8 +430,8 @@ def VideoPlayer(
                                 aria_expanded="true" if listing else "false",
                                 aria_controls=f"{ids}-list" if listing else None,
                                 on_click=lambda: set_listing(not listing),
-                                className="ml-auto flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full px-3 py-1.5 text-xs "
-                                "font-medium transition focus-visible:outline-2 focus-visible:outline-white "
+                                className="flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full px-2 py-1.5 text-xs font-medium "
+                                "transition focus-visible:outline-2 focus-visible:outline-white @md:px-3 "
                                 + ("bg-white/25" if listing else "bg-white/10 hover:bg-white/20"),
                             )
                             if chapters
@@ -416,9 +441,9 @@ def VideoPlayer(
                                 value=speed,
                                 aria_label="Speed",
                                 on_change=set_speed,
-                                className="shrink-0 cursor-pointer appearance-none rounded-full bg-white/10 px-3 py-1.5 text-xs "
-                                "font-medium tabular-nums text-white transition hover:bg-white/20 focus-visible:outline-2 "
-                                "focus-visible:outline-white " + ("ml-1.5" if chapters else "ml-auto"),
+                                className="ml-1 hidden shrink-0 cursor-pointer appearance-none rounded-full bg-white/10 px-2.5 py-1.5 "
+                                "text-xs font-medium tabular-nums text-white transition [text-align-last:center] hover:bg-white/20 "
+                                "focus-visible:outline-2 focus-visible:outline-white @3xs:block @md:ml-1.5 @md:px-3",
                             ),
                         ],
                     ),
