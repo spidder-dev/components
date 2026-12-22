@@ -115,7 +115,7 @@ Button("Save", className="bg-emerald-600 rounded-full")    # a green pill
 pip install -U spidder-ui
 ```
 
-Apps import the components as `spidder.ui` or `spidder_ui`; both are the same module. spidder-ui 0.9.1 needs spidder 0.20.0 or newer; to upgrade both, `pip install -U spidder spidder-ui`. What changed in each release is in the [changelog](https://github.com/spidder-dev/components/blob/main/CHANGELOG.md).
+Apps import the components as `spidder.ui` or `spidder_ui`; both are the same module. spidder-ui 0.9.2 needs spidder 0.20.0 or newer; to upgrade both, `pip install -U spidder spidder-ui`. What changed in each release is in the [changelog](https://github.com/spidder-dev/components/blob/main/CHANGELOG.md).
 
 ## Contributing
 
