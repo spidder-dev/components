@@ -4,6 +4,25 @@ What changed in each release of spidder-ui on
 [PyPI](https://pypi.org/project/spidder-ui/). `pip install -U spidder-ui`
 gets the newest.
 
+## 0.9.1
+
+A placeholder for `Select`, a close button for `Alert`, and five more
+icons, all contributed by flaviomartil. Needs spidder 0.20.0 or newer, as
+0.9.0 does.
+
+### Added
+
+- `Select(..., placeholder="Pick a country")`: shown while `value` is
+  `""`, in a muted colour. It's a disabled first option, so it can't be
+  picked back, and `on_change` never gets `""` from it. A `Select` without
+  one is unchanged (#7).
+- `Alert(..., on_close=dismiss)`: a close button in the top-right corner,
+  named "Dismiss", that calls `on_close`. The app decides whether to hide
+  the alert, so it keeps no state of its own. An `Alert` without
+  `on_close` is unchanged (#10).
+- `Icon` gains `external-link`, `eye`, `eye-off`, `menu` and `bell`, 46
+  icons in all (#12).
+
 ## 0.9.0
 
 Images, audio and video: `Image`, `AudioPlayer` and `VideoPlayer`, and four
