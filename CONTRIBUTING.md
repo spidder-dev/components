@@ -114,7 +114,7 @@ A new component starts, like any change, with an issue (use the new component fo
 3. the playground compiles, both as `spidder dev` serves it and as a release build;
 4. `tools/bundle.py` joins `components/` into one file, and that file compiles. That file is what spidder ships.
 
-CI runs them twice: with the newest spidder on PyPI, and with the oldest versions `pyproject.toml` promises, spidder 0.18.0 on Python 3.10. A change that works only on newer ones fails the second run. If your change needs something only spidder's unreleased main line has, say so in the pull request.
+CI runs them twice: with the newest spidder on PyPI, and with the oldest versions `pyproject.toml` promises, spidder 0.20.0 on Python 3.10. A change that works only on newer ones fails the second run. If your change needs something only spidder's unreleased main line has, say so in the pull request.
 
 CI also runs `ruff check`, for undefined names, unused imports and syntax errors (`pipx run ruff check` runs it locally), and checks that the built wheel holds every component.
 

@@ -17,9 +17,10 @@ readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]
 requires-python = ">=3.10"
-# 0.18.0 is the first compiler with unique_id() and focus(), which tie a
-# field to its hint and error, and move the focus between tabs and menu items.
-dependencies = ["spidder>=0.18.0"]
+# 0.20.0 is the first compiler that drives a video or an audio from state
+# (paused=, current_time=, muted=) and gives its events values, which the
+# media players use.
+dependencies = ["spidder>=0.20.0"]
 keywords = ["ui", "components", "spidder", "tailwind", "frontend"]
 classifiers = [
   "Development Status :: 2 - Pre-Alpha",
