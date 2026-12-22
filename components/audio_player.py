@@ -119,7 +119,9 @@ def AudioPlayer(
                                 "[&::-webkit-slider-runnable-track]:h-full [&::-moz-range-track]:h-full "
                                 "[&::-moz-range-track]:bg-transparent "
                                 + _THUMB
-                                + "[&::-webkit-slider-thumb]:size-[14px] [&::-moz-range-thumb]:size-[14px] "
+                                # _THUMB ends with a space; this one starts with one too, so the compiler can see
+                                # that no class name is split at the joint.
+                                + " [&::-webkit-slider-thumb]:size-[14px] [&::-moz-range-thumb]:size-[14px] "
                                 "[&::-moz-range-thumb]:border-0 "
                                 "[&::-webkit-slider-thumb]:shadow-[0_0_0_1px_rgb(24_24_27/0.12),0_1px_3px_rgb(24_24_27/0.2)] "
                                 "[&::-moz-range-thumb]:shadow-[0_0_0_1px_rgb(24_24_27/0.12),0_1px_3px_rgb(24_24_27/0.2)] "
