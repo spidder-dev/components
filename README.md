@@ -84,7 +84,7 @@ spidder dev app.py      # serves it at http://127.0.0.1:8000, and reloads as you
 |---|---|
 | **Actions** | `Button` (six variants, icons, three sizes and a loading state) · `Menu` (a button that opens a list of actions, driven by the keyboard) · `Tooltip` |
 | **Forms** | `TextField` · `Textarea` · `Select` · `Combobox` (type to find an option) · `Checkbox` · `RadioGroup` · `Switch` · `Slider` · `DatePicker` (a calendar, driven by the keyboard) |
-| **Layout** | `Card` · `Stack` · `Tabs` · `Accordion` · `Dialog` (a modal window that keeps focus inside it) · `Drawer` (a panel from the edge of the screen) · `DrawerFooter` |
+| **Layout** | `Page` (a whole page that looks finished with no classes: the title, a readable column, even spacing, and plain text and lists given a finished look) · `Card` · `Stack` · `Tabs` · `Accordion` · `Dialog` (a modal window that keeps focus inside it) · `Drawer` (a panel from the edge of the screen) · `DrawerFooter` |
 | **Files** | `FilePicker` (one file, chosen or dropped, shown with its picture) · `MultiFilePicker` (several, as a list or a photo grid, with type, size and count limits and upload progress) · `FileThumbnail` |
 | **Data** | `Table` (sortable columns, avatars and badges in cells, or your own elements with `cell=`) · `TableCell` · `VirtualList` (a long list that builds only the rows in view, so 5,000 rows cost what a screenful does) · `Pagination` · `Badge` · `Avatar` · `Icon` (46 icons) |
 | **Media** | `Image` (a placeholder while it loads, a fade in, and a fallback if it can't be loaded) · `AudioPlayer` (play, seek and mute, for one sound or a playlist) · `VideoPlayer` (its own controls over the video, chapters, captions and keyboard control) |
