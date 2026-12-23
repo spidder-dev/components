@@ -17,10 +17,10 @@ readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]
 requires-python = ">=3.10"
-# 0.20.0 is the first compiler that drives a video or an audio from state
-# (paused=, current_time=, muted=) and gives its events values, which the
-# media players use.
-dependencies = ["spidder>=0.20.0"]
+# 0.20.2 is the first compiler whose on_scroll gives the scroll position,
+# which VirtualList reads. (0.20.0 was the first to drive a video or an audio
+# from state and give its events values, which the media players use.)
+dependencies = ["spidder>=0.20.2"]
 keywords = ["ui", "components", "spidder", "tailwind", "frontend"]
 classifiers = [
   "Development Status :: 2 - Pre-Alpha",

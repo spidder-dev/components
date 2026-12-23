@@ -58,6 +58,7 @@ ORDER = [
     "menu",
     "pagination",
     "table",
+    "virtual_list",
     "file_picker",
     "audio_player",
     "video_player",
