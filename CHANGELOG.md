@@ -17,7 +17,8 @@ gets the newest.
   placed straight in it get a finished look: a list is a bordered, white
   card with a line between rows. An element's own classes win over these,
   and nothing inside a component changes. Inside a `Router`, each page
-  returns its own `Page`. `embedded=True` is the same look shown inside
+  returns its own `Page`, and the layout around the `Router` is a `div`,
+  not a `main`: each `Page` is the page's `main`. `embedded=True` is the same look shown inside
   another page, as a preview is: a `section` with an `h2`, and the tab's
   title left alone.
 

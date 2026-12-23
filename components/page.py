@@ -54,7 +54,8 @@ def Page(
 
     Inside a `Router`, each page returns its own `Page(...)`: the tab shows
     the page on screen's title, and the layout around the `Router` stays
-    outside the column.
+    outside the column. Around the `Router`, use a `div`, not `main`: each
+    `Page` is the page's `main`, and a page has only one.
 
     `embedded=True` is the same look shown inside another page, as in a
     preview or a docs page: a `section` with an `h2`, and the tab's title
