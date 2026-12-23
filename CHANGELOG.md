@@ -6,9 +6,8 @@ gets the newest.
 
 ## Unreleased
 
-Needs a spidder release with `on_scroll`'s value (spidder-dev/spidder,
-not yet released): `pyproject.toml` raises `spidder>=` to it when it's
-out.
+Needs spidder 0.20.2 or newer, whose `on_scroll` gives the scroll
+position that `VirtualList` reads.
 
 ### Added
 
