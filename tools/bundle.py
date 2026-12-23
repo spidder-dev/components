@@ -38,6 +38,7 @@ ORDER = [
     "image",
     "card",
     "stack",
+    "page",
     "text_field",
     "textarea",
     "checkbox",

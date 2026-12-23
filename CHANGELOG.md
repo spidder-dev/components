@@ -6,6 +6,22 @@ gets the newest.
 
 ## Unreleased
 
+### Added
+
+- `Page(title, *content, children=None, lang="en", embedded=False)`
+  (#104): a whole page that looks finished with no classes. The title is
+  its heading and names the browser tab, through `page_title()`, so a
+  pre-rendered page carries it too. The content sits in a centred column
+  at a readable width, evenly spaced, in the page's `main` landmark, with
+  `lang` as its language. Plain text, paragraphs, `h2` headings and lists
+  placed straight in it get a finished look: a list is a bordered, white
+  card with a line between rows. An element's own classes win over these,
+  and nothing inside a component changes. Inside a `Router`, each page
+  returns its own `Page`, and the layout around the `Router` is a `div`,
+  not a `main`: each `Page` is the page's `main`. `embedded=True` is the same look shown inside
+  another page, as a preview is: a `section` with an `h2`, and the tab's
+  title left alone.
+
 ### Changed
 
 - **The components that hold content take it by position** (#103), as

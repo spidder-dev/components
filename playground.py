@@ -35,6 +35,7 @@ from previews.switch import SwitchDemo
 from previews.slider import SliderDemo
 from previews.table import TableDemo
 from previews.virtual_list import VirtualListDemo
+from previews.page import PageDemo
 from previews.pagination import PaginationDemo
 from previews.tabs import TabsDemo
 from previews.text_field import TextFieldDemo
@@ -52,6 +53,7 @@ PAGES = [
     {"title": "Icon", "file": "icon"},
     {"title": "Card", "file": "card"},
     {"title": "Stack", "file": "stack"},
+    {"title": "Page", "file": "page"},
     {"title": "TextField", "file": "text_field"},
     {"title": "Textarea", "file": "textarea"},
     {"title": "Checkbox", "file": "checkbox"},
@@ -151,6 +153,7 @@ def Playground():
                     Preview("Icon", "icon", children=[IconDemo()]),
                     Preview("Card", "card", children=[CardDemo()]),
                     Preview("Stack", "stack", children=[StackDemo()]),
+                    Preview("Page", "page", children=[PageDemo()]),
                     Preview("TextField", "text_field", children=[TextFieldDemo()]),
                     Preview("Textarea", "textarea", children=[TextareaDemo()]),
                     Preview("Checkbox", "checkbox", children=[CheckboxDemo()]),
