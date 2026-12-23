@@ -4,10 +4,11 @@ What changed in each release of spidder-ui on
 [PyPI](https://pypi.org/project/spidder-ui/). `pip install -U spidder-ui`
 gets the newest.
 
-## Unreleased
+## 0.10.0
 
-Needs spidder 0.20.2 or newer, whose `on_scroll` gives the scroll
-position that `VirtualList` reads.
+A long list that builds only the rows in view: `VirtualList`. Needs
+spidder 0.20.2 or newer, the first whose `on_scroll` gives the scroll
+position it reads: `pip install -U spidder spidder-ui`.
 
 ### Added
 
@@ -21,7 +22,7 @@ position that `VirtualList` reads.
   items apart. Screen readers hear each row's place ("37 of 5,000"); the
   list takes the focus, so the arrow keys, Page Up, Page Down, Home and
   End scroll it. Find in page sees only the rows built, and a
-  pre-rendered page holds the first screenful.
+  pre-rendered page holds the first screenful (#98, #99).
 
 ## 0.9.2
 
