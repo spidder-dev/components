@@ -17,11 +17,17 @@ gets the newest.
   before `children`. `children=[...]` and a list in that place work as
   before. The content follows the arguments each one takes first, so
   `Dialog` and `Drawer` take `on_close` by position too:
-  `Dialog("Delete?", close, p("..."))`. After `*content`, the other
-  parameters are keyword-only, as Python makes them: `Tabs`'s `variant`
-  and `className`, and `AsyncView`'s `label`, can no longer go by
-  position. No call in spidder-ui, its previews, the site's Cookbook or
-  spidder's examples and tests passed them that way.
+  `Dialog("Delete?", close, p("..."))`.
+- **Every setting after the content is now keyword-only**, in all nine,
+  as Python makes the parameters after `*content`: `Stack`'s `gap`,
+  `Card`'s `description`, `Alert`'s `tone`, `Tabs`'s `variant`,
+  `AsyncView`'s `label` and the rest. **If you passed one by position
+  after the children, pass it by name: it would now show as text,**
+  with no error. `Stack([p("a")], "lg")` places "lg" after the
+  paragraph, and `Alert("Careful", [p("y")], "error")` shows "error" and
+  keeps the default `info` tone, so screen readers wait their turn
+  instead of announcing it. No call in spidder-ui, its previews, the
+  site's Cookbook or spidder's examples and tests passed one that way.
 - **Needs spidder 0.20.4 or newer**, the first whose components take
   content by position: `pip install -U spidder spidder-ui`.
 
