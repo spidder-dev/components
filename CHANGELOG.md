@@ -4,7 +4,12 @@ What changed in each release of spidder-ui on
 [PyPI](https://pypi.org/project/spidder-ui/). `pip install -U spidder-ui`
 gets the newest.
 
-## Unreleased
+## 0.11.0
+
+A whole page that looks finished with no classes: `Page`. And the
+components that hold content take it by position, as an element takes
+its children: `Card("Plan", p("Up to 5 people"), Button("Upgrade"))`.
+Needs spidder 0.20.4 or newer: `pip install -U spidder spidder-ui`.
 
 ### Added
 

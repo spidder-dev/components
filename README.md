@@ -8,7 +8,7 @@
 <h3 align="center">spidder-ui: the components of spidder, written in Python</h3>
 
 <p align="center">
-  Thirty-eight components, from <code>Button</code> to <code>Table</code> and <code>DatePicker</code>, for apps built with
+  Thirty-nine components, from <code>Button</code> to <code>Table</code> and <code>DatePicker</code>, for apps built with
   <a href="https://pypi.org/project/spidder/">spidder</a>, the framework that compiles Python into web UIs.
 </p>
 
@@ -115,7 +115,7 @@ Button("Save", className="bg-emerald-600 rounded-full")    # a green pill
 pip install -U spidder-ui
 ```
 
-Apps import the components as `spidder.ui` or `spidder_ui`; both are the same module. spidder-ui 0.10.0 needs spidder 0.20.2 or newer; to upgrade both, `pip install -U spidder spidder-ui`. What changed in each release is in the [changelog](https://github.com/spidder-dev/components/blob/main/CHANGELOG.md).
+Apps import the components as `spidder.ui` or `spidder_ui`; both are the same module. spidder-ui 0.11.0 needs spidder 0.20.4 or newer; to upgrade both, `pip install -U spidder spidder-ui`. What changed in each release is in the [changelog](https://github.com/spidder-dev/components/blob/main/CHANGELOG.md).
 
 ## Contributing
 
