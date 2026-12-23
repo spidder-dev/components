@@ -13,6 +13,7 @@ from .spinner import Spinner
 def AsyncView(
     loading: bool,
     error: Optional[str] = None,
+    *content,
     children=None,
     label: str = "Loading",
     on_retry: Optional[Callable[[], None]] = None,
@@ -20,10 +21,11 @@ def AsyncView(
 ):
     """What to show while data loads: a Spinner while `loading`, an Alert if
     there is an `error` (with a Retry button if you pass `on_retry`), and
-    `children` once it has arrived. Made for the values `fetch` gives::
+    its content once it has arrived: after `error`, by position, or as
+    `children=`. Made for the values `fetch` gives::
 
         users, loading, error, reload = fetch("/api/users")
-        AsyncView(loading, error, on_retry=reload, children=ul([li(u["name"], key=u["id"]) for u in users]))
+        AsyncView(loading, error, ul([li(u["name"], key=u["id"]) for u in users]), on_retry=reload)
     """
     return div(
         className=merge_classes("", className),
@@ -44,6 +46,6 @@ def AsyncView(
                 ),
             )
             if error
-            else div(children),
+            else div(content, children),
         ],
     )

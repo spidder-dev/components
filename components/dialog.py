@@ -12,6 +12,7 @@ from .styles import ACCENT_RING
 def Dialog(
     title: str,
     on_close: Callable[[], None],
+    *content,
     children=None,
     description: str = "",
     size: str = "md",
@@ -23,7 +24,11 @@ def Dialog(
     `on_close`, which runs on its close button, on Escape and on a click
     outside it::
 
-        Dialog("Delete project?", on_close=lambda: set_asking(False), children=[...]) if asking else None
+        Dialog("Delete project?", lambda: set_asking(False), p("..."), Stack(...)) if asking else None
+
+    The content goes after `on_close`, by position, so `on_close` is passed
+    by position too: Python allows no positional argument after a keyword
+    one. Or pass `on_close=` and the content as `children=`.
 
     While it is open, focus stays inside it and the page behind cannot be
     clicked or tabbed to; when it closes, focus returns to where it was.
@@ -96,7 +101,7 @@ def Dialog(
                                 + ACCENT_RING,
                                 children=[Icon("x")],
                             ),
-                            div(children, className="text-sm text-zinc-700"),
+                            div(content, children, className="text-sm text-zinc-700"),
                         ],
                     ),
                 ],

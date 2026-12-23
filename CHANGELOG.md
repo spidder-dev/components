@@ -4,6 +4,33 @@ What changed in each release of spidder-ui on
 [PyPI](https://pypi.org/project/spidder-ui/). `pip install -U spidder-ui`
 gets the newest.
 
+## Unreleased
+
+### Changed
+
+- **The components that hold content take it by position** (#103), as
+  an element takes its children: `Card("Plan", p("Up to 5 people"),
+  Button("Upgrade"))`, `Stack(Button("Cancel"), Button("Save"),
+  horizontal=True)`, `Tooltip("Copy link", button(...))`. That's `Alert`,
+  `AsyncView`, `Card`, `Dialog`, `Drawer`, `DrawerFooter`, `Stack`,
+  `Tabs` and `Tooltip`: each now has a `*content` parameter, placed
+  before `children`. `children=[...]` and a list in that place work as
+  before. The content follows the arguments each one takes first, so
+  `Dialog` and `Drawer` take `on_close` by position too:
+  `Dialog("Delete?", close, p("..."))`.
+- **Every setting after the content is now keyword-only**, in all nine,
+  as Python makes the parameters after `*content`: `Stack`'s `gap`,
+  `Card`'s `description`, `Alert`'s `tone`, `Tabs`'s `variant`,
+  `AsyncView`'s `label` and the rest. **If you passed one by position
+  after the children, pass it by name: it would now show as text,**
+  with no error. `Stack([p("a")], "lg")` places "lg" after the
+  paragraph, and `Alert("Careful", [p("y")], "error")` shows "error" and
+  keeps the default `info` tone, so screen readers wait their turn
+  instead of announcing it. No call in spidder-ui, its previews, the
+  site's Cookbook or spidder's examples and tests passed one that way.
+- **Needs spidder 0.20.4 or newer**, the first whose components take
+  content by position: `pip install -U spidder spidder-ui`.
+
 ## 0.10.0
 
 A long list that builds only the rows in view: `VirtualList`. Needs

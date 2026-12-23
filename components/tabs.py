@@ -12,6 +12,7 @@ def Tabs(
     tabs: list,
     selected: str,
     on_select: Callable[[str], None],
+    *content,
     variant: str = "pills",
     className: str = "",
     children=None,
@@ -19,11 +20,11 @@ def Tabs(
     """A row of tabs, a list of strings. `on_select` receives the tab picked.
     `variant` is "pills" (a segmented control) or "underline".
 
-    Pass the selected tab's content as `children` and it is shown under the
-    row, in a panel tied to its tab, so a screen reader says which tab it
-    belongs to::
+    Pass the selected tab's content after `on_select`, by position, or as
+    `children=`, and it is shown under the row, in a panel tied to its tab,
+    so a screen reader says which tab it belongs to::
 
-        Tabs(["Profile", "Team"], tab, on_select=set_tab, children=[Profile() if tab == "Profile" else Team()])
+        Tabs(["Profile", "Team"], tab, set_tab, Profile() if tab == "Profile" else Team())
 
     The row is one stop for the Tab key, on the selected tab. The arrow
     keys move to the next or previous tab and select it, and Home and End to
@@ -94,6 +95,7 @@ def Tabs(
                 ],
             ),
             div(
+                content,
                 children,
                 id=f"{row}-panel",
                 role="tabpanel",
