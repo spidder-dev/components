@@ -4,7 +4,10 @@ What changed in each release of spidder-ui on
 [PyPI](https://pypi.org/project/spidder-ui/). `pip install -U spidder-ui`
 gets the newest.
 
-## Unreleased
+## 0.11.1
+
+`VirtualList` scrolls in a `spidder test`, and in an app built without
+Tailwind. Needs spidder 0.20.4 or newer, as 0.11.0 does.
 
 ### Fixed
 
