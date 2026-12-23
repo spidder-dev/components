@@ -48,7 +48,7 @@ def VirtualList(
     top, set_top = state(0.0)
     count = len(items)
     # The rows in view, and `overscan` more on each side.
-    fit = height // row_height + 1
+    fit = (height + row_height - 1) // row_height + 1
     first = min(max(0, int(top // row_height) - overscan), max(0, count - fit - overscan))
     # Each built row's item, where it is in the list, and what tells it apart:
     # a key worked out from the row alone stays put while the list scrolls.
