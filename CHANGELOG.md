@@ -4,6 +4,16 @@ What changed in each release of spidder-ui on
 [PyPI](https://pypi.org/project/spidder-ui/). `pip install -U spidder-ui`
 gets the newest.
 
+## Unreleased
+
+### Fixed
+
+- **`VirtualList` scrolls without Tailwind** (#107): what makes it scroll
+  and places its rows is in its style, as its height is, not in classes.
+  In a `spidder test` page, which has no Tailwind, it now scrolls, so
+  `scroll(box, 400)` builds the rows it reaches, as its docs say. It looks
+  the same as before.
+
 ## 0.11.0
 
 A whole page that looks finished with no classes: `Page`. And the
