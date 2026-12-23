@@ -4,12 +4,14 @@ from spidder import merge_classes, component, div
 
 
 @component
-def Stack(children=None, gap: str = "md", horizontal: bool = False, justify: str = "start", className: str = ""):
-    """Lays its children out in a column, or a row with `horizontal=True`.
-    `gap` is "sm", "md" or "lg"; `justify` is "start", "center", "end" or
-    "between", e.g. `Stack(horizontal=True, justify="end")` for a row of
-    buttons at the bottom of a dialog."""
+def Stack(*content, children=None, gap: str = "md", horizontal: bool = False, justify: str = "start", className: str = ""):
+    """Lays its children out in a column, or a row with `horizontal=True`:
+    `Stack(p("..."), Button("Save"))`, or `children=[...]`. `gap` is "sm",
+    "md" or "lg"; `justify` is "start", "center", "end" or "between", e.g.
+    `Stack(Button("Cancel"), Button("Delete"), horizontal=True, justify="end")`
+    for a row of buttons at the bottom of a dialog."""
     return div(
+        content,
         children,
         className=merge_classes(
             "flex "

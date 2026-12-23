@@ -9,13 +9,17 @@ from .styles import ACCENT_RING
 
 
 @component
-def Alert(title: str, children=None, tone: str = "info", on_close: Optional[Callable[[], None]] = None, className: str = ""):
+def Alert(title: str, *content, children=None, tone: str = "info", on_close: Optional[Callable[[], None]] = None, className: str = ""):
     """A message box with an icon. `tone` is "info", "success", "warning" or
     "error". Screen readers read an error or a warning out as soon as it
     appears, interrupting; an info or success message waits its turn. When
     `on_close` is given, a close button sits in the top-right corner and runs
     `on_close` on a click; the app decides whether to hide the alert, so the
-    alert keeps no state of its own."""
+    alert keeps no state of its own.
+
+    The message goes after the title, by position, or as `children=`::
+
+        Alert("Saved", p("Your changes are live."), tone="success")"""
     return div(
         role="alert" if tone == "error" or tone == "warning" else "status",
         className=merge_classes(
@@ -61,7 +65,7 @@ def Alert(title: str, children=None, tone: str = "info", on_close: Optional[Call
                 className="flex flex-col gap-1 pt-1" + (" pr-8" if on_close else ""),
                 children=[
                     span(title, className="font-semibold text-zinc-950"),
-                    div(children, className="text-zinc-600"),
+                    div(content, children, className="text-zinc-600"),
                 ],
             ),
             button(

@@ -30,6 +30,7 @@ _WIDTH = {"sm": "max-w-sm", "md": "max-w-md", "lg": "max-w-xl"}
 def Drawer(
     title: str,
     on_close: Callable[[], None],
+    *content,
     children=None,
     description: str = "",
     side: str = "right",
@@ -42,14 +43,17 @@ def Drawer(
     conditionally, and hide it in `on_close`, which runs on its close
     button, on Escape and on a click outside it::
 
-        Drawer("Edit profile", on_close=lambda: set_editing(False), children=[...]) if editing else None
+        Drawer("Edit profile", lambda: set_editing(False), TextField(...), DrawerFooter(...)) if editing else None
+
+    As with `Dialog`, the content goes after `on_close`, by position, or as
+    `children=` with `on_close=`.
 
     `side` is "right", "left" or "bottom" (a sheet, with a handle on top).
     `size` ("sm", "md" or "lg") sets the width of a side panel, or of a
     floating sheet. `variant` is "attached" (flush with the edge) or
     "floating" (held off the edges, with round corners).
 
-    End `children` with a `DrawerFooter` for its actions: it stays at the
+    End the content with a `DrawerFooter` for its actions: it stays at the
     bottom while the rest scrolls.
 
     Like `Dialog`, it keeps focus inside while open, the page behind can't
@@ -121,6 +125,7 @@ def Drawer(
                     ),
                     # The footer, if any, ends the scrolling part: no padding under it.
                     div(
+                        content,
                         children,
                         className="flex min-h-0 flex-1 flex-col overflow-y-auto px-6 pb-6 text-sm text-zinc-700 "
                         "has-[>[data-drawer-footer]]:pb-0",
@@ -132,11 +137,13 @@ def Drawer(
 
 
 @component
-def DrawerFooter(children=None, className: str = ""):
-    """A `Drawer`'s actions, such as Cancel and Save. Put it last in the
-    drawer's `children`: it sits at the bottom, and stays there while the
+def DrawerFooter(*content, children=None, className: str = ""):
+    """A `Drawer`'s actions, such as Cancel and Save, by position:
+    `DrawerFooter(Button("Cancel", ...), Button("Save", ...))`. Put it last in
+    the drawer's content: it sits at the bottom, and stays there while the
     rest scrolls."""
     return div(
+        content,
         children,
         data_drawer_footer="",
         className=merge_classes(

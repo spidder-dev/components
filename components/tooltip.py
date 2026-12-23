@@ -28,14 +28,17 @@ _FROM = {
 @component
 def Tooltip(
     text: str,
+    *content,
     children=None,
     side: str = "top",
     shortcut: str = "",
     variant: str = "dark",
     className: str = "",
 ):
-    """A short label that appears beside `children` while the pointer is
-    over them or the keyboard focus is on them, after a moment's pause.
+    """A short label that appears beside its content while the pointer is
+    over it or the keyboard focus is on it, after a moment's pause:
+    `Tooltip("Copy link", button(Icon("copy"), aria_label="Copy link"))`, or
+    `children=[...]`.
     `side` is "top", "bottom", "left" or "right"; `shortcut` shows a key
     after the text, such as "⌘C". `variant` is "dark" or "light".
 
@@ -52,6 +55,7 @@ def Tooltip(
         on_mouseenter=lambda: set_dismissed(False),
         on_focusin=lambda: set_dismissed(False),
         children=[
+            content,
             children,
             span(
                 role="tooltip",

@@ -17,10 +17,12 @@ readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]
 requires-python = ">=3.10"
-# 0.20.2 is the first compiler whose on_scroll gives the scroll position,
-# which VirtualList reads. (0.20.0 was the first to drive a video or an audio
-# from state and give its events values, which the media players use.)
-dependencies = ["spidder>=0.20.2"]
+# 0.20.4 is the first compiler whose components take content by position
+# (a `*content` parameter), as Card, Stack and the others that hold content
+# do. (0.20.2 was the first whose on_scroll gives the scroll position, which
+# VirtualList reads; 0.20.0 the first to drive a video or an audio from state
+# and give its events values, which the media players use.)
+dependencies = ["spidder>=0.20.4"]
 keywords = ["ui", "components", "spidder", "tailwind", "frontend"]
 classifiers = [
   "Development Status :: 2 - Pre-Alpha",

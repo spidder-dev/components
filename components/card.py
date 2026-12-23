@@ -7,9 +7,11 @@ from .styles import SURFACE
 
 
 @component
-def Card(title: str = "", children=None, description: str = "", icon: str = "", highlight: bool = False, className: str = ""):
+def Card(title: str = "", *content, children=None, description: str = "", icon: str = "", highlight: bool = False, className: str = ""):
     """A panel. The title, description and `icon` (an `Icon` name, shown in a
-    tinted tile beside the title) are optional; `children` go below.
+    tinted tile beside the title) are optional; the content goes below, after
+    the title by position, `Card("Plan", p("..."), p("..."))`, or as
+    `children=`. A card without a title takes `Card("", ...)`.
     `highlight=True` sends light round its border and gives it a soft glow,
     to set one card apart, such as the plan you recommend."""
     return div(
@@ -47,6 +49,7 @@ def Card(title: str = "", children=None, description: str = "", icon: str = "", 
             )
             if title
             else None,
+            content,
             children,
         ],
     )

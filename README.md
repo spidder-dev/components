@@ -63,16 +63,16 @@ def Signup():
 
     return Card(
         "Join the beta",
+        Stack(
+            TextField(email, on_input=set_email, label="Email", icon="mail"),
+            Switch(updates, on_change=set_updates, label="Send me updates"),
+            Button("Sign up", disabled=email == ""),
+        ),
         icon="mail",
-        children=[
-            Stack(children=[
-                TextField(email, on_input=set_email, label="Email", icon="mail"),
-                Switch(updates, on_change=set_updates, label="Send me updates"),
-                Button("Sign up", disabled=email == ""),
-            ]),
-        ],
     )
 ```
+
+A component's content goes by position, after its own arguments, as an element's children do: `Card("Join the beta", Stack(...))`. `children=[...]` works too.
 
 ```sh
 spidder dev app.py      # serves it at http://127.0.0.1:8000, and reloads as you save
