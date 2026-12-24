@@ -1,6 +1,6 @@
 from spidder import component, div, h3, p
 
-from components.charts import AreaChart, BarChart, Donut, FunnelChart, GoalBars, Heatmap, Histogram, LineChart, SegmentedBar, Stat, Waterfall
+from components.charts import AreaChart, BarChart, Donut, FunnelChart, GoalBars, Heatmap, Histogram, LineChart, ScatterChart, SegmentedBar, Stat, Waterfall
 
 # A shop's revenue, from the spidder Cookbook's chart recipe.
 MONTHS = [
@@ -71,6 +71,11 @@ GOALS = [
     {"channel": "In store", "revenue": 8821, "goal": 8000},
     {"channel": "Wholesale", "revenue": 4900, "goal": 6000},
 ]
+# Each of the 30 days' orders: made up for the preview, from its revenue and an average order
+# between $27 and $36.
+AVERAGE = [33.1, 27.9, 31.4, 29.0, 34.2, 35.6, 30.1, 28.7, 33.9, 27.4, 32.8, 29.6, 35.2, 33.0, 30.4,
+           28.2, 33.6, 30.9, 27.8, 34.5, 31.2, 29.4, 34.8, 30.0, 32.7, 28.9, 35.0, 31.8, 33.4, 29.1]
+ORDERS = [{"day": day["day"], "orders": round(day["revenue"] / AVERAGE[i]), "revenue": day["revenue"]} for i, day in enumerate(DAYS)]
 # The 30 days as a calendar, and a week's orders by hour: the hours made up for the preview, busier
 # in the evening and at the weekend.
 CALENDAR = [{"day": f"2026-11-{22 + i:02d}" if i < 9 else f"2026-12-{i - 8:02d}", "revenue": day["revenue"]} for i, day in enumerate(DAYS)]
@@ -268,6 +273,14 @@ def ChartsDemo():
                             GoalBars(GOALS, name="channel", value="revenue", goal="goal", label="Revenue against goal", prefix="$"),
                         ],
                     ),
+                ],
+            ),
+            div(
+                className="flex flex-col gap-1",
+                children=[
+                    h3("Orders against revenue", className="text-sm font-semibold text-zinc-900"),
+                    p("Each dot is a day: orders across, revenue up", className="text-sm text-zinc-500"),
+                    ScatterChart(ORDERS, x="orders", y="revenue", name="day", label="Orders against revenue", prefix="$"),
                 ],
             ),
             div(

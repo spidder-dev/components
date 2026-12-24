@@ -1853,6 +1853,196 @@ def GoalBars(
     )
 
 
+# A scatter's groups: the first three of the parts' order, the most that stay apart for every pair;
+# a fourth group and later ones are grey.
+_CHART_GROUPS = ["bg-[#257de0]", "bg-[#f47230]", "bg-[#00b894]"]
+
+
+@component
+def ScatterChart(
+    rows: list,
+    x: str,
+    y: str,
+    name: str = "",
+    group: str = "",
+    x_prefix: str = "",
+    x_suffix: str = "",
+    prefix: str = "",
+    suffix: str = "",
+    decimals: Optional[int] = None,
+    label: str = "",
+    height: int = 240,
+    empty: str = "No data yet",
+    className: str = "",
+):
+    """How two measures move together: a dot per row, `row[x]` across and
+    `row[y]` up::
+
+        ScatterChart(days, x="orders", y="revenue", name="day",
+                     label="Orders against revenue", prefix="$")
+
+    `rows` is a list of dicts, as `Table` takes them. The dots are ringed in
+    white, so they stay apart where they overlap, and drawn in the accent.
+    `group` is a key to colour them by: up to three groups, in blue, orange
+    and aqua, the most that stay apart for every pair, with a legend; a
+    fourth and later ones are grey. Both axes span the values, from a round
+    number under the lowest to one over the highest, since a scatter shows
+    how two values move together, not how big they are.
+
+    `name` is a key that names each dot ("day"): it leads the dot's tooltip,
+    and the highest dot is labelled with it ("Nov 27 · $5,410").
+    `x_prefix` and `x_suffix` go round the values across; `prefix`, `suffix`
+    and `decimals` round the values up, as in the other charts.
+
+    `label` names the chart for screen readers and the table. `height` is
+    the plot's height in pixels; the width is the container's. With no rows
+    it shows `empty`.
+
+    Hovering or tapping a dot shows its values. The plot takes the focus,
+    and the arrow keys, Home and End move from dot to dot, left to right,
+    each said by screen readers ("Nov 27: orders 160, revenue $5,410"). The
+    Table button lists every dot."""
+    active, set_active = state(-1)
+    showing_table, set_showing_table = state(False)
+    ordered = sorted(rows, key=lambda row: row[x] * 1.0 + row[y] / 1e15)
+    count = len(ordered)
+    seen = [str(row[group]) for row in ordered] if group else []
+    # The groups, each once, in the order they first appear.
+    groups = [g for i, g in enumerate(seen) if g not in seen[:i]]
+    across = _chart_ticks(min([row[x] for row in ordered], default=0), max([row[x] for row in ordered], default=0))
+    ticks = _chart_ticks(min([row[y] for row in ordered], default=0), max([row[y] for row in ordered], default=0))
+    left, right = across[0], across[-1]
+    low, high = ticks[0], ticks[-1]
+    x_title = x.replace("_", " ").capitalize()
+    y_title = y.replace("_", " ").capitalize()
+    dots = [
+        {
+            "dot": str(row[name]) if name else f"{x_title} {_chart_number(row[x], x_prefix, x_suffix)}",
+            "x": _chart_number(row[x], x_prefix, x_suffix),
+            "y": _chart_number(row[y], prefix, suffix, decimals),
+            "group": str(row[group]) if group else "",
+            "at": round((row[x] - left) / (right - left) * 100, 3),
+            "top": round(_chart_y(row[y], low, high, height), 2),
+            "fill": (_CHART_GROUPS[groups.index(str(row[group]))] if groups.index(str(row[group])) < 3 else "bg-zinc-400") if group else "bg-accent",
+        }
+        for row in ordered
+    ]
+    highest = [row[y] for row in ordered].index(max([row[y] for row in ordered])) if count else 0
+    # Each dot as said: led by its name, when it has one ("Nov 27: orders 160, revenue $5,410").
+    said = [
+        (f"{d['dot']}: " if name else "") + f"{x.replace('_', ' ')} {d['x']}, {y.replace('_', ' ')} {d['y']}" + (f", {d['group']}" if d["group"] else "")
+        for d in dots
+    ]
+    return (
+        div(
+            className=merge_classes("rounded-2xl px-5 py-10 text-center text-sm text-zinc-500 " + SURFACE, className),
+            children=[span(empty)],
+        )
+        if not count
+        else div(
+            className=merge_classes("@container flex w-full flex-col gap-2", className),
+            children=[
+                _ChartHeader(
+                    groups[:3] + (["Other"] if len(groups) > 3 else []),
+                    showing_table,
+                    lambda: set_showing_table(not showing_table),
+                    _CHART_GROUPS[: min(len(groups), 3)] + (["bg-zinc-400"] if len(groups) > 3 else []),
+                ),
+                Table(
+                    ([{"key": "dot", "label": name.replace("_", " ").capitalize(), "sortable": False}] if name else [])
+                    + [
+                        {"key": "x", "label": x_title, "align": "right", "sortable": False},
+                        {"key": "y", "label": y_title, "align": "right", "sortable": False},
+                    ]
+                    + ([{"key": "group", "label": group.replace("_", " ").capitalize(), "sortable": False}] if group else []),
+                    dots,
+                    label=label,
+                )
+                if showing_table
+                else div(
+                    style=f"position: relative; height: {height + 44}px",
+                    children=[
+                        _ChartAxis(ticks, height, prefix, suffix),
+                        # The values across, under the plot, and what they are.
+                        div(
+                            aria_hidden="true",
+                            style=f"position: absolute; left: {_CHART_GUTTER}px; right: 0; top: {height + 8}px; height: 32px",
+                            children=[
+                                span(
+                                    _chart_compact(tick, x_prefix, x_suffix),
+                                    key=str(tick),
+                                    style=f"position: absolute; left: {round((tick - left) / (right - left) * 100, 3)}%; top: 0; white-space: nowrap; transform: {_chart_shift((tick - left) / (right - left))}",
+                                    className="text-[11px] leading-none text-zinc-500",
+                                )
+                                for tick in across
+                            ]
+                            + [span(x_title, style="position: absolute; right: 0; top: 18px; white-space: nowrap", className="text-[11px] leading-none text-zinc-500")],
+                        ),
+                        div(
+                            role="group",
+                            aria_label=f"{label}: {count} dots. The arrow keys read each one." if label else f"{count} dots. The arrow keys read each one.",
+                            tabindex="0",
+                            on_keydown=lambda key: set_active(_chart_move(key, active, count)),
+                            on_focus=lambda: set_active(0) if active < 0 else None,
+                            on_blur=lambda: set_active(-1),
+                            on_mouseleave=lambda: set_active(-1),
+                            style=f"position: absolute; left: {_CHART_GUTTER}px; right: 0; top: 0; height: {height}px",
+                            className="rounded-sm outline-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent/50",
+                            children=[
+                                # Each dot, ringed in white, and a wider ring round it for the pointer to find.
+                                div(
+                                    key=str(i),
+                                    aria_hidden="true",
+                                    on_mouseenter=lambda: set_active(i),
+                                    on_click=lambda: set_active(i),
+                                    style=f"position: absolute; left: {d['at']}%; top: {d['top']}px; width: 20px; height: 20px; transform: translate(-50%, -50%); display: flex; align-items: center; justify-content: center",
+                                    children=[
+                                        div(
+                                            style="width: 9px; height: 9px; border-radius: 9999px; box-shadow: 0 0 0 2px white",
+                                            className="forced-colors:bg-[CanvasText] "
+                                            + d["fill"]
+                                            + (" opacity-35" if active >= 0 and active != i else "")
+                                            + (" outline-2 outline-offset-2 outline-zinc-900" if active == i else ""),
+                                        )
+                                    ],
+                                )
+                                for i, d in enumerate(dots)
+                            ]
+                            + [
+                                span(
+                                    f"{dots[highest]['dot']} · {dots[highest]['y']}",
+                                    aria_hidden="true",
+                                    style=f"position: absolute; left: {dots[highest]['at']}%; top: {dots[highest]['top'] - 22}px; transform: {_chart_shift(dots[highest]['at'] / 100)}; white-space: nowrap",
+                                    className="text-xs font-semibold text-zinc-900",
+                                )
+                                if name and active < 0
+                                else None
+                            ]
+                            + [
+                                _ChartTooltip(
+                                    dots[active],
+                                    "dot",
+                                    ["x", "y"] + (["group"] if group else []),
+                                    [x_title, y_title] + ([group.replace("_", " ").capitalize()] if group else []),
+                                    dots[active]["at"],
+                                    max(dots[active]["top"] - 40, 0),
+                                    "",
+                                    "",
+                                    None,
+                                    [dots[active]["fill"], "bg-transparent", "bg-transparent"],
+                                )
+                                if active >= 0
+                                else None
+                            ],
+                        ),
+                    ],
+                ),
+                div(said[active] if active >= 0 and not showing_table else "", aria_live="polite", className="sr-only"),
+            ],
+        )
+    )
+
+
 # A heatmap's cells, light to dark through one blue as their values rise: the sequential ramp.
 _CHART_HEAT = ["bg-[#cce3fd]", "bg-[#9dc8f7]", "bg-[#6aabf1]", "bg-[#338ced]", "bg-[#2370cd]", "bg-[#1757ac]", "bg-[#0e3d7e]"]
 _CHART_WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
