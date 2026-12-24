@@ -29,6 +29,35 @@ CHANNELS = [
     {"channel": "In store", "revenue": 8821},
     {"channel": "Wholesale", "revenue": 4900},
 ]
+# The 7 days' revenue by product, and each month's by channel: made up for the chart designs,
+# over the recipe's totals.
+PRODUCTS = [
+    {"product": product, "revenue": revenue}
+    for product, revenue in zip(
+        ["Wool socks", "Canvas cap", "Linen shirt", "Other", "Rain jacket", "Leather tote"],
+        [7350, 2610, 9800, 2130, 4900, 5880],
+    )
+]
+ONLINE = [0.52, 0.53, 0.53, 0.54, 0.55, 0.55, 0.56, 0.56, 0.57, 0.57, 0.58, 0.60]
+STORE = [0.31, 0.31, 0.30, 0.30, 0.29, 0.29, 0.29, 0.28, 0.28, 0.27, 0.27, 0.26]
+BY_CHANNEL = [
+    {
+        "month": month["month"],
+        "online": round(month["revenue"] * ONLINE[i]),
+        "store": round(month["revenue"] * STORE[i]),
+        "wholesale": month["revenue"] - round(month["revenue"] * ONLINE[i]) - round(month["revenue"] * STORE[i]),
+    }
+    for i, month in enumerate(MONTHS)
+]
+# Three months at a time, this year and the year before.
+SEASONS = [
+    {
+        "season": season,
+        "revenue": sum([month["revenue"] for month in MONTHS[3 * i : 3 * i + 3]]),
+        "before": sum([month["before"] for month in MONTHS[3 * i : 3 * i + 3]]),
+    }
+    for i, season in enumerate(["Dec–Feb", "Mar–May", "Jun–Aug", "Sep–Nov"])
+]
 THIRTY_DAYS = sum([day["revenue"] for day in DAYS])
 THIRTY_BEFORE = sum([day["before"] for day in DAYS])
 YEAR = sum([month["revenue"] for month in MONTHS])
@@ -94,6 +123,51 @@ def ChartsDemo():
                         y="revenue",
                         label="Revenue per month",
                         prefix="$",
+                    ),
+                ],
+            ),
+            div(
+                className="flex flex-col gap-1",
+                children=[
+                    h3("Revenue by channel, per month", className="text-sm font-semibold text-zinc-900"),
+                    p("Stacked: each month's bar split by channel", className="text-sm text-zinc-500"),
+                    BarChart(
+                        BY_CHANNEL,
+                        x="month",
+                        y=["online", "store", "wholesale"],
+                        names=["Online", "In store", "Wholesale"],
+                        stacked=True,
+                        label="Revenue by channel, per month",
+                        prefix="$",
+                    ),
+                ],
+            ),
+            div(
+                className="grid gap-6 sm:grid-cols-2",
+                children=[
+                    div(
+                        className="flex flex-col gap-1",
+                        children=[
+                            h3("This year against the year before", className="text-sm font-semibold text-zinc-900"),
+                            p("Three months at a time", className="text-sm text-zinc-500"),
+                            BarChart(
+                                SEASONS,
+                                x="season",
+                                y=["revenue", "before"],
+                                names=["This year", "The year before"],
+                                label="Revenue, three months at a time",
+                                prefix="$",
+                                height=200,
+                            ),
+                        ],
+                    ),
+                    div(
+                        className="flex flex-col gap-1",
+                        children=[
+                            h3("Revenue by product", className="text-sm font-semibold text-zinc-900"),
+                            p("Last 7 days, largest first", className="text-sm text-zinc-500"),
+                            BarChart(PRODUCTS, x="product", y="revenue", horizontal=True, sort=True, label="Revenue by product", prefix="$"),
+                        ],
                     ),
                 ],
             ),

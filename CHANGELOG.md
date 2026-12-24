@@ -45,6 +45,14 @@ gets the newest.
   colour-blind-safe order, with a gap between them. Past six on a bar, or
   four on a donut, the rest fold into "Other". Both have a legend of every
   part's name, share and amount, which screen readers read as a list.
+- `BarChart` draws bars across, stacks and groups (#120). `y` can be a
+  list of keys: up to four side by side, in the accent, then grey, orange
+  and aqua, or `stacked=True` for up to six as parts of each bar, in the
+  parts' colours, with its total in the tooltip. `names` are the series'
+  names, for a legend. `horizontal=True` draws a row per item, its name on
+  the left and its value at the right, for ranking long names, and
+  `sort=True` puts the largest first. The up and down arrows move between
+  bars as well.
 
 ## 0.11.1
 

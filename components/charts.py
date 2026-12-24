@@ -14,6 +14,9 @@ from .table import Table
 _CHART_STROKES = ["stroke-accent", "stroke-zinc-400", "stroke-[#f47230]", "stroke-[#00b894]"]
 _CHART_FILLS = ["bg-accent", "bg-zinc-400", "bg-[#f47230]", "bg-[#00b894]"]
 
+# The parts of a whole, in the tested colour-blind-safe order: blue, orange, aqua and yellow, then
+# magenta and green. Parts past the last fold into "Other", in grey.
+_CHART_PARTS = ["bg-[#257de0]", "bg-[#f47230]", "bg-[#00b894]", "bg-[#f2a600]", "bg-[#ee7fac]", "bg-[#008a17]"]
 # The y axis's labels sit in a column this wide, left of the plot.
 _CHART_GUTTER = 52
 
@@ -118,6 +121,7 @@ def _ChartXLabels(labels: list, height: int, every: int):
     last, so they don't crowd, and half of those in a narrow chart. Each
     stays inside the plot."""
     count = len(labels)
+    shown = (count + every - 1) // every
     return div(
         aria_hidden="true",
         style=f"position: absolute; left: {_CHART_GUTTER}px; right: 0; top: {height + 8}px; height: 16px",
@@ -126,8 +130,14 @@ def _ChartXLabels(labels: list, height: int, every: int):
                 labels[i],
                 key=str(i),
                 style=f"position: absolute; left: {(i + 0.5) * 100 / count}%; top: 0; white-space: nowrap; transform: {_chart_shift((i + 0.5) / count)}",
-                # In a chart narrower than 28rem, every other label hides, so they don't run into each other.
-                className="text-[11px] leading-none text-zinc-500" + (" @max-md:hidden" if ((count - 1 - i) // every) % 2 == 1 else ""),
+                # Every other label hides in a narrow chart, so they don't run into each other: under
+                # 28rem when there are more than four, and under 20rem when there are more than two.
+                className="text-[11px] leading-none text-zinc-500"
+                + (
+                    (" @max-md:hidden" if shown > 4 else " @max-xs:hidden" if shown > 2 else "")
+                    if ((count - 1 - i) // every) % 2 == 1
+                    else ""
+                ),
             )
             for i in range(count)
             # Counted back from the last point, so the latest one is always named.
@@ -137,7 +147,7 @@ def _ChartXLabels(labels: list, height: int, every: int):
 
 
 @component
-def _ChartHeader(names: list, showing_table: bool, on_toggle: Callable[[], None]):
+def _ChartHeader(names: list, showing_table: bool, on_toggle: Callable[[], None], fills: list = None):
     """A legend, for two series or more, and the button that swaps the chart
     for a table of its numbers."""
     return div(
@@ -150,7 +160,7 @@ def _ChartHeader(names: list, showing_table: bool, on_toggle: Callable[[], None]
                         key=name,
                         className="inline-flex items-center gap-1.5",
                         children=[
-                            span(aria_hidden="true", className="size-2.5 rounded-[3px] " + _CHART_FILLS[i]),
+                            span(aria_hidden="true", className="size-2.5 rounded-[3px] " + (fills[i] if fills else _CHART_FILLS[i])),
                             span(name),
                         ],
                     )
@@ -193,9 +203,9 @@ def _chart_said(row: dict, x: str, keys: list, names: list, prefix: str = "", su
 
 def _chart_move(key: str, active: int, count: int) -> int:
     """Where the arrow keys, Home and End take the active point."""
-    if key == "ArrowRight":
+    if key == "ArrowRight" or key == "ArrowDown":
         return min(active + 1, count - 1)
-    if key == "ArrowLeft":
+    if key == "ArrowLeft" or key == "ArrowUp":
         return max(active - 1, 0) if active >= 0 else count - 1
     if key == "Home":
         return 0
@@ -205,9 +215,22 @@ def _chart_move(key: str, active: int, count: int) -> int:
 
 
 @component
-def _ChartTooltip(row: dict, x: str, keys: list, names: list, at: float, top: float, prefix: str = "", suffix: str = "", decimals: Optional[int] = None):
+def _ChartTooltip(
+    row: dict,
+    x: str,
+    keys: list,
+    names: list,
+    at: float,
+    top: float,
+    prefix: str = "",
+    suffix: str = "",
+    decimals: Optional[int] = None,
+    fills: list = None,
+    total: str = "",
+):
     """The values of the point under the pointer or the focus, beside it: on
-    its right, or on its left in the plot's right half."""
+    its right, or on its left in the plot's right half. A stack adds its
+    `total`."""
     side = f"left: calc({at}% + 14px)" if at < 60 else f"right: calc({100 - at}% + 14px)"
     return div(
         aria_hidden="true",
@@ -221,7 +244,7 @@ def _ChartTooltip(row: dict, x: str, keys: list, names: list, at: float, top: fl
                 key=key,
                 className="flex items-center gap-2 text-zinc-600",
                 children=[
-                    span(aria_hidden="true", className="size-2 shrink-0 rounded-[2px] " + _CHART_FILLS[i]),
+                    span(aria_hidden="true", className="size-2 shrink-0 rounded-[2px] " + (fills[i] if fills else _CHART_FILLS[i])),
                     span(names[i], className="mr-3") if len(keys) > 1 else None,
                     span(
                         _chart_number(row[key], prefix, suffix, decimals),
@@ -230,15 +253,77 @@ def _ChartTooltip(row: dict, x: str, keys: list, names: list, at: float, top: fl
                 ],
             )
             for i, key in enumerate(keys)
+        ]
+        + [
+            div(
+                className="mt-1 flex items-center gap-2 border-t border-zinc-950/[0.06] pt-1 text-zinc-600",
+                children=[span("Total", className="mr-3"), span(total, className="ml-auto font-semibold text-zinc-900 tabular-nums")],
+            )
+            if total
+            else None
         ],
     )
+
+
+def _chart_total(row: dict, keys: list, stacked: bool) -> float:
+    """What a row's bar measures: its parts added up, in a stack, or else
+    its first series."""
+    return sum([max(row[key], 0) for key in keys]) if stacked else row[keys[0]]
+
+
+# A bar across is this many pixels thick, or each of a group's, with 2 pixels between.
+_CHART_ACROSS = 20
+_CHART_ACROSS_GROUPED = 12
+
+
+def _chart_bar(i: int, j: int, row: dict, keys: list, stacked: bool, horizontal: bool, count: int, low: float, high: float, height: int) -> dict:
+    """Where the `j`th series of row `i` is drawn, as a style: from zero to
+    its value, or in a stack, from the parts under it to its own end, a gap
+    of 2 pixels after them. Its end away from zero is rounded."""
+    value = max(row[keys[j]], 0) if stacked else row[keys[j]]
+    start = sum([max(row[key], 0) for key in keys[:j]]) if stacked else 0
+    end = start + value
+    near = (min(start, end) - low) / (high - low)
+    far = (max(start, end) - low) / (high - low)
+    covered = stacked and sum([max(row[key], 0) for key in keys[j + 1 :]]) > 0
+    gap = 2 if stacked and start > 0 else 0
+    group = 1 if stacked else len(keys)
+    if horizontal:
+        thick = _CHART_ACROSS if group == 1 else _CHART_ACROSS_GROUPED
+        radius = "0" if covered else ("0 4px 4px 0" if value >= 0 else "4px 0 0 4px")
+        return {
+            "key": f"{i}-{j}",
+            "row": i,
+            "series": j,
+            "style": f"position: absolute; left: calc({round(near * 100, 3)}% + {gap}px); width: max(calc({round((far - near) * 100, 3)}% - {gap}px), {0 if value == 0 else 1}px); "
+            + f"top: {0 if group == 1 else j * (thick + 2)}px; height: {thick}px; border-radius: {radius}",
+        }
+    width = f"min(24px, {round(60 / (count * group), 3)}%)"
+    place = (
+        f"left: {round((i + 0.5) * 100 / count, 3)}%; width: {width}; transform: translateX(-50%)"
+        if group == 1
+        else f"left: calc({round((i + 0.5) * 100 / count, 3)}% + {j - group / 2} * ({width} + 2px)); width: {width}"
+    )
+    radius = "0" if covered else ("4px 4px 0 0" if value >= 0 else "0 0 4px 4px")
+    size = (far - near) * height - gap
+    return {
+        "key": f"{i}-{j}",
+        "row": i,
+        "series": j,
+        "style": f"position: absolute; {place}; top: {round(height - far * height, 2)}px; "
+        + f"height: {round(max(size, 0) if stacked else max(size, 1), 2)}px; border-radius: {radius}",
+    }
 
 
 @component
 def BarChart(
     rows: list,
     x: str,
-    y: str,
+    y,
+    names: list = None,
+    stacked: bool = False,
+    horizontal: bool = False,
+    sort: bool = False,
     prefix: str = "",
     suffix: str = "",
     decimals: Optional[int] = None,
@@ -247,14 +332,30 @@ def BarChart(
     empty: str = "No data yet",
     className: str = "",
 ):
-    """A bar chart: one bar per row, its height from zero to `row[y]`, with
-    `row[x]` under it::
+    """A bar chart: a bar per row, from zero to `row[y]`, named by `row[x]`::
 
         BarChart(months, x="month", y="revenue", label="Revenue per month", prefix="$")
 
-    `rows` is a list of dicts, as `Table` takes them. The bars are drawn in
-    the accent and grow from zero, so their heights compare honestly; a
-    negative value goes down from it. The highest bar shows its value.
+    `rows` is a list of dicts, as `Table` takes them. Bars grow from zero, so
+    their sizes compare honestly; a negative value goes the other way. The
+    highest one shows its value.
+
+    `y` can be a list of keys, for several series:
+
+    - side by side, up to four: the first in the accent, the second in grey
+      beside it, as a period before is, then orange and aqua;
+    - `stacked=True`, up to six, one on another in each bar, from zero, as
+      parts of its whole: blue, orange, aqua, yellow, magenta and green, a
+      colour-blind-safe order, with a 2-pixel gap between parts. Values are
+      zero or more; a negative one counts as zero. The highest total shows.
+
+    `names` are the series' names, for the legend, the tooltip and the table
+    (the keys, if not given); two series or more get a legend.
+
+    `horizontal=True` draws the bars across, a row each, with `row[x]` on its
+    left and its value at its right (a stack's total), for ranking items with
+    long names. `height` doesn't apply to it: each row is as tall as its bar.
+    `sort=True` puts the largest first, by value or by total.
 
     `prefix` and `suffix` go round every value: `prefix="$"` reads $128,500
     in the tooltip and the table, and $150k on the axis; `suffix="%"` reads
@@ -265,19 +366,34 @@ def BarChart(
     per month". `height` is the plot's height in pixels; the width is the
     container's. With no rows it shows `empty`.
 
-    Hovering or tapping a bar shows its value. The plot takes the focus, and
-    the arrow keys, Home and End move from bar to bar, each said by screen
-    readers. The Table button shows the same numbers as a table."""
+    Hovering or tapping a bar shows its values. The plot takes the focus,
+    and the arrow keys, Home and End move from bar to bar, each said by
+    screen readers. The Table button shows the same numbers as a table."""
     active, set_active = state(-1)
     showing_table, set_showing_table = state(False)
-    count = len(rows)
-    values = [row[y] for row in rows]
+    keys = (y if isinstance(y, list) else [y])[: 6 if stacked else 4]
+    titles = names if names else [key.replace("_", " ").capitalize() for key in keys]
+    ordered = sorted(rows, key=lambda row: _chart_total(row, keys, stacked), reverse=True) if sort else rows
+    count = len(ordered)
+    fills = _CHART_PARTS if stacked else _CHART_FILLS
+    totals = [_chart_total(row, keys, stacked) for row in ordered]
+    values = totals if stacked else [row[key] for row in ordered for key in keys]
     ticks = _chart_ticks(min(0, min(values, default=0)), max(0, max(values, default=0)))
     low, high = ticks[0], ticks[-1]
-    zero = _chart_y(0, low, high, height)
-    highest = values.index(max(values)) if count else 0
+    highest = totals.index(max(totals)) if count else 0
     every = 1 if count <= 8 else (count + 5) // 6
-    names = [y.replace("_", " ").capitalize()]
+    group = 1 if stacked else len(keys)
+    marks = [
+        _chart_bar(i, j, row, keys, stacked, horizontal, count, low, high, height)
+        for i, row in enumerate(ordered)
+        for j in range(len(keys))
+    ]
+    # A bar across: its row's height, and the track its bars sit in.
+    track = _CHART_ACROSS if group == 1 else group * _CHART_ACROSS_GROUPED + (group - 1) * 2
+    line = track + 14
+    noun = "bars" if group == 1 else "groups of bars"
+    named = f"{label}: {count} {noun}. The arrow keys read each one." if label else f"{count} {noun}. The arrow keys read each one."
+    shown_total = _chart_number(totals[active], prefix, suffix, decimals) if stacked and len(keys) > 1 and active >= 0 else ""
     return (
         div(
             className=merge_classes("rounded-2xl px-5 py-10 text-center text-sm text-zinc-500 " + SURFACE, className),
@@ -287,16 +403,61 @@ def BarChart(
         else div(
             className=merge_classes("@container flex w-full flex-col gap-2", className),
             children=[
-                _ChartHeader(names, showing_table, lambda: set_showing_table(not showing_table)),
-                _ChartTable(rows, x, [y], names, label, prefix, suffix, decimals)
+                _ChartHeader(titles, showing_table, lambda: set_showing_table(not showing_table), fills),
+                _ChartTable(ordered, x, keys, titles, label, prefix, suffix, decimals)
                 if showing_table
+                # Bars across: a row each, its name, its bars and its value.
+                else div(
+                    role="group",
+                    aria_label=named,
+                    tabindex="0",
+                    on_keydown=lambda key: set_active(_chart_move(key, active, count)),
+                    on_focus=lambda: set_active(0) if active < 0 else None,
+                    on_blur=lambda: set_active(-1),
+                    on_mouseleave=lambda: set_active(-1),
+                    style="position: relative",
+                    className="rounded-sm outline-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent/50",
+                    children=[
+                        div(
+                            key=str(i),
+                            aria_hidden="true",
+                            on_mouseenter=lambda: set_active(i),
+                            on_click=lambda: set_active(i),
+                            style=f"display: grid; grid-template-columns: minmax(3rem, min(9rem, 30%)) minmax(0, 1fr) auto; align-items: center; column-gap: 12px; height: {line}px",
+                            className="transition-opacity " + ("opacity-45" if active >= 0 and active != i else ""),
+                            children=[
+                                span(str(row[x]), className="truncate text-sm text-zinc-700"),
+                                div(
+                                    style=f"position: relative; height: {track}px",
+                                    children=[
+                                        div(key=mark["key"], style=mark["style"], className="forced-colors:bg-[CanvasText] " + fills[mark["series"]])
+                                        for mark in marks
+                                        if mark["row"] == i
+                                    ],
+                                ),
+                                span(
+                                    _chart_number(totals[i], prefix, suffix, decimals),
+                                    className="text-right text-sm font-semibold text-zinc-900 tabular-nums",
+                                ),
+                            ],
+                        )
+                        for i, row in enumerate(ordered)
+                    ]
+                    + [
+                        _ChartTooltip(ordered[active], x, keys, titles, 99, active * line + line - 4, prefix, suffix, decimals, fills, shown_total)
+                        if active >= 0
+                        else None
+                    ],
+                )
+                if horizontal
+                # Bars upright: an axis, the bars, and the names under them.
                 else div(
                     style=f"position: relative; height: {height + 28}px",
                     children=[
                         _ChartAxis(ticks, height, prefix, suffix),
                         div(
                             role="group",
-                            aria_label=f"{label}: {count} bars. The arrow keys read each one." if label else f"{count} bars. The arrow keys read each one.",
+                            aria_label=named,
                             tabindex="0",
                             on_keydown=lambda key: set_active(_chart_move(key, active, count)),
                             on_focus=lambda: set_active(0) if active < 0 else None,
@@ -306,27 +467,30 @@ def BarChart(
                             className="rounded-sm outline-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent/50",
                             children=[
                                 div(
-                                    key=str(i),
+                                    key=mark["key"],
                                     aria_hidden="true",
-                                    style=(
-                                        f"position: absolute; left: {(i + 0.5) * 100 / count}%; width: min(24px, {60 / count}%); "
-                                        + f"transform: translateX(-50%); top: {round(min(zero, _chart_y(value, low, high, height)), 1)}px; "
-                                        + f"height: {max(round(abs(zero - _chart_y(value, low, high, height)), 1), 1)}px; "
-                                        + ("border-radius: 4px 4px 0 0" if value >= 0 else "border-radius: 0 0 4px 4px")
-                                    ),
-                                    className="bg-accent transition-opacity forced-colors:bg-[CanvasText] "
-                                    + ("opacity-45" if active >= 0 and active != i else ""),
+                                    style=mark["style"],
+                                    className="transition-opacity forced-colors:bg-[CanvasText] "
+                                    + fills[mark["series"]]
+                                    + (" opacity-45" if active >= 0 and active != mark["row"] else ""),
                                 )
-                                for i, value in enumerate(values)
+                                for mark in marks
                             ]
                             + [
                                 span(
-                                    _chart_compact(values[highest], prefix, suffix),
+                                    _chart_compact(totals[highest], prefix, suffix),
                                     aria_hidden="true",
-                                    style=f"position: absolute; left: {(highest + 0.5) * 100 / count}%; top: {round(_chart_y(values[highest], low, high, height), 1) - 18}px; transform: {_chart_shift((highest + 0.5) / count)}; white-space: nowrap",
+                                    style=(
+                                        f"position: absolute; top: {round(_chart_y(totals[highest], low, high, height), 1) - 18}px; white-space: nowrap; "
+                                        + (
+                                            f"left: {(highest + 0.5) * 100 / count}%; transform: {_chart_shift((highest + 0.5) / count)}"
+                                            if group == 1
+                                            else f"left: calc({(highest + 0.5) * 100 / count}% - {group / 2} * (min(24px, {round(60 / (count * group), 3)}%) + 2px) + min(12px, {round(30 / (count * group), 3)}%)); transform: {_chart_shift((highest + 0.5) / count)}"
+                                        )
+                                    ),
                                     className="text-xs font-semibold text-zinc-900 tabular-nums",
                                 )
-                                if values[highest] > 0 and active < 0
+                                if totals[highest] > 0 and active < 0
                                 else None
                             ]
                             # Where the pointer finds each bar: its whole column, not only the bar.
@@ -342,26 +506,30 @@ def BarChart(
                             ]
                             + [
                                 _ChartTooltip(
-                                    rows[active],
+                                    ordered[active],
                                     x,
-                                    [y],
-                                    names,
+                                    keys,
+                                    titles,
                                     (active + 0.5) * 100 / count,
-                                    round(min(zero, _chart_y(values[active], low, high, height)), 1) - 12,
+                                    round(_chart_y(max([totals[active]] + [ordered[active][key] for key in keys], default=0), low, high, height), 1) - 12,
                                     prefix,
                                     suffix,
                                     decimals,
+                                    fills,
+                                    shown_total,
                                 )
                                 if active >= 0
                                 else None
                             ],
                         ),
-                        _ChartXLabels([str(row[x]) for row in rows], height, every),
+                        _ChartXLabels([str(row[x]) for row in ordered], height, every),
                     ],
                 ),
                 # What the tooltip shows, said by screen readers as the arrow keys move.
                 div(
-                    _chart_said(rows[active], x, [y], names, prefix, suffix, decimals) if active >= 0 and not showing_table else "",
+                    _chart_said(ordered[active], x, keys, titles, prefix, suffix, decimals) + (f", total {shown_total}" if shown_total else "")
+                    if active >= 0 and not showing_table
+                    else "",
                     aria_live="polite",
                     className="sr-only",
                 ),
@@ -783,9 +951,6 @@ def Stat(
     )
 
 
-# The parts of a whole, in the tested colour-blind-safe order: blue, orange, aqua and yellow, then
-# magenta and green. Parts past the last fold into "Other", in grey.
-_CHART_PARTS = ["bg-[#257de0]", "bg-[#f47230]", "bg-[#00b894]", "bg-[#f2a600]", "bg-[#ee7fac]", "bg-[#008a17]"]
 _CHART_RINGS = ["stroke-[#257de0]", "stroke-[#f47230]", "stroke-[#00b894]", "stroke-[#f2a600]"]
 
 
