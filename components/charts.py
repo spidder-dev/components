@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from typing import Callable, Optional
 
-from spidder import component, div, merge_classes, path, span, state, svg
+from spidder import circle, component, div, merge_classes, path, span, state, svg
 
 from .button import Button
 from .styles import SURFACE
@@ -780,4 +780,225 @@ def Stat(
             # The trend under the numbers, as wide as the card, so a narrow card still fits.
             Sparkline(trend, height=36, className="mt-3") if trend else None,
         ],
+    )
+
+
+# The parts of a whole, in the tested colour-blind-safe order: blue, orange, aqua and yellow, then
+# magenta and green. Parts past the last fold into "Other", in grey.
+_CHART_PARTS = ["bg-[#257de0]", "bg-[#f47230]", "bg-[#00b894]", "bg-[#f2a600]", "bg-[#ee7fac]", "bg-[#008a17]"]
+_CHART_RINGS = ["stroke-[#257de0]", "stroke-[#f47230]", "stroke-[#00b894]", "stroke-[#f2a600]"]
+
+
+def _chart_parts(rows: list, name: str, value: str, most: int) -> list:
+    """Each row as a part of the whole: its name, amount (zero or more),
+    share and colours. Past `most` parts, the rest fold into "Other"."""
+    parts = [{"name": str(row[name]), "value": max(row[value], 0)} for row in rows]
+    if len(parts) > most:
+        parts = parts[: most - 1] + [{"name": "Other", "value": sum([part["value"] for part in parts[most - 1 :]])}]
+    total = sum([part["value"] for part in parts])
+    return [
+        {
+            "name": part["name"],
+            "value": part["value"],
+            "share": part["value"] / total if total else 0,
+            "fill": "bg-zinc-400" if part["name"] == "Other" and i == len(parts) - 1 and len(rows) > most else _CHART_PARTS[i],
+            "ring": "stroke-zinc-400" if part["name"] == "Other" and i == len(parts) - 1 and len(rows) > most else _CHART_RINGS[min(i, 3)],
+        }
+        for i, part in enumerate(parts)
+    ]
+
+
+def _chart_share(share: float) -> str:
+    """A part's share, as its legend shows it: 58%, or <1% for a sliver."""
+    return "<1%" if 0 < share < 0.005 else f"{round(share * 100)}%"
+
+
+@component
+def _ChartLegend(parts: list, prefix: str = "", suffix: str = "", decimals: Optional[int] = None):
+    """Every part's name, share and amount: what makes the drawing readable,
+    to screen readers and to anyone who can't tell its colours apart."""
+    return div(
+        role="list",
+        className="flex flex-col gap-1.5 text-sm",
+        children=[
+            div(
+                key=part["name"],
+                role="listitem",
+                className="flex items-center gap-2 text-zinc-600",
+                children=[
+                    span(aria_hidden="true", className="size-2.5 shrink-0 rounded-[3px] forced-colors:bg-[CanvasText] " + part["fill"]),
+                    span(part["name"], className="min-w-0 flex-1 truncate"),
+                    span(_chart_share(part["share"]), className="w-10 text-right font-semibold text-zinc-900 tabular-nums"),
+                    span(_chart_number(part["value"], prefix, suffix, decimals), className="text-right text-zinc-500 tabular-nums"),
+                ],
+            )
+            for part in parts
+        ],
+    )
+
+
+@component
+def SegmentedBar(
+    rows: list,
+    name: str,
+    value: str,
+    prefix: str = "",
+    suffix: str = "",
+    decimals: Optional[int] = None,
+    label: str = "",
+    empty: str = "No data yet",
+    className: str = "",
+):
+    """How a whole splits, in one line: a bar of parts, each as wide as its
+    share, over a legend of every part's name, share and amount::
+
+        SegmentedBar(channels, name="channel", value="revenue",
+                     label="Revenue by channel", prefix="$")
+
+    `rows` is a list of dicts, as `Table` takes them; `name` is the key that
+    names each part and `value` the key of its amount, zero or more. Parts
+    are blue, orange, aqua, yellow, magenta and green, in that order, a
+    colour-blind-safe one, with a 2-pixel gap between them. Past six, the
+    rest fold into "Other", in grey. The bar is as wide as its container.
+
+    The default for parts of a whole: side by side in one line, they're easy
+    to compare, and the bar fits a card or a table row. `Donut` shows two to
+    four parts round a ring.
+
+    `prefix` and `suffix` go round every amount (`prefix="$"` reads
+    $18,949), and `decimals` sets its places. `label` names the figure for
+    screen readers, e.g. "Revenue by channel". The legend is a list they
+    read, and the bar is hidden from them, since the legend says what it
+    shows. With no rows, or a total of zero, it shows `empty`."""
+    parts = _chart_parts(rows, name, value, 6)
+    total = sum([part["value"] for part in parts])
+    return (
+        div(
+            className=merge_classes("rounded-2xl px-5 py-10 text-center text-sm text-zinc-500 " + SURFACE, className),
+            children=[span(empty)],
+        )
+        if total <= 0
+        else div(
+            role="figure",
+            aria_label=label if label else None,
+            className=merge_classes("flex w-full flex-col gap-4", className),
+            children=[
+                # The parts in a row, with a 2-pixel gap between them; the bar's own
+                # rounded corners round the two ends.
+                div(
+                    aria_hidden="true",
+                    style="display: flex; gap: 2px; height: 28px; width: 100%; overflow: hidden; border-radius: 6px",
+                    children=[
+                        div(
+                            key=part["name"],
+                            style=f"flex: {part['share']} 1 0%; min-width: 2px",
+                            className="forced-colors:bg-[CanvasText] " + part["fill"],
+                        )
+                        for part in parts
+                        if part["value"] > 0
+                    ],
+                ),
+                _ChartLegend(parts, prefix, suffix, decimals),
+            ],
+        )
+    )
+
+
+@component
+def Donut(
+    rows: list,
+    name: str,
+    value: str,
+    center: str = "",
+    caption: str = "",
+    prefix: str = "",
+    suffix: str = "",
+    decimals: Optional[int] = None,
+    label: str = "",
+    empty: str = "No data yet",
+    className: str = "",
+):
+    """How a whole splits, round a ring, for two to four parts read at a
+    glance, beside a legend of every part's name, share and amount::
+
+        Donut(channels, name="channel", value="revenue", caption="7 days",
+              label="Revenue by channel", prefix="$")
+
+    `rows` is a list of dicts, as `Table` takes them; `name` is the key that
+    names each part and `value` the key of its amount, zero or more. Parts
+    are blue, orange, aqua and yellow, in that order, a colour-blind-safe
+    one, with a gap between them. Past four, the rest fold into "Other", in
+    grey. Parts of similar size are hard to compare round a ring: for more
+    parts, or to compare them, use `SegmentedBar`.
+
+    `center` is the big text in the middle (the total, if not given), and
+    `caption` the small text under it, e.g. "7 days". `prefix` and `suffix`
+    go round every amount (`prefix="$"` reads $18,949), and `decimals` sets
+    its places.
+
+    The ring is 168 pixels across, with the legend beside it, or under it
+    where there's no room. `label` names the figure for screen readers, e.g.
+    "Revenue by channel"; the legend is a list they read, and the ring is
+    hidden from them. With no rows, or a total of zero, it shows `empty`."""
+    parts = _chart_parts(rows, name, value, 4)
+    total = sum([part["value"] for part in parts])
+    size = 168
+    ring = 22
+    radius = size / 2 - ring / 2 - 2
+    around = 2 * 3.141592653589793 * radius
+    # Where each part starts round the ring, from the top: the shares before it.
+    starts = [sum([part["share"] for part in parts[:i]]) * around for i in range(len(parts))]
+    shown = len([part for part in parts if part["value"] > 0])
+    # The gap between parts, along the ring; none when one part is the whole.
+    gap = 2.5 if shown > 1 else 0
+    return (
+        div(
+            className=merge_classes("rounded-2xl px-5 py-10 text-center text-sm text-zinc-500 " + SURFACE, className),
+            children=[span(empty)],
+        )
+        if total <= 0
+        else div(
+            role="figure",
+            aria_label=label if label else None,
+            className=merge_classes("flex w-full flex-wrap items-center gap-x-8 gap-y-4", className),
+            children=[
+                div(
+                    style=f"position: relative; width: {size}px; height: {size}px; flex-shrink: 0",
+                    children=[
+                        svg(
+                            aria_hidden="true",
+                            view_box=f"0 0 {size} {size}",
+                            style=f"width: {size}px; height: {size}px; display: block",
+                            children=[
+                                circle(
+                                    key=part["name"],
+                                    cx=str(size / 2),
+                                    cy=str(size / 2),
+                                    r=str(round(radius, 2)),
+                                    fill="none",
+                                    stroke="currentColor",
+                                    stroke_width=str(ring),
+                                    stroke_dasharray=f"{round(max(part['share'] * around - gap, 0), 2)} {round(around, 2)}",
+                                    stroke_dashoffset=str(round(-starts[i], 2)),
+                                    transform=f"rotate(-90 {size / 2} {size / 2})",
+                                    className="forced-colors:stroke-[CanvasText] " + part["ring"],
+                                )
+                                for i, part in enumerate(parts)
+                                if part["value"] > 0
+                            ],
+                        ),
+                        # The total, or `center`, in the middle of the ring.
+                        div(
+                            aria_hidden="true",
+                            style="position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center",
+                            children=[
+                                span(center if center else _chart_number(total, prefix, suffix, decimals), className="text-lg font-semibold text-zinc-900"),
+                                span(caption, className="text-xs text-zinc-500") if caption else None,
+                            ],
+                        ),
+                    ],
+                ),
+                div(className="min-w-48 flex-1", children=[_ChartLegend(parts, prefix, suffix, decimals)]),
+            ],
+        )
     )
