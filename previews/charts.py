@@ -1,6 +1,6 @@
 from spidder import component, div, h3, p
 
-from components.charts import AreaChart, BarChart, Donut, LineChart, SegmentedBar, Stat
+from components.charts import AreaChart, BarChart, Donut, FunnelChart, GoalBars, LineChart, SegmentedBar, Stat
 
 # A shop's revenue, from the spidder Cookbook's chart recipe.
 MONTHS = [
@@ -57,6 +57,19 @@ SEASONS = [
         "before": sum([month["before"] for month in MONTHS[3 * i : 3 * i + 3]]),
     }
     for i, season in enumerate(["Dec–Feb", "Mar–May", "Jun–Aug", "Sep–Nov"])
+]
+# A week's visitors on their way to an order, and each channel against its goal: made up for the
+# chart designs (the channels' revenue is the 7 days' split above).
+FUNNEL = [
+    {"step": step, "people": people}
+    for step, people in zip(
+        ["Visited", "Viewed a product", "Added to cart", "Started checkout", "Ordered"], [48200, 21700, 6900, 3300, 1284]
+    )
+]
+GOALS = [
+    {"channel": "Online", "revenue": 18949, "goal": 20000},
+    {"channel": "In store", "revenue": 8821, "goal": 8000},
+    {"channel": "Wholesale", "revenue": 4900, "goal": 6000},
 ]
 THIRTY_DAYS = sum([day["revenue"] for day in DAYS])
 THIRTY_BEFORE = sum([day["before"] for day in DAYS])
@@ -186,6 +199,27 @@ def ChartsDemo():
                         children=[
                             h3("The same, round a ring", className="text-sm font-semibold text-zinc-900"),
                             Donut(CHANNELS, name="channel", value="revenue", caption="7 days", label="Revenue by channel, last 7 days, as a ring", prefix="$"),
+                        ],
+                    ),
+                ],
+            ),
+            div(
+                className="grid gap-6 sm:grid-cols-2",
+                children=[
+                    div(
+                        className="flex flex-col gap-1",
+                        children=[
+                            h3("From visit to order", className="text-sm font-semibold text-zinc-900"),
+                            p("Last 7 days", className="text-sm text-zinc-500"),
+                            FunnelChart(FUNNEL, name="step", value="people", label="From visit to order"),
+                        ],
+                    ),
+                    div(
+                        className="flex flex-col gap-1",
+                        children=[
+                            h3("Revenue against goal", className="text-sm font-semibold text-zinc-900"),
+                            p("Last 7 days, by channel", className="text-sm text-zinc-500"),
+                            GoalBars(GOALS, name="channel", value="revenue", goal="goal", label="Revenue against goal", prefix="$"),
                         ],
                     ),
                 ],

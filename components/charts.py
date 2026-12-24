@@ -246,8 +246,9 @@ def _ChartTooltip(
                 children=[
                     span(aria_hidden="true", className="size-2 shrink-0 rounded-[2px] " + (fills[i] if fills else _CHART_FILLS[i])),
                     span(names[i], className="mr-3") if len(keys) > 1 else None,
+                    # A value already in words (a share, "45%") shows as it is.
                     span(
-                        _chart_number(row[key], prefix, suffix, decimals),
+                        row[key] if isinstance(row[key], str) else _chart_number(row[key], prefix, suffix, decimals),
                         className="ml-auto font-semibold text-zinc-900 tabular-nums",
                     ),
                 ],
@@ -1164,6 +1165,292 @@ def Donut(
                     ],
                 ),
                 div(className="min-w-48 flex-1", children=[_ChartLegend(parts, prefix, suffix, decimals)]),
+            ],
+        )
+    )
+
+
+# A funnel's steps, light to dark through one blue: a validated ordinal ramp, its light end still
+# clearing 2:1 against white. Past five steps, neighbours may share a blue.
+_CHART_FUNNEL = ["bg-[#84b9f3]", "bg-[#519ced]", "bg-[#257de0]", "bg-[#1b64be]", "bg-[#0f4a96]"]
+
+
+def _chart_percent_of(part: float, whole: float) -> str:
+    """`part` as a share of `whole`, as a funnel or a goal reads it: 45%."""
+    return f"{round(part / whole * 100)}%" if whole else "–"
+
+
+@component
+def FunnelChart(
+    rows: list,
+    name: str,
+    value: str,
+    prefix: str = "",
+    suffix: str = "",
+    decimals: Optional[int] = None,
+    label: str = "",
+    empty: str = "No data yet",
+    className: str = "",
+):
+    """Where people drop out of a sequence of steps: a row per step, in
+    order, each bar as wide as its share of the first::
+
+        FunnelChart(steps, name="step", value="people", label="From visit to order")
+
+    `rows` is a list of dicts, as `Table` takes them, in the funnel's order:
+    `row[name]` names each step and `row[value]` is how many reached it. The
+    bars are centred, in one blue from light to dark, and each step's name,
+    count and share of the first sit on its left ("21,700 · 45%").
+
+    `prefix`, `suffix` and `decimals` go round every count. `label` names the
+    chart for screen readers and the table. With no rows it shows `empty`.
+
+    Hovering or tapping a step shows its count, its share of the first and
+    of the step before. The plot takes the focus, and the arrow keys, Home
+    and End move from step to step, each said by screen readers ("Added to
+    cart: 6,900, 14% of Visited, 32% of the step before"). The Table button
+    shows the same numbers as a table."""
+    active, set_active = state(-1)
+    showing_table, set_showing_table = state(False)
+    count = len(rows)
+    first = rows[0][value] if count else 0
+    top = max([row[value] for row in rows], default=0)
+    steps = [
+        {
+            "step": str(row[name]),
+            "count": _chart_number(row[value], prefix, suffix, decimals),
+            "first": _chart_percent_of(row[value], first),
+            "before": _chart_percent_of(row[value], rows[i - 1][value]) if i else "",
+            "width": round(max(row[value], 0) / top * 100, 3) if top > 0 else 0,
+            "fill": _CHART_FUNNEL[round(i * 4 / (count - 1)) if count > 1 else 2],
+        }
+        for i, row in enumerate(rows)
+    ]
+    first_name = steps[0]["step"] if count else ""
+    said = [
+        f"{s['step']}: {s['count']}" + (f", {s['first']} of {first_name}, {s['before']} of the step before" if s["before"] else "")
+        for s in steps
+    ]
+    line = 46
+    return (
+        div(
+            className=merge_classes("rounded-2xl px-5 py-10 text-center text-sm text-zinc-500 " + SURFACE, className),
+            children=[span(empty)],
+        )
+        if not count
+        else div(
+            className=merge_classes("@container flex w-full flex-col gap-2", className),
+            children=[
+                _ChartHeader([], showing_table, lambda: set_showing_table(not showing_table)),
+                Table(
+                    [
+                        {"key": "step", "label": name.replace("_", " ").capitalize(), "sortable": False},
+                        {"key": "count", "label": value.replace("_", " ").capitalize(), "align": "right", "sortable": False},
+                        {"key": "first", "label": f"Of {first_name}", "align": "right", "sortable": False},
+                        {"key": "before", "label": "Of the step before", "align": "right", "sortable": False},
+                    ],
+                    steps,
+                    label=label,
+                )
+                if showing_table
+                else div(
+                    role="group",
+                    aria_label=f"{label}: {count} steps. The arrow keys read each one." if label else f"{count} steps. The arrow keys read each one.",
+                    tabindex="0",
+                    on_keydown=lambda key: set_active(_chart_move(key, active, count)),
+                    on_focus=lambda: set_active(0) if active < 0 else None,
+                    on_blur=lambda: set_active(-1),
+                    on_mouseleave=lambda: set_active(-1),
+                    style="position: relative",
+                    className="rounded-sm outline-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent/50",
+                    children=[
+                        div(
+                            key=str(i),
+                            aria_hidden="true",
+                            on_mouseenter=lambda: set_active(i),
+                            on_click=lambda: set_active(i),
+                            style=f"display: grid; grid-template-columns: minmax(5rem, min(11rem, 36%)) minmax(0, 1fr); align-items: center; column-gap: 12px; height: {line}px",
+                            className="transition-opacity " + ("opacity-45" if active >= 0 and active != i else ""),
+                            children=[
+                                div(
+                                    className="flex min-w-0 flex-col",
+                                    children=[
+                                        span(s["step"], className="truncate text-sm text-zinc-700"),
+                                        span(f"{s['count']} · {s['first']}", className="text-xs text-zinc-500 tabular-nums"),
+                                    ],
+                                ),
+                                div(
+                                    style="display: flex; justify-content: center; height: 26px",
+                                    children=[
+                                        div(
+                                            style=f"width: {s['width']}%; min-width: 4px; height: 26px; border-radius: 5px",
+                                            className="forced-colors:bg-[CanvasText] " + s["fill"],
+                                        )
+                                    ],
+                                ),
+                            ],
+                        )
+                        for i, s in enumerate(steps)
+                    ]
+                    + [
+                        _ChartTooltip(
+                            steps[active],
+                            "step",
+                            ["count"] if active == 0 else ["count", "first", "before"],
+                            [value.replace("_", " ").capitalize()] if active == 0 else [value.replace("_", " ").capitalize(), f"Of {first_name}", "Of the step before"],
+                            99,
+                            active * line + line - 2,
+                            "",
+                            "",
+                            None,
+                            [steps[active]["fill"], "bg-transparent", "bg-transparent"],
+                        )
+                        if active >= 0
+                        else None
+                    ],
+                ),
+                div(said[active] if active >= 0 and not showing_table else "", aria_live="polite", className="sr-only"),
+            ],
+        )
+    )
+
+
+@component
+def GoalBars(
+    rows: list,
+    name: str,
+    value: str,
+    goal: str,
+    prefix: str = "",
+    suffix: str = "",
+    decimals: Optional[int] = None,
+    label: str = "",
+    empty: str = "No data yet",
+    className: str = "",
+):
+    """Each value against its goal: a row per item, its value as a bar in
+    the accent over a light track, and its goal as a line across it::
+
+        GoalBars(channels, name="channel", value="revenue", goal="goal",
+                 label="Revenue against goal", prefix="$")
+
+    `rows` is a list of dicts, as `Table` takes them: `row[name]` names each
+    item, `row[value]` is where it is and `row[goal]` where it should get
+    to. Each row has its own scale, to a fifth past the larger of the two,
+    so a small goal reads as clearly as a large one. The share of the goal
+    sits at the right ("95%", "110%"), and the goal under its line ("goal
+    $20k").
+
+    `prefix`, `suffix` and `decimals` go round every value. `label` names
+    the chart for screen readers and the table. With no rows it shows
+    `empty`.
+
+    Hovering or tapping a row shows its value and goal. The plot takes the
+    focus, and the arrow keys, Home and End move from row to row, each said
+    by screen readers ("Online: $18,949 of a $20,000 goal, 95%"). The Table
+    button shows the same numbers as a table."""
+    active, set_active = state(-1)
+    showing_table, set_showing_table = state(False)
+    count = len(rows)
+    items = [
+        {
+            "item": str(row[name]),
+            "value": _chart_number(row[value], prefix, suffix, decimals),
+            "goal": _chart_number(row[goal], prefix, suffix, decimals),
+            "share": _chart_percent_of(row[value], row[goal]),
+            "short": _chart_compact(row[goal], prefix, suffix),
+            # The row's scale: a fifth past the larger of value and goal.
+            "bar": round(max(row[value], 0) / (max(row[value], row[goal], 0) * 1.2) * 100, 3) if max(row[value], row[goal]) > 0 else 0,
+            "line": round(max(row[goal], 0) / (max(row[value], row[goal], 0) * 1.2) * 100, 3) if max(row[value], row[goal]) > 0 else 0,
+        }
+        for row in rows
+    ]
+    said = [f"{it['item']}: {it['value']} of a {it['goal']} goal, {it['share']}" for it in items]
+    line = 50
+    return (
+        div(
+            className=merge_classes("rounded-2xl px-5 py-10 text-center text-sm text-zinc-500 " + SURFACE, className),
+            children=[span(empty)],
+        )
+        if not count
+        else div(
+            className=merge_classes("@container flex w-full flex-col gap-2", className),
+            children=[
+                _ChartHeader([], showing_table, lambda: set_showing_table(not showing_table)),
+                Table(
+                    [
+                        {"key": "item", "label": name.replace("_", " ").capitalize(), "sortable": False},
+                        {"key": "value", "label": value.replace("_", " ").capitalize(), "align": "right", "sortable": False},
+                        {"key": "goal", "label": goal.replace("_", " ").capitalize(), "align": "right", "sortable": False},
+                        {"key": "share", "label": "Of the goal", "align": "right", "sortable": False},
+                    ],
+                    items,
+                    label=label,
+                )
+                if showing_table
+                else div(
+                    role="group",
+                    aria_label=f"{label}: {count} goals. The arrow keys read each one." if label else f"{count} goals. The arrow keys read each one.",
+                    tabindex="0",
+                    on_keydown=lambda key: set_active(_chart_move(key, active, count)),
+                    on_focus=lambda: set_active(0) if active < 0 else None,
+                    on_blur=lambda: set_active(-1),
+                    on_mouseleave=lambda: set_active(-1),
+                    style="position: relative",
+                    className="rounded-sm outline-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent/50",
+                    children=[
+                        div(
+                            key=str(i),
+                            aria_hidden="true",
+                            on_mouseenter=lambda: set_active(i),
+                            on_click=lambda: set_active(i),
+                            style=f"display: grid; grid-template-columns: minmax(3rem, min(9rem, 30%)) minmax(0, 1fr) auto; align-items: center; column-gap: 12px; height: {line}px",
+                            className="transition-opacity " + ("opacity-45" if active >= 0 and active != i else ""),
+                            children=[
+                                span(it["item"], className="truncate text-sm text-zinc-700"),
+                                div(
+                                    style="position: relative; height: 34px",
+                                    children=[
+                                        # The track, the value on it, and the goal across both.
+                                        div(style="position: absolute; left: 0; right: 0; top: 0; height: 16px; border-radius: 4px", className="bg-zinc-100 forced-colors:border"),
+                                        div(
+                                            style=f"position: absolute; left: 0; top: 3px; height: 10px; width: {it['bar']}%; border-radius: 0 4px 4px 0",
+                                            className="bg-accent forced-colors:bg-[CanvasText]",
+                                        ),
+                                        div(
+                                            style=f"position: absolute; left: {it['line']}%; top: -3px; height: 22px; width: 2px; transform: translateX(-50%)",
+                                            className="bg-zinc-500 forced-colors:bg-[CanvasText]",
+                                        ),
+                                        span(
+                                            f"goal {it['short']}",
+                                            style=f"position: absolute; left: {it['line']}%; top: 22px; transform: {_chart_shift(it['line'] / 100)}; white-space: nowrap",
+                                            className="text-[11px] leading-none text-zinc-500",
+                                        ),
+                                    ],
+                                ),
+                                span(it["share"], className="text-right text-sm font-semibold text-zinc-900 tabular-nums"),
+                            ],
+                        )
+                        for i, it in enumerate(items)
+                    ]
+                    + [
+                        _ChartTooltip(
+                            items[active],
+                            "item",
+                            ["value", "goal", "share"],
+                            [value.replace("_", " ").capitalize(), goal.replace("_", " ").capitalize(), "Of the goal"],
+                            99,
+                            active * line + line - 6,
+                            "",
+                            "",
+                            None,
+                            ["bg-accent", "bg-zinc-500", "bg-transparent"],
+                        )
+                        if active >= 0
+                        else None
+                    ],
+                ),
+                div(said[active] if active >= 0 and not showing_table else "", aria_live="polite", className="sr-only"),
             ],
         )
     )
