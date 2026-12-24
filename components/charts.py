@@ -71,6 +71,13 @@ def _chart_ticks(low: float, high: float) -> list:
     return [round(first + step * n, 9) for n in range(int(round((last - first) / step)) + 1)]
 
 
+def _chart_shift(at: float) -> str:
+    """How far a label is moved back from its point, `at` across the plot
+    (0 to 1), so it stays inside: centred in the middle, flush with the point
+    near either edge."""
+    return "translateX(-6px)" if at < 0.15 else "translateX(calc(-100% + 6px))" if at > 0.85 else "translateX(-50%)"
+
+
 def _chart_y(value: float, low: float, high: float, height: int) -> float:
     """Where `value` sits, in pixels from the plot's top: `high` at the top,
     `low` at the bottom."""
@@ -108,7 +115,8 @@ def _ChartAxis(ticks: list, height: int, prefix: str = "", suffix: str = ""):
 @component
 def _ChartXLabels(labels: list, height: int, every: int):
     """The x axis's labels, under the plot: every `every`-th one back from the
-    last, so they don't crowd."""
+    last, so they don't crowd, and half of those in a narrow chart. Each
+    stays inside the plot."""
     count = len(labels)
     return div(
         aria_hidden="true",
@@ -117,11 +125,9 @@ def _ChartXLabels(labels: list, height: int, every: int):
             span(
                 labels[i],
                 key=str(i),
-                # Centred under its point; the first and last of many keep inside the plot.
-                style=f"position: absolute; left: {(i + 0.5) * 100 / count}%; top: 0; white-space: nowrap; transform: translateX("
-                + ("-15%" if count > 8 and i == 0 else "-85%" if count > 8 and i == count - 1 else "-50%")
-                + ")",
-                className="text-[11px] leading-none text-zinc-500",
+                style=f"position: absolute; left: {(i + 0.5) * 100 / count}%; top: 0; white-space: nowrap; transform: {_chart_shift((i + 0.5) / count)}",
+                # In a chart narrower than 28rem, every other label hides, so they don't run into each other.
+                className="text-[11px] leading-none text-zinc-500" + (" @max-md:hidden" if ((count - 1 - i) // every) % 2 == 1 else ""),
             )
             for i in range(count)
             # Counted back from the last point, so the latest one is always named.
@@ -279,7 +285,7 @@ def BarChart(
         )
         if not count
         else div(
-            className=merge_classes("flex w-full flex-col gap-2", className),
+            className=merge_classes("@container flex w-full flex-col gap-2", className),
             children=[
                 _ChartHeader(names, showing_table, lambda: set_showing_table(not showing_table)),
                 _ChartTable(rows, x, [y], names, label, prefix, suffix, decimals)
@@ -317,7 +323,7 @@ def BarChart(
                                 span(
                                     _chart_compact(values[highest], prefix, suffix),
                                     aria_hidden="true",
-                                    style=f"position: absolute; left: {(highest + 0.5) * 100 / count}%; top: {round(_chart_y(values[highest], low, high, height), 1) - 18}px; transform: translateX(-50%); white-space: nowrap",
+                                    style=f"position: absolute; left: {(highest + 0.5) * 100 / count}%; top: {round(_chart_y(values[highest], low, high, height), 1) - 18}px; transform: {_chart_shift((highest + 0.5) / count)}; white-space: nowrap",
                                     className="text-xs font-semibold text-zinc-900 tabular-nums",
                                 )
                                 if values[highest] > 0 and active < 0
@@ -408,7 +414,7 @@ def _LineView(
         )
         if not count
         else div(
-            className=merge_classes("flex w-full flex-col gap-2", className),
+            className=merge_classes("@container flex w-full flex-col gap-2", className),
             children=[
                 _ChartHeader(titles, showing_table, lambda: set_showing_table(not showing_table)),
                 _ChartTable(rows, x, keys, titles, label, prefix, suffix, decimals)
@@ -483,7 +489,7 @@ def _LineView(
                                 span(
                                     _chart_number(last, prefix, suffix, decimals),
                                     aria_hidden="true",
-                                    style=f"position: absolute; left: {across[count - 1] * 100}%; top: {round(_chart_y(last, low, high, height), 1) + (10 if under else -24)}px; transform: translateX(-85%); white-space: nowrap",
+                                    style=f"position: absolute; left: {across[count - 1] * 100}%; top: {round(_chart_y(last, low, high, height), 1) + (10 if under else -24)}px; transform: {_chart_shift(across[count - 1])}; white-space: nowrap",
                                     className="text-xs font-semibold text-zinc-900 tabular-nums",
                                 )
                                 if area and active < 0
