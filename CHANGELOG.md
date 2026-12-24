@@ -69,6 +69,14 @@ gets the newest.
   first step and of the one before. Goal bars draw each value as a bar in
   the accent over a light track, its goal as a line across it, and its
   share of the goal at the right ("110%").
+- `ScatterChart(rows, x, y, name="", group="")` (#128): how two measures
+  move together, a dot per row, ringed in white so overlapping dots stay
+  apart. Both axes span the values rather than starting at zero. With
+  `name`, the highest dot is labelled ("Nov 27 · $5,410") and each dot is
+  said by it; with `group`, up to three groups get blue, orange and aqua
+  and a legend, and later ones are grey. `x_prefix` and `x_suffix` go round
+  the values across. The arrow keys read the dots left to right ("Nov 27:
+  orders 160, revenue $5,410").
 
 ## 0.11.1
 
