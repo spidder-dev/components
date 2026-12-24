@@ -365,54 +365,26 @@ def BarChart(
 
 
 @component
-def LineChart(
+def _LineView(
     rows: list,
     x: str,
-    y,
-    names: list = None,
-    zero: bool = False,
-    prefix: str = "",
-    suffix: str = "",
-    decimals: Optional[int] = None,
-    label: str = "",
-    height: int = 240,
-    empty: str = "No data yet",
-    className: str = "",
+    keys: list,
+    titles: list,
+    zero: bool,
+    area: bool,
+    prefix: str,
+    suffix: str,
+    decimals: Optional[int],
+    label: str,
+    height: int,
+    empty: str,
+    className: str,
 ):
-    """A line chart: a point per row at `row[y]`, with `row[x]` along the
-    bottom. `y` is a key, or a list of up to four, one line each::
-
-        LineChart(days, x="day", y=["revenue", "before"],
-                  names=["This period", "The 30 days before"],
-                  label="Revenue per day", prefix="$")
-
-    `rows` is a list of dicts, as `Table` takes them. The first line is drawn
-    in the accent, the second in grey behind it, as a period before is, then
-    orange and aqua. A line keeps its colour when others come or go. `names`
-    are the lines' names, for the legend and the tooltip (the keys, if not
-    given); two lines or more get a legend.
-
-    The y axis spans the values, from a round number under the lowest to one
-    over the highest; `zero=True` starts it at zero.
-
-    `prefix` and `suffix` go round every value: `prefix="$"` reads $5,120 in
-    the tooltip and the table, and $5k on the axis; `suffix="%"` reads 40%.
-    `decimals` is how many places a value shows; not given, whole numbers
-    show none and others two.
-
-    `label` names the chart for screen readers and the table, e.g. "Revenue
-    per day". `height` is the plot's height in pixels; the width is the
-    container's. With no rows it shows `empty`.
-
-    Hovering or tapping shows the nearest point's values, with a line down
-    through them. The plot takes the focus, and the arrow keys, Home and End
-    move from point to point, each said by screen readers. The Table button
-    shows the same numbers as a table."""
+    """What LineChart and AreaChart draw: a line per key, and for an area,
+    the accent under its one line down to zero and its latest value."""
     active, set_active = state(-1)
     showing_table, set_showing_table = state(False)
     count = len(rows)
-    keys = (y if isinstance(y, list) else [y])[:4]
-    titles = names if names else [key.replace("_", " ").capitalize() for key in keys]
     values = [row[key] for row in rows for key in keys]
     ticks = _chart_ticks(min(0, min(values, default=0)) if zero else min(values, default=0), max(values, default=0))
     low, high = ticks[0], ticks[-1]
@@ -420,6 +392,15 @@ def LineChart(
     # Each point's place across the plot, as a share of its width: the
     # middle of its column, so the lines and the hover columns line up.
     across = [(i + 0.5) / count for i in range(count)]
+    # Each line as an SVG path, 1000 wide and `height` tall.
+    lines = [
+        "M" + " L".join([f"{round(across[i] * 1000, 2)},{round(_chart_y(row[key], low, high, height), 2)}" for i, row in enumerate(rows)])
+        for key in keys
+    ]
+    base = round(min(max(_chart_y(0, low, high, height), 0), height), 2)
+    last = rows[count - 1][keys[0]] if count else 0
+    # An area's latest value goes below its dot when the line comes down to it, so the two don't cross.
+    under = count > 1 and rows[count - 2][keys[0]] > last
     return (
         div(
             className=merge_classes("rounded-2xl px-5 py-10 text-center text-sm text-zinc-500 " + SURFACE, className),
@@ -463,12 +444,20 @@ def LineChart(
                                     preserve_aspect_ratio="none",
                                     style="position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible",
                                     children=[
+                                        # The area: the accent at a tenth of its strength, under the line to zero.
+                                        path(
+                                            d=f"{lines[0]} L{round(across[count - 1] * 1000, 2)},{base} L{round(across[0] * 1000, 2)},{base} Z",
+                                            fill="currentColor",
+                                            fill_opacity="0.1",
+                                            className="fill-accent forced-colors:hidden",
+                                        )
+                                        if area
+                                        else None
+                                    ]
+                                    + [
                                         path(
                                             key=str(s),
-                                            d="M"
-                                            + " L".join(
-                                                [f"{round(across[i] * 1000, 2)},{round(_chart_y(row[keys[s]], low, high, height), 2)}" for i, row in enumerate(rows)]
-                                            ),
+                                            d=lines[s],
                                             fill="none",
                                             stroke="currentColor",
                                             stroke_width="2",
@@ -481,6 +470,24 @@ def LineChart(
                                         for s in reversed(range(len(keys)))
                                     ],
                                 ),
+                            ]
+                            # An area's latest value: a dot at the end of its line, and the value above it.
+                            + [
+                                div(
+                                    aria_hidden="true",
+                                    style=f"position: absolute; left: {across[count - 1] * 100}%; top: {round(_chart_y(last, low, high, height), 1)}px; width: 8px; height: 8px; transform: translate(-50%, -50%); border-radius: 9999px; box-shadow: 0 0 0 2px white",
+                                    className="bg-accent forced-colors:bg-[CanvasText]",
+                                )
+                                if area and active < 0
+                                else None,
+                                span(
+                                    _chart_number(last, prefix, suffix, decimals),
+                                    aria_hidden="true",
+                                    style=f"position: absolute; left: {across[count - 1] * 100}%; top: {round(_chart_y(last, low, high, height), 1) + (10 if under else -24)}px; transform: translateX(-85%); white-space: nowrap",
+                                    className="text-xs font-semibold text-zinc-900 tabular-nums",
+                                )
+                                if area and active < 0
+                                else None,
                             ]
                             # A dot on each line at the active point, ringed in white.
                             + [
@@ -520,4 +527,120 @@ def LineChart(
                 ),
             ],
         )
+    )
+
+
+@component
+def LineChart(
+    rows: list,
+    x: str,
+    y,
+    names: list = None,
+    zero: bool = False,
+    prefix: str = "",
+    suffix: str = "",
+    decimals: Optional[int] = None,
+    label: str = "",
+    height: int = 240,
+    empty: str = "No data yet",
+    className: str = "",
+):
+    """A line chart: a point per row at `row[y]`, with `row[x]` along the
+    bottom. `y` is a key, or a list of up to four, one line each::
+
+        LineChart(days, x="day", y=["revenue", "before"],
+                  names=["This period", "The 30 days before"],
+                  label="Revenue per day", prefix="$")
+
+    `rows` is a list of dicts, as `Table` takes them. The first line is drawn
+    in the accent, the second in grey behind it, as a period before is, then
+    orange and aqua. A line keeps its colour when others come or go. `names`
+    are the lines' names, for the legend and the tooltip (the keys, if not
+    given); two lines or more get a legend.
+
+    The y axis spans the values, from a round number under the lowest to one
+    over the highest; `zero=True` starts it at zero.
+
+    `prefix` and `suffix` go round every value: `prefix="$"` reads $5,120 in
+    the tooltip and the table, and $5k on the axis; `suffix="%"` reads 40%.
+    `decimals` is how many places a value shows; not given, whole numbers
+    show none and others two.
+
+    `label` names the chart for screen readers and the table, e.g. "Revenue
+    per day". `height` is the plot's height in pixels; the width is the
+    container's. With no rows it shows `empty`.
+
+    Hovering or tapping shows the nearest point's values, with a line down
+    through them. The plot takes the focus, and the arrow keys, Home and End
+    move from point to point, each said by screen readers. The Table button
+    shows the same numbers as a table."""
+    keys = (y if isinstance(y, list) else [y])[:4]
+    return _LineView(
+        rows,
+        x,
+        keys,
+        names if names else [key.replace("_", " ").capitalize() for key in keys],
+        zero,
+        False,
+        prefix,
+        suffix,
+        decimals,
+        label,
+        height,
+        empty,
+        className,
+    )
+
+
+@component
+def AreaChart(
+    rows: list,
+    x: str,
+    y: str,
+    prefix: str = "",
+    suffix: str = "",
+    decimals: Optional[int] = None,
+    label: str = "",
+    height: int = 240,
+    empty: str = "No data yet",
+    className: str = "",
+):
+    """An area chart: a line through `row[y]` for each row, with `row[x]`
+    along the bottom, and the area under it filled down to zero::
+
+        AreaChart(days, x="day", y="revenue", label="Revenue per day", prefix="$")
+
+    `rows` is a list of dicts, as `Table` takes them. The line is in the
+    accent, the area under it in the accent at a tenth of its strength, and
+    the latest value is labelled at the line's end. The axis starts at zero,
+    since the area's size is what it shows: for a trend that shouldn't start
+    at zero, or for several series, use `LineChart`.
+
+    `prefix` and `suffix` go round every value: `prefix="$"` reads $4,260 in
+    the tooltip and the table, and $4k on the axis; `suffix="%"` reads 40%.
+    `decimals` is how many places a value shows; not given, whole numbers
+    show none and others two.
+
+    `label` names the chart for screen readers and the table, e.g. "Revenue
+    per day". `height` is the plot's height in pixels; the width is the
+    container's. With no rows it shows `empty`.
+
+    Hovering or tapping shows the nearest point's value, with a line down
+    through it. The plot takes the focus, and the arrow keys, Home and End
+    move from point to point, each said by screen readers. The Table button
+    shows the same numbers as a table."""
+    return _LineView(
+        rows,
+        x,
+        [y],
+        [y.replace("_", " ").capitalize()],
+        True,
+        True,
+        prefix,
+        suffix,
+        decimals,
+        label,
+        height,
+        empty,
+        className,
     )

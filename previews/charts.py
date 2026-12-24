@@ -1,6 +1,6 @@
 from spidder import component, div, h3, p
 
-from components.charts import BarChart, LineChart
+from components.charts import AreaChart, BarChart, LineChart
 
 # A shop's revenue, from the spidder Cookbook's chart recipe.
 MONTHS = [
@@ -40,6 +40,14 @@ def ChartsDemo():
                         label="Revenue per day",
                         prefix="$",
                     ),
+                ],
+            ),
+            div(
+                className="flex flex-col gap-1",
+                children=[
+                    h3("Revenue per day", className="text-sm font-semibold text-zinc-900"),
+                    p("The last 30 days", className="text-sm text-zinc-500"),
+                    AreaChart(DAYS, x="day", y="revenue", label="Revenue per day, last 30 days", prefix="$", height=180),
                 ],
             ),
             div(
