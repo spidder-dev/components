@@ -1364,12 +1364,13 @@ def Heatmap(
                             className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 text-xs text-zinc-500",
                             children=[
                                 span(said[active] if active >= 0 else "", aria_hidden="true", className="min-h-4 font-medium text-zinc-900"),
+                                # In a very narrow chart the words go; the two values still say which end is which.
                                 div(
                                     aria_hidden="true",
-                                    className="flex items-center gap-1.5",
-                                    children=[span("Less"), span(_chart_number(low, prefix, suffix, decimals), className="tabular-nums")]
-                                    + [span(key=fill, className="size-3 rounded-[3px] forced-colors:border " + fill) for fill in _CHART_HEAT]
-                                    + [span(_chart_number(high, prefix, suffix, decimals), className="tabular-nums"), span("More")],
+                                    className="flex flex-wrap items-center gap-1",
+                                    children=[span("Less", className="@max-xs:hidden"), span(_chart_number(low, prefix, suffix, decimals), className="tabular-nums")]
+                                    + [span(key=fill, className="size-2.5 rounded-[3px] forced-colors:border " + fill) for fill in _CHART_HEAT]
+                                    + [span(_chart_number(high, prefix, suffix, decimals), className="tabular-nums"), span("More", className="@max-xs:hidden")],
                                 ),
                             ],
                         ),
