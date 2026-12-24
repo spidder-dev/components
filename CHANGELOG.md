@@ -21,6 +21,12 @@ gets the newest.
   takes the focus, and the arrow keys, Home and End read each point to
   screen readers. A Table button shows the same numbers as a table. The
   width follows the container, and text and lines stay crisp at any width.
+- `AreaChart(rows, x, y, prefix="", suffix="", decimals=None, label="",
+  height=240, empty="No data yet")` (#112): one series, its line in the
+  accent and the area under it filled down to zero, with the latest value
+  labelled at the line's end. The axis starts at zero, since the area's
+  size is what it shows. Hover, the keys, screen readers and the Table
+  button work as in `LineChart`, which draws it.
 
 ## 0.11.1
 
