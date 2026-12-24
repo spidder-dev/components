@@ -60,6 +60,7 @@ ORDER = [
     "pagination",
     "table",
     "virtual_list",
+    "charts",
     "file_picker",
     "audio_player",
     "video_player",

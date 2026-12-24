@@ -1,0 +1,523 @@
+from __future__ import annotations
+
+from typing import Callable, Optional
+
+from spidder import component, div, merge_classes, path, span, state, svg
+
+from .button import Button
+from .styles import SURFACE
+from .table import Table
+
+# Each series' colour, by its place: the first in the accent, the second in grey behind it, as a
+# period before is drawn, then orange and aqua. That order is colour-blind safe, and a series keeps
+# its colour when others are added or taken away.
+_CHART_STROKES = ["stroke-accent", "stroke-zinc-400", "stroke-[#f47230]", "stroke-[#00b894]"]
+_CHART_FILLS = ["bg-accent", "bg-zinc-400", "bg-[#f47230]", "bg-[#00b894]"]
+
+# The y axis's labels sit in a column this wide, left of the plot.
+_CHART_GUTTER = 52
+
+
+def _chart_number(value: float, prefix: str = "", suffix: str = "", decimals: Optional[int] = None) -> str:
+    """A value as the tooltip and the table show it: $1,234 or 12.5%. With
+    `decimals` not given, whole numbers show none and others show two."""
+    size = abs(value)
+    if decimals is None:
+        digits = f"{int(size):,}" if size == int(size) else f"{size:,.2f}"
+    elif decimals <= 0:
+        digits = f"{size:,.0f}"
+    elif decimals == 1:
+        digits = f"{size:,.1f}"
+    elif decimals == 2:
+        digits = f"{size:,.2f}"
+    else:
+        digits = f"{size:,.3f}"
+    return ("-" if value < 0 else "") + prefix + digits + suffix
+
+
+def _chart_compact(value: float, prefix: str = "", suffix: str = "") -> str:
+    """A value as the y axis and a bar's label show it: $150k, 1.2M, 40%."""
+    size = abs(value)
+    digits = str(int(size)) if size == int(size) else str(round(size, 2))
+    for unit, letter in [(1_000_000_000, "B"), (1_000_000, "M"), (1_000, "k")]:
+        if size >= unit:
+            count = size / unit
+            digits = (f"{int(count)}" if count == int(count) else f"{count:.1f}") + letter
+            break
+    return ("-" if value < 0 else "") + prefix + digits + suffix
+
+
+def _chart_ticks(low: float, high: float) -> list:
+    """About five round values from below `low` to above `high`, a round
+    step apart: 0, 50k, 100k, 150k. The first and last are the axis's ends."""
+    if high <= low:
+        high = low + 1 if low >= 0 else low + abs(low)
+        low = min(low, 0)
+    rough = (high - low) / 4
+    # The step: 1, 2, 2.5 or 5 times a power of ten, the smallest that keeps
+    # it to about four steps.
+    scale = 1.0
+    while scale * 10 <= rough:
+        scale *= 10
+    while scale > rough:
+        scale /= 10
+    step = scale * 10
+    for times in [1, 2, 2.5, 5]:
+        if scale * times >= rough:
+            step = scale * times
+            break
+    first = (low // step) * step
+    last = -((-high) // step) * step
+    return [round(first + step * n, 9) for n in range(int(round((last - first) / step)) + 1)]
+
+
+def _chart_y(value: float, low: float, high: float, height: int) -> float:
+    """Where `value` sits, in pixels from the plot's top: `high` at the top,
+    `low` at the bottom."""
+    return height - (value - low) / (high - low) * height
+
+
+@component
+def _ChartAxis(ticks: list, height: int, prefix: str = "", suffix: str = ""):
+    """The y axis: a hairline and a label at each tick."""
+    low, high = ticks[0], ticks[-1]
+    return div(
+        aria_hidden="true",
+        style=f"position: absolute; left: 0; right: 0; top: 0; height: {height}px",
+        children=[
+            div(
+                key=str(tick),
+                style=f"position: absolute; left: 0; right: 0; top: {round(_chart_y(tick, low, high, height), 1)}px",
+                children=[
+                    div(
+                        style=f"position: absolute; left: {_CHART_GUTTER}px; right: 0; top: 0; height: 1px",
+                        className="bg-zinc-950/[0.06] forced-colors:bg-[GrayText]",
+                    ),
+                    span(
+                        _chart_compact(tick, prefix, suffix),
+                        style=f"position: absolute; left: 0; width: {_CHART_GUTTER - 8}px; top: -0.6em; text-align: right",
+                        className="text-[11px] leading-none text-zinc-500 tabular-nums",
+                    ),
+                ],
+            )
+            for tick in ticks
+        ],
+    )
+
+
+@component
+def _ChartXLabels(labels: list, height: int, every: int):
+    """The x axis's labels, under the plot: every `every`-th one back from the
+    last, so they don't crowd."""
+    count = len(labels)
+    return div(
+        aria_hidden="true",
+        style=f"position: absolute; left: {_CHART_GUTTER}px; right: 0; top: {height + 8}px; height: 16px",
+        children=[
+            span(
+                labels[i],
+                key=str(i),
+                # Centred under its point; the first and last of many keep inside the plot.
+                style=f"position: absolute; left: {(i + 0.5) * 100 / count}%; top: 0; white-space: nowrap; transform: translateX("
+                + ("-15%" if count > 8 and i == 0 else "-85%" if count > 8 and i == count - 1 else "-50%")
+                + ")",
+                className="text-[11px] leading-none text-zinc-500",
+            )
+            for i in range(count)
+            # Counted back from the last point, so the latest one is always named.
+            if (count - 1 - i) % every == 0
+        ],
+    )
+
+
+@component
+def _ChartHeader(names: list, showing_table: bool, on_toggle: Callable[[], None]):
+    """A legend, for two series or more, and the button that swaps the chart
+    for a table of its numbers."""
+    return div(
+        className="flex min-h-7 items-center justify-between gap-3",
+        children=[
+            div(
+                className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-zinc-600",
+                children=[
+                    span(
+                        key=name,
+                        className="inline-flex items-center gap-1.5",
+                        children=[
+                            span(aria_hidden="true", className="size-2.5 rounded-[3px] " + _CHART_FILLS[i]),
+                            span(name),
+                        ],
+                    )
+                    for i, name in enumerate(names)
+                    if len(names) > 1
+                ],
+            ),
+            # Its label says what it shows next, so it needs no pressed state.
+            Button("Chart" if showing_table else "Table", variant="ghost", size="sm", on_click=on_toggle),
+        ],
+    )
+
+
+@component
+def _ChartTable(rows: list, x: str, keys: list, names: list, label: str, prefix: str = "", suffix: str = "", decimals: Optional[int] = None):
+    """The chart's numbers as a table: one row per point, one column per series."""
+    return Table(
+        [{"key": "_x", "label": x.replace("_", " ").capitalize(), "sortable": False}]
+        + [{"key": f"_{i}", "label": name, "align": "right", "sortable": False} for i, name in enumerate(names)],
+        [
+            {
+                name: value
+                for name, value in [("_x", str(row[x]))]
+                + [(f"_{i}", _chart_number(row[key], prefix, suffix, decimals)) for i, key in enumerate(keys)]
+            }
+            for row in rows
+        ],
+        label=label,
+    )
+
+
+def _chart_said(row: dict, x: str, keys: list, names: list, prefix: str = "", suffix: str = "", decimals: Optional[int] = None) -> str:
+    """One point in words, for the tooltip's screen-reader twin: "Dec 5: This
+    period $5,120, The 30 days before $3,730"."""
+    values = [_chart_number(row[key], prefix, suffix, decimals) for key in keys]
+    if len(keys) == 1:
+        return f"{row[x]}: {values[0]}"
+    return f"{row[x]}: " + ", ".join([f"{name} {value}" for name, value in zip(names, values)])
+
+
+def _chart_move(key: str, active: int, count: int) -> int:
+    """Where the arrow keys, Home and End take the active point."""
+    if key == "ArrowRight":
+        return min(active + 1, count - 1)
+    if key == "ArrowLeft":
+        return max(active - 1, 0) if active >= 0 else count - 1
+    if key == "Home":
+        return 0
+    if key == "End":
+        return count - 1
+    return active
+
+
+@component
+def _ChartTooltip(row: dict, x: str, keys: list, names: list, at: float, top: float, prefix: str = "", suffix: str = "", decimals: Optional[int] = None):
+    """The values of the point under the pointer or the focus, beside it: on
+    its right, or on its left in the plot's right half."""
+    side = f"left: calc({at}% + 14px)" if at < 60 else f"right: calc({100 - at}% + 14px)"
+    return div(
+        aria_hidden="true",
+        style=f"position: absolute; {side}; top: {max(top, 0)}px; z-index: 10; pointer-events: none",
+        className="min-w-36 rounded-xl px-3 py-2 text-xs " + SURFACE,
+        children=[
+            div(str(row[x]), className="mb-1 font-semibold text-zinc-900"),
+        ]
+        + [
+            div(
+                key=key,
+                className="flex items-center gap-2 text-zinc-600",
+                children=[
+                    span(aria_hidden="true", className="size-2 shrink-0 rounded-[2px] " + _CHART_FILLS[i]),
+                    span(names[i], className="mr-3") if len(keys) > 1 else None,
+                    span(
+                        _chart_number(row[key], prefix, suffix, decimals),
+                        className="ml-auto font-semibold text-zinc-900 tabular-nums",
+                    ),
+                ],
+            )
+            for i, key in enumerate(keys)
+        ],
+    )
+
+
+@component
+def BarChart(
+    rows: list,
+    x: str,
+    y: str,
+    prefix: str = "",
+    suffix: str = "",
+    decimals: Optional[int] = None,
+    label: str = "",
+    height: int = 240,
+    empty: str = "No data yet",
+    className: str = "",
+):
+    """A bar chart: one bar per row, its height from zero to `row[y]`, with
+    `row[x]` under it::
+
+        BarChart(months, x="month", y="revenue", label="Revenue per month", prefix="$")
+
+    `rows` is a list of dicts, as `Table` takes them. The bars are drawn in
+    the accent and grow from zero, so their heights compare honestly; a
+    negative value goes down from it. The highest bar shows its value.
+
+    `prefix` and `suffix` go round every value: `prefix="$"` reads $128,500
+    in the tooltip and the table, and $150k on the axis; `suffix="%"` reads
+    40%. `decimals` is how many places a value shows; not given, whole
+    numbers show none and others two.
+
+    `label` names the chart for screen readers and the table, e.g. "Revenue
+    per month". `height` is the plot's height in pixels; the width is the
+    container's. With no rows it shows `empty`.
+
+    Hovering or tapping a bar shows its value. The plot takes the focus, and
+    the arrow keys, Home and End move from bar to bar, each said by screen
+    readers. The Table button shows the same numbers as a table."""
+    active, set_active = state(-1)
+    showing_table, set_showing_table = state(False)
+    count = len(rows)
+    values = [row[y] for row in rows]
+    ticks = _chart_ticks(min(0, min(values, default=0)), max(0, max(values, default=0)))
+    low, high = ticks[0], ticks[-1]
+    zero = _chart_y(0, low, high, height)
+    highest = values.index(max(values)) if count else 0
+    every = 1 if count <= 8 else (count + 5) // 6
+    names = [y.replace("_", " ").capitalize()]
+    return (
+        div(
+            className=merge_classes("rounded-2xl px-5 py-10 text-center text-sm text-zinc-500 " + SURFACE, className),
+            children=[span(empty)],
+        )
+        if not count
+        else div(
+            className=merge_classes("flex w-full flex-col gap-2", className),
+            children=[
+                _ChartHeader(names, showing_table, lambda: set_showing_table(not showing_table)),
+                _ChartTable(rows, x, [y], names, label, prefix, suffix, decimals)
+                if showing_table
+                else div(
+                    style=f"position: relative; height: {height + 28}px",
+                    children=[
+                        _ChartAxis(ticks, height, prefix, suffix),
+                        div(
+                            role="group",
+                            aria_label=f"{label}: {count} bars. The arrow keys read each one." if label else f"{count} bars. The arrow keys read each one.",
+                            tabindex="0",
+                            on_keydown=lambda key: set_active(_chart_move(key, active, count)),
+                            on_focus=lambda: set_active(0) if active < 0 else None,
+                            on_blur=lambda: set_active(-1),
+                            on_mouseleave=lambda: set_active(-1),
+                            style=f"position: absolute; left: {_CHART_GUTTER}px; right: 0; top: 0; height: {height}px",
+                            className="rounded-sm outline-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent/50",
+                            children=[
+                                div(
+                                    key=str(i),
+                                    aria_hidden="true",
+                                    style=(
+                                        f"position: absolute; left: {(i + 0.5) * 100 / count}%; width: min(24px, {60 / count}%); "
+                                        + f"transform: translateX(-50%); top: {round(min(zero, _chart_y(value, low, high, height)), 1)}px; "
+                                        + f"height: {max(round(abs(zero - _chart_y(value, low, high, height)), 1), 1)}px; "
+                                        + ("border-radius: 4px 4px 0 0" if value >= 0 else "border-radius: 0 0 4px 4px")
+                                    ),
+                                    className="bg-accent transition-opacity forced-colors:bg-[CanvasText] "
+                                    + ("opacity-45" if active >= 0 and active != i else ""),
+                                )
+                                for i, value in enumerate(values)
+                            ]
+                            + [
+                                span(
+                                    _chart_compact(values[highest], prefix, suffix),
+                                    aria_hidden="true",
+                                    style=f"position: absolute; left: {(highest + 0.5) * 100 / count}%; top: {round(_chart_y(values[highest], low, high, height), 1) - 18}px; transform: translateX(-50%); white-space: nowrap",
+                                    className="text-xs font-semibold text-zinc-900 tabular-nums",
+                                )
+                                if values[highest] > 0 and active < 0
+                                else None
+                            ]
+                            # Where the pointer finds each bar: its whole column, not only the bar.
+                            + [
+                                div(
+                                    key=f"hit-{i}",
+                                    aria_hidden="true",
+                                    on_mouseenter=lambda: set_active(i),
+                                    on_click=lambda: set_active(i),
+                                    style=f"position: absolute; left: {i * 100 / count}%; width: {100 / count}%; top: 0; bottom: 0",
+                                )
+                                for i in range(count)
+                            ]
+                            + [
+                                _ChartTooltip(
+                                    rows[active],
+                                    x,
+                                    [y],
+                                    names,
+                                    (active + 0.5) * 100 / count,
+                                    round(min(zero, _chart_y(values[active], low, high, height)), 1) - 12,
+                                    prefix,
+                                    suffix,
+                                    decimals,
+                                )
+                                if active >= 0
+                                else None
+                            ],
+                        ),
+                        _ChartXLabels([str(row[x]) for row in rows], height, every),
+                    ],
+                ),
+                # What the tooltip shows, said by screen readers as the arrow keys move.
+                div(
+                    _chart_said(rows[active], x, [y], names, prefix, suffix, decimals) if active >= 0 and not showing_table else "",
+                    aria_live="polite",
+                    className="sr-only",
+                ),
+            ],
+        )
+    )
+
+
+@component
+def LineChart(
+    rows: list,
+    x: str,
+    y,
+    names: list = None,
+    zero: bool = False,
+    prefix: str = "",
+    suffix: str = "",
+    decimals: Optional[int] = None,
+    label: str = "",
+    height: int = 240,
+    empty: str = "No data yet",
+    className: str = "",
+):
+    """A line chart: a point per row at `row[y]`, with `row[x]` along the
+    bottom. `y` is a key, or a list of up to four, one line each::
+
+        LineChart(days, x="day", y=["revenue", "before"],
+                  names=["This period", "The 30 days before"],
+                  label="Revenue per day", prefix="$")
+
+    `rows` is a list of dicts, as `Table` takes them. The first line is drawn
+    in the accent, the second in grey behind it, as a period before is, then
+    orange and aqua. A line keeps its colour when others come or go. `names`
+    are the lines' names, for the legend and the tooltip (the keys, if not
+    given); two lines or more get a legend.
+
+    The y axis spans the values, from a round number under the lowest to one
+    over the highest; `zero=True` starts it at zero.
+
+    `prefix` and `suffix` go round every value: `prefix="$"` reads $5,120 in
+    the tooltip and the table, and $5k on the axis; `suffix="%"` reads 40%.
+    `decimals` is how many places a value shows; not given, whole numbers
+    show none and others two.
+
+    `label` names the chart for screen readers and the table, e.g. "Revenue
+    per day". `height` is the plot's height in pixels; the width is the
+    container's. With no rows it shows `empty`.
+
+    Hovering or tapping shows the nearest point's values, with a line down
+    through them. The plot takes the focus, and the arrow keys, Home and End
+    move from point to point, each said by screen readers. The Table button
+    shows the same numbers as a table."""
+    active, set_active = state(-1)
+    showing_table, set_showing_table = state(False)
+    count = len(rows)
+    keys = (y if isinstance(y, list) else [y])[:4]
+    titles = names if names else [key.replace("_", " ").capitalize() for key in keys]
+    values = [row[key] for row in rows for key in keys]
+    ticks = _chart_ticks(min(0, min(values, default=0)) if zero else min(values, default=0), max(values, default=0))
+    low, high = ticks[0], ticks[-1]
+    every = 1 if count <= 8 else (count + 5) // 6
+    # Each point's place across the plot, as a share of its width: the
+    # middle of its column, so the lines and the hover columns line up.
+    across = [(i + 0.5) / count for i in range(count)]
+    return (
+        div(
+            className=merge_classes("rounded-2xl px-5 py-10 text-center text-sm text-zinc-500 " + SURFACE, className),
+            children=[span(empty)],
+        )
+        if not count
+        else div(
+            className=merge_classes("flex w-full flex-col gap-2", className),
+            children=[
+                _ChartHeader(titles, showing_table, lambda: set_showing_table(not showing_table)),
+                _ChartTable(rows, x, keys, titles, label, prefix, suffix, decimals)
+                if showing_table
+                else div(
+                    style=f"position: relative; height: {height + 28}px",
+                    children=[
+                        _ChartAxis(ticks, height, prefix, suffix),
+                        div(
+                            role="group",
+                            aria_label=f"{label}: {count} points. The arrow keys read each one." if label else f"{count} points. The arrow keys read each one.",
+                            tabindex="0",
+                            on_keydown=lambda key: set_active(_chart_move(key, active, count)),
+                            on_focus=lambda: set_active(0) if active < 0 else None,
+                            on_blur=lambda: set_active(-1),
+                            on_mouseleave=lambda: set_active(-1),
+                            style=f"position: absolute; left: {_CHART_GUTTER}px; right: 0; top: 0; height: {height}px",
+                            className="rounded-sm outline-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent/50",
+                            children=[
+                                # The line down through the active point.
+                                div(
+                                    aria_hidden="true",
+                                    style=f"position: absolute; left: {across[active] * 100}%; top: 0; bottom: 0; width: 1px",
+                                    className="bg-zinc-300 forced-colors:bg-[GrayText]",
+                                )
+                                if active >= 0
+                                else None,
+                                # The lines, stretched to the plot's width: their
+                                # strokes stay 2 pixels however wide it is.
+                                svg(
+                                    aria_hidden="true",
+                                    view_box=f"0 0 1000 {height}",
+                                    preserve_aspect_ratio="none",
+                                    style="position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible",
+                                    children=[
+                                        path(
+                                            key=str(s),
+                                            d="M"
+                                            + " L".join(
+                                                [f"{round(across[i] * 1000, 2)},{round(_chart_y(row[keys[s]], low, high, height), 2)}" for i, row in enumerate(rows)]
+                                            ),
+                                            fill="none",
+                                            stroke="currentColor",
+                                            stroke_width="2",
+                                            stroke_linejoin="round",
+                                            stroke_linecap="round",
+                                            vector_effect="non-scaling-stroke",
+                                            className=_CHART_STROKES[s] + " forced-colors:stroke-[CanvasText]",
+                                        )
+                                        # The first line last, so it's drawn on top.
+                                        for s in reversed(range(len(keys)))
+                                    ],
+                                ),
+                            ]
+                            # A dot on each line at the active point, ringed in white.
+                            + [
+                                div(
+                                    key=f"dot-{key}",
+                                    aria_hidden="true",
+                                    style=f"position: absolute; left: {across[active] * 100}%; top: {round(_chart_y(rows[active][key], low, high, height), 1)}px; width: 10px; height: 10px; transform: translate(-50%, -50%); border-radius: 9999px; box-shadow: 0 0 0 2px white",
+                                    className=_CHART_FILLS[s] + " forced-colors:bg-[CanvasText]",
+                                )
+                                for s, key in enumerate(keys)
+                                if active >= 0
+                            ]
+                            # Where the pointer finds each point: its whole column.
+                            + [
+                                div(
+                                    key=f"hit-{i}",
+                                    aria_hidden="true",
+                                    on_mouseenter=lambda: set_active(i),
+                                    on_click=lambda: set_active(i),
+                                    style=f"position: absolute; left: {i * 100 / count}%; width: {100 / count}%; top: 0; bottom: 0",
+                                )
+                                for i in range(count)
+                            ]
+                            + [
+                                _ChartTooltip(rows[active], x, keys, titles, across[active] * 100, 0, prefix, suffix, decimals)
+                                if active >= 0
+                                else None
+                            ],
+                        ),
+                        _ChartXLabels([str(row[x]) for row in rows], height, every),
+                    ],
+                ),
+                div(
+                    _chart_said(rows[active], x, keys, titles, prefix, suffix, decimals) if active >= 0 and not showing_table else "",
+                    aria_live="polite",
+                    className="sr-only",
+                ),
+            ],
+        )
+    )
