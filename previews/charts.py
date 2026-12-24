@@ -1,13 +1,14 @@
 from spidder import component, div, h3, p
 
-from components.charts import AreaChart, BarChart, LineChart
+from components.charts import AreaChart, BarChart, LineChart, Stat
 
 # A shop's revenue, from the spidder Cookbook's chart recipe.
 MONTHS = [
-    {"month": month, "revenue": revenue}
-    for month, revenue in zip(
+    {"month": month, "revenue": revenue, "before": before}
+    for month, revenue, before in zip(
         ["Dec", "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov"],
         [114300, 80300, 76500, 90300, 90000, 98500, 98700, 93500, 99400, 103000, 113300, 128500],
+        [93800, 64700, 61900, 71900, 71200, 78100, 77700, 72800, 77600, 78700, 85500, 101200],
     )
 ]
 DAYS = [
@@ -22,11 +23,37 @@ DAYS = [
 ]
 
 
+THIRTY_DAYS = sum([day["revenue"] for day in DAYS])
+THIRTY_BEFORE = sum([day["before"] for day in DAYS])
+YEAR = sum([month["revenue"] for month in MONTHS])
+YEAR_BEFORE = sum([month["before"] for month in MONTHS])
+
+
 @component
 def ChartsDemo():
     return div(
         className="grid w-full max-w-3xl gap-6",
         children=[
+            div(
+                className="grid gap-4 sm:grid-cols-3",
+                children=[
+                    Stat(
+                        "Revenue, last 30 days",
+                        f"${THIRTY_DAYS:,}",
+                        change=(THIRTY_DAYS - THIRTY_BEFORE) / THIRTY_BEFORE * 100,
+                        since="vs the 30 days before",
+                        trend=[day["revenue"] for day in DAYS],
+                    ),
+                    Stat(
+                        "Revenue, last 12 months",
+                        f"${YEAR:,}",
+                        change=(YEAR - YEAR_BEFORE) / YEAR_BEFORE * 100,
+                        since="vs the year before",
+                        trend=[month["revenue"] for month in MONTHS],
+                    ),
+                    Stat("Best day", "$5,410", since="Nov 27"),
+                ],
+            ),
             div(
                 className="flex flex-col gap-1",
                 children=[

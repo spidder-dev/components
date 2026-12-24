@@ -27,6 +27,15 @@ gets the newest.
   labelled at the line's end. The axis starts at zero, since the area's
   size is what it shows. Hover, the keys, screen readers and the Table
   button work as in `LineChart`, which draws it.
+- `Stat(label, value, change=None, since="", trend=None, good="up")` and
+  `Sparkline(values, label="", height=40)` (#114): a dashboard's numbers.
+  A stat is a card with the label, the value large, and the change as
+  ▲ 3.4% in green or ▼ 2% in red, then `since` ("vs the week before");
+  `good="down"` makes a fall the good news, for costs or errors. Screen
+  readers hear "Up 3.4% vs the week before". `trend` draws a sparkline
+  under it: a line in the accent, with no axes and a dot at the latest
+  value, as wide as its container. A sparkline is an image named by
+  `label`, or by its first and last values.
 
 ## 0.11.1
 
