@@ -11,20 +11,22 @@ build-backend = "hatchling.build"
 
 [project]
 name = "spidder-ui"
-version = "0.12.0"
+version = "0.13.0"
 description = "spidder's components, from Button to Table, written in the Python spidder compiles."
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]
 requires-python = ">=3.10"
-# 0.22.0 is the first compiler with theme() and set_theme(), which
-# ThemeToggle uses, and the `dark:` variant the dark looks are written in.
+# 0.22.1 is the first compiler whose class merge lets a class of yours
+# with no `dark:` replace a component's dark one too; 0.22.0 the first with
+# theme() and set_theme(), which ThemeToggle uses, and the `dark:` variant
+# the dark looks are written in.
 # (0.20.4 was the first whose components take content by position
 # (a `*content` parameter), as Card, Stack and the others that hold content
 # do; 0.20.2 the first whose on_scroll gives the scroll position, which
 # VirtualList reads; 0.20.0 the first to drive a video or an audio from state
 # and give its events values, which the media players use.)
-dependencies = ["spidder>=0.22.0"]
+dependencies = ["spidder>=0.22.1"]
 keywords = ["ui", "components", "spidder", "tailwind", "frontend"]
 classifiers = [
   "Development Status :: 2 - Pre-Alpha",
