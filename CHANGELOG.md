@@ -77,6 +77,13 @@ gets the newest.
   and a legend, and later ones are grey. `x_prefix` and `x_suffix` go round
   the values across. The arrow keys read the dots left to right ("Nov 27:
   orders 160, revenue $5,410").
+- `Heatmap(rows, value, date="", x="", y="")` (#126): values on a grid,
+  each cell from light to dark in one blue. With `date`, a key of ISO
+  dates, it's a calendar: a column per week, Monday to Sunday, each month
+  named over the week that holds its first day. With `x` and `y`, any grid
+  of two categories, such as orders by hour and weekday. A legend from
+  "Less" to "More" gives the lowest and highest values; the arrow keys
+  read each cell ("Mon, Nov 23: $3,790"), and the table lists them all.
 
 ## 0.11.1
 

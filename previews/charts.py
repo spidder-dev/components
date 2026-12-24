@@ -1,6 +1,6 @@
 from spidder import component, div, h3, p
 
-from components.charts import AreaChart, BarChart, Donut, FunnelChart, GoalBars, Histogram, LineChart, ScatterChart, SegmentedBar, Stat, Waterfall
+from components.charts import AreaChart, BarChart, Donut, FunnelChart, GoalBars, Heatmap, Histogram, LineChart, ScatterChart, SegmentedBar, Stat, Waterfall
 
 # A shop's revenue, from the spidder Cookbook's chart recipe.
 MONTHS = [
@@ -76,6 +76,14 @@ GOALS = [
 AVERAGE = [33.1, 27.9, 31.4, 29.0, 34.2, 35.6, 30.1, 28.7, 33.9, 27.4, 32.8, 29.6, 35.2, 33.0, 30.4,
            28.2, 33.6, 30.9, 27.8, 34.5, 31.2, 29.4, 34.8, 30.0, 32.7, 28.9, 35.0, 31.8, 33.4, 29.1]
 ORDERS = [{"day": day["day"], "orders": round(day["revenue"] / AVERAGE[i]), "revenue": day["revenue"]} for i, day in enumerate(DAYS)]
+# The 30 days as a calendar, and a week's orders by hour: the hours made up for the preview, busier
+# in the evening and at the weekend.
+CALENDAR = [{"day": f"2026-11-{22 + i:02d}" if i < 9 else f"2026-12-{i - 8:02d}", "revenue": day["revenue"]} for i, day in enumerate(DAYS)]
+HOURS = [
+    {"weekday": weekday, "hour": f"{hour}:00", "orders": 4 + (hour - 8) * 2 + (6 if hour >= 18 else 0) + (5 if w >= 4 else 0) + (w * 3 + hour) % 5}
+    for w, weekday in enumerate(["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"])
+    for hour in range(8, 22)
+]
 THIRTY_DAYS = sum([day["revenue"] for day in DAYS])
 THIRTY_BEFORE = sum([day["before"] for day in DAYS])
 YEAR = sum([month["revenue"] for month in MONTHS])
@@ -273,6 +281,27 @@ def ChartsDemo():
                     h3("Orders against revenue", className="text-sm font-semibold text-zinc-900"),
                     p("Each dot is a day: orders across, revenue up", className="text-sm text-zinc-500"),
                     ScatterChart(ORDERS, x="orders", y="revenue", name="day", label="Orders against revenue", prefix="$"),
+                ],
+            ),
+            div(
+                className="grid gap-6 sm:grid-cols-2",
+                children=[
+                    div(
+                        className="flex flex-col gap-1",
+                        children=[
+                            h3("Revenue per day", className="text-sm font-semibold text-zinc-900"),
+                            p("Nov 22 – Dec 21, by weekday", className="text-sm text-zinc-500"),
+                            Heatmap(CALENDAR, date="day", value="revenue", label="Revenue per day, as a calendar", prefix="$"),
+                        ],
+                    ),
+                    div(
+                        className="flex flex-col gap-1",
+                        children=[
+                            h3("Orders by hour", className="text-sm font-semibold text-zinc-900"),
+                            p("A week, 8:00 to 21:00", className="text-sm text-zinc-500"),
+                            Heatmap(HOURS, x="hour", y="weekday", value="orders", label="Orders by hour and weekday"),
+                        ],
+                    ),
                 ],
             ),
         ],
