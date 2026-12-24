@@ -51,6 +51,7 @@ ORDER = [
     "alert",
     "toast",
     "tooltip",
+    "theme_toggle",
     "async_view",
     "dialog",
     "date_picker",

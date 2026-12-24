@@ -8,7 +8,7 @@
 <h3 align="center">spidder-ui: the components of spidder, written in Python</h3>
 
 <p align="center">
-  Thirty-nine components, from <code>Button</code> to <code>Table</code> and <code>DatePicker</code>, for apps built with
+  Forty components, from <code>Button</code> to <code>Table</code> and <code>DatePicker</code>, for apps built with
   <a href="https://pypi.org/project/spidder/">spidder</a>, the framework that compiles Python into web UIs.
 </p>
 
@@ -82,11 +82,11 @@ spidder dev app.py      # serves it at http://127.0.0.1:8000, and reloads as you
 
 | | |
 |---|---|
-| **Actions** | `Button` (six variants, icons, three sizes and a loading state) · `Menu` (a button that opens a list of actions, driven by the keyboard) · `Tooltip` |
+| **Actions** | `Button` (six variants, icons, three sizes and a loading state) · `Menu` (a button that opens a list of actions, driven by the keyboard) · `Tooltip` · `ThemeToggle` (a button that turns the page dark, and light again) |
 | **Forms** | `TextField` · `Textarea` · `Select` · `Combobox` (type to find an option) · `Checkbox` · `RadioGroup` · `Switch` · `Slider` · `DatePicker` (a calendar, driven by the keyboard) |
 | **Layout** | `Page` (a whole page that looks finished with no classes: the title, a readable column, even spacing, and plain text and lists given a finished look) · `Card` · `Stack` · `Tabs` · `Accordion` · `Dialog` (a modal window that keeps focus inside it) · `Drawer` (a panel from the edge of the screen) · `DrawerFooter` |
 | **Files** | `FilePicker` (one file, chosen or dropped, shown with its picture) · `MultiFilePicker` (several, as a list or a photo grid, with type, size and count limits and upload progress) · `FileThumbnail` |
-| **Data** | `Table` (sortable columns, avatars and badges in cells, or your own elements with `cell=`) · `TableCell` · `VirtualList` (a long list that builds only the rows in view, so 5,000 rows cost what a screenful does) · `BarChart` (upright or across, stacked or side by side), `LineChart` and `AreaChart` (drawn by Python with no chart library, with tooltips, arrow keys and a table of their numbers) · `Stat` (a number, its change and its trend) · `Sparkline` · `SegmentedBar` and `Donut` (how a whole splits, with every part's share and amount) · `Histogram` · `Waterfall` · `FunnelChart` · `GoalBars` · `ScatterChart` · `Heatmap` (a calendar, or any grid) · `Pagination` · `Badge` · `Avatar` · `Icon` (46 icons) |
+| **Data** | `Table` (sortable columns, avatars and badges in cells, or your own elements with `cell=`) · `TableCell` · `VirtualList` (a long list that builds only the rows in view, so 5,000 rows cost what a screenful does) · `BarChart` (upright or across, stacked or side by side), `LineChart` and `AreaChart` (drawn by Python with no chart library, with tooltips, arrow keys and a table of their numbers) · `Stat` (a number, its change and its trend) · `Sparkline` · `SegmentedBar` and `Donut` (how a whole splits, with every part's share and amount) · `Histogram` · `Waterfall` · `FunnelChart` · `GoalBars` · `ScatterChart` · `Heatmap` (a calendar, or any grid) · `Pagination` · `Badge` · `Avatar` · `Icon` (48 icons) |
 | **Media** | `Image` (a placeholder while it loads, a fade in, and a fallback if it can't be loaded) · `AudioPlayer` (play, seek and mute, for one sound or a playlist) · `VideoPlayer` (its own controls over the video, chapters, captions and keyboard control) |
 | **Feedback** | `Alert` · `Toast` · `Progress` · `Spinner` · `Skeleton` · `AsyncView` (loading, error and retry, for data you fetch) |
 
@@ -106,6 +106,17 @@ For anything else, pass `className=`. Where your class sets what the component s
 ```python
 Button("Save", className="bg-emerald-600 rounded-full")    # a green pill
 ```
+
+### Dark mode
+
+Every component has a dark look. Pages start light; `theme` under `[tool.spidder]` changes that:
+
+```toml
+[tool.spidder]
+theme = "auto"      # "light" (the default), "dark", or "auto" to follow the visitor's system
+```
+
+To let visitors choose, put a `ThemeToggle()` in your header. It remembers their choice for their next visit. Give your own elements a dark look with Tailwind's `dark:` classes, `div["bg-white dark:bg-zinc-950"]`; the components look their best on a `zinc-950` page. In dark, the accent you set stays the same colour, and the default near-black accent turns near-white. Dark mode needs spidder 0.22.0 or newer.
 
 ## Versions
 

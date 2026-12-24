@@ -13,7 +13,7 @@ def Spinner(label: str = "Loading", size: str = "md", variant: str = "ring", cla
         role="status",
         aria_label=label if label else "Loading",
         className=merge_classes(
-            "inline-flex items-center gap-2.5 text-sm text-zinc-500", className
+            "inline-flex items-center gap-2.5 text-sm text-zinc-500 dark:text-zinc-400", className
         ),
         children=[
             span(

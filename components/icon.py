@@ -51,6 +51,8 @@ ICONS = {
     "eye-off": "M4 4l16 16M10.6 6.2A9.6 9.6 0 0 1 12 6c4 0 7.5 2 10 6a16.4 16.4 0 0 1-3.4 3.8M6.9 7.9A16 16 0 0 0 2 12c2.5 4 6 6 10 6a9.7 9.7 0 0 0 4.3-1M9.9 9.9a3 3 0 0 0 4.2 4.2",
     "menu": "M4 7h16M4 12h16M4 17h16",
     "bell": "M12 3a6 6 0 0 0-6 6v5l-2 3h16l-2-3V9a6 6 0 0 0-6-6zM10 20a2 2 0 0 0 4 0",
+    "sun": "M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM12 2.5v2M12 19.5v2M4.6 4.6l1.4 1.4M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4L6 18M18 6l1.4-1.4",
+    "moon": "M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z",
 }
 
 
@@ -62,7 +64,7 @@ def Icon(name: str, size: str = "md", className: str = ""):
     settings, home, folder, chart, help, log-out, panel-left, trending-up,
     trending-down, clock, edit, copy, trash, download, upload, file, image,
     more, calendar, play, pause, volume, volume-off, external-link, eye,
-    eye-off, menu, bell. `size` is "sm", "md" or "lg"."""
+    eye-off, menu, bell, sun, moon. `size` is "sm", "md" or "lg"."""
     return svg(
         view_box="0 0 24 24",
         fill="none",

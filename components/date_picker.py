@@ -129,7 +129,7 @@ def DatePicker(
     return div(
         className=merge_classes("relative flex w-fit flex-col gap-1.5", className),
         children=[
-            span(label, id=f"{calendar}-label", className="text-sm font-medium text-zinc-800") if label else None,
+            span(label, id=f"{calendar}-label", className="text-sm font-medium text-zinc-800 dark:text-zinc-200") if label else None,
             button(
                 id=f"{calendar}-trigger",
                 type="button",
@@ -142,12 +142,12 @@ def DatePicker(
                     set_open(not open),
                     focus(f"{calendar}-{start}"),
                 ),
-                className="flex h-10 w-64 items-center gap-2.5 rounded-lg bg-white px-3 text-left text-sm "
-                "shadow-[0_1px_2px_rgb(24_24_27/0.05)] ring-1 ring-zinc-950/12 ring-inset transition "
-                "hover:ring-zinc-950/20 forced-colors:border " + ACCENT_RING,
+                className="flex h-10 w-64 items-center gap-2.5 rounded-lg bg-white dark:bg-zinc-900 px-3 text-left text-sm "
+                "shadow-[0_1px_2px_rgb(24_24_27/0.05)] ring-1 ring-zinc-950/12 dark:ring-white/[0.17] ring-inset transition "
+                "hover:ring-zinc-950/20 dark:hover:ring-white/[0.28] forced-colors:border " + ACCENT_RING,
                 children=[
-                    span(className="text-zinc-400", children=[Icon("calendar", size="sm")]),
-                    span(_calendar_short(value) if value else placeholder, className="text-zinc-950" if value else "text-zinc-500"),
+                    span(className="text-zinc-400 dark:text-zinc-500", children=[Icon("calendar", size="sm")]),
+                    span(_calendar_short(value) if value else placeholder, className="text-zinc-950 dark:text-zinc-50" if value else "text-zinc-500 dark:text-zinc-400"),
                 ],
             )
             if popover
@@ -158,7 +158,7 @@ def DatePicker(
                 aria_label=f"Choose {label.lower() if label else 'a date'}",
                 className="flex w-fit flex-col gap-3 rounded-2xl p-3 forced-colors:border "
                 + (
-                    "absolute top-full left-0 z-50 mt-2 bg-white/95 ring-1 ring-zinc-950/[0.08] backdrop-blur-xl "
+                    "absolute top-full left-0 z-50 mt-2 bg-white/95 dark:bg-zinc-900/95 ring-1 ring-zinc-950/[0.08] dark:ring-white/[0.11] backdrop-blur-xl "
                     "shadow-[0_2px_6px_rgb(24_24_27/0.05),0_16px_40px_-12px_rgb(24_24_27/0.25)] transition "
                     "duration-200 ease-[cubic-bezier(.34,1.56,.64,1)] starting:-translate-y-1 starting:scale-95 "
                     "starting:opacity-0 origin-top-left motion-reduce:transition-none"
@@ -173,22 +173,22 @@ def DatePicker(
                                 type="button",
                                 aria_label="Previous month",
                                 on_click=lambda: set_month(_calendar_move_months(month, -1)),
-                                className="grid size-8 place-items-center rounded-lg text-zinc-500 transition "
-                                "hover:bg-zinc-950/5 hover:text-zinc-900 " + ACCENT_RING,
+                                className="grid size-8 place-items-center rounded-lg text-zinc-500 dark:text-zinc-400 transition "
+                                "hover:bg-zinc-950/5 dark:hover:bg-white/[0.06] hover:text-zinc-900 dark:hover:text-zinc-100 " + ACCENT_RING,
                                 children=[Icon("chevron-left", size="sm")],
                             ),
                             span(
                                 _calendar_title(month),
                                 id=f"{calendar}-title",
                                 aria_live="polite",
-                                className="text-sm font-semibold text-zinc-950",
+                                className="text-sm font-semibold text-zinc-950 dark:text-zinc-50",
                             ),
                             button(
                                 type="button",
                                 aria_label="Next month",
                                 on_click=lambda: set_month(_calendar_move_months(month, 1)),
-                                className="grid size-8 place-items-center rounded-lg text-zinc-500 transition "
-                                "hover:bg-zinc-950/5 hover:text-zinc-900 " + ACCENT_RING,
+                                className="grid size-8 place-items-center rounded-lg text-zinc-500 dark:text-zinc-400 transition "
+                                "hover:bg-zinc-950/5 dark:hover:bg-white/[0.06] hover:text-zinc-900 dark:hover:text-zinc-100 " + ACCENT_RING,
                                 children=[Icon("chevron-right", size="sm")],
                             ),
                         ],
@@ -205,7 +205,7 @@ def DatePicker(
                                     div(
                                         role="columnheader",
                                         aria_label=name,
-                                        className="grid h-8 place-items-center text-[11px] font-medium text-zinc-500",
+                                        className="grid h-8 place-items-center text-[11px] font-medium text-zinc-500 dark:text-zinc-400",
                                         children=[span(name[:2])],
                                     )
                                     for name in names
@@ -266,8 +266,8 @@ def DatePicker(
                                                 "forced-colors:forced-color-adjust-none forced-colors:bg-[color:CanvasText] "
                                                 "forced-colors:text-[color:Canvas]"
                                                 if day == value
-                                                else " cursor-pointer hover:bg-zinc-950/5 "
-                                                + ("text-zinc-950" if day[:7] == month[:7] else "text-zinc-500")
+                                                else " cursor-pointer hover:bg-zinc-950/5 dark:hover:bg-white/[0.06] "
+                                                + ("text-zinc-950 dark:text-zinc-50" if day[:7] == month[:7] else "text-zinc-500 dark:text-zinc-400")
                                                 + (" font-semibold" if day == today else "")
                                             ),
                                             children=[

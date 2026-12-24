@@ -71,14 +71,14 @@ def Drawer(
         children=[
             div(
                 on_click=on_close,
-                className="fixed inset-0 bg-zinc-950/40 backdrop-blur-[2px] transition-opacity duration-300 "
+                className="fixed inset-0 bg-zinc-950/40 dark:bg-black/60 backdrop-blur-[2px] transition-opacity duration-300 "
                 "starting:opacity-0 motion-reduce:transition-none",
             ),
             div(
                 tabindex="-1",
                 autofocus=True,
                 className=merge_classes(
-                    "fixed flex flex-col overflow-hidden bg-white focus:outline-none transition-transform duration-500 "
+                    "fixed flex flex-col overflow-hidden bg-white dark:bg-zinc-900 focus:outline-none transition-transform duration-500 "
                     "ease-[cubic-bezier(.32,.72,0,1)] motion-reduce:transition-none forced-colors:border "
                     + (_FLOATING[side] if floating else _PANEL[side])
                     + " "
@@ -86,16 +86,16 @@ def Drawer(
                     + " "
                     + ("" if side == "bottom" and not floating else _WIDTH[size])
                     + (
-                        " ring-1 ring-zinc-950/10 shadow-[0_24px_64px_-16px_rgb(24_24_27/0.45)]"
+                        " ring-1 ring-zinc-950/10 dark:ring-white/[0.14] shadow-[0_24px_64px_-16px_rgb(24_24_27/0.45)]"
                         if floating
-                        else " border-zinc-950/10 shadow-[0_0_64px_-16px_rgb(24_24_27/0.4)]"
+                        else " border-zinc-950/10 dark:border-white/[0.14] shadow-[0_0_64px_-16px_rgb(24_24_27/0.4)]"
                     ),
                     className,
                 ),
                 children=[
                     span(
                         aria_hidden="true",
-                        className="mx-auto mt-3 h-1.5 w-12 shrink-0 rounded-full bg-zinc-950/10",
+                        className="mx-auto mt-3 h-1.5 w-12 shrink-0 rounded-full bg-zinc-950/10 dark:bg-white/[0.12]",
                     )
                     if side == "bottom"
                     else None,
@@ -106,8 +106,8 @@ def Drawer(
                             div(
                                 className="flex flex-col gap-1",
                                 children=[
-                                    h2(title, id=f"{panel}-title", className="text-lg font-semibold tracking-tight text-zinc-950"),
-                                    p(description, id=f"{panel}-description", className="text-sm/6 text-zinc-500")
+                                    h2(title, id=f"{panel}-title", className="text-lg font-semibold tracking-tight text-zinc-950 dark:text-zinc-50"),
+                                    p(description, id=f"{panel}-description", className="text-sm/6 text-zinc-500 dark:text-zinc-400")
                                     if description
                                     else None,
                                 ],
@@ -116,8 +116,8 @@ def Drawer(
                                 type="button",
                                 aria_label="Close",
                                 on_click=on_close,
-                                className="-mt-1 -mr-2 shrink-0 cursor-pointer rounded-lg p-1.5 text-zinc-500 transition "
-                                "hover:rotate-90 hover:bg-zinc-950/5 hover:text-zinc-700 motion-reduce:hover:rotate-0 "
+                                className="-mt-1 -mr-2 shrink-0 cursor-pointer rounded-lg p-1.5 text-zinc-500 dark:text-zinc-400 transition "
+                                "hover:rotate-90 hover:bg-zinc-950/5 dark:hover:bg-white/[0.06] hover:text-zinc-700 dark:hover:text-zinc-300 motion-reduce:hover:rotate-0 "
                                 + ACCENT_RING,
                                 children=[Icon("x")],
                             ),
@@ -127,7 +127,7 @@ def Drawer(
                     div(
                         content,
                         children,
-                        className="flex min-h-0 flex-1 flex-col overflow-y-auto px-6 pb-6 text-sm text-zinc-700 "
+                        className="flex min-h-0 flex-1 flex-col overflow-y-auto px-6 pb-6 text-sm text-zinc-700 dark:text-zinc-300 "
                         "has-[>[data-drawer-footer]]:pb-0",
                     ),
                 ],
@@ -147,8 +147,8 @@ def DrawerFooter(*content, children=None, className: str = ""):
         children,
         data_drawer_footer="",
         className=merge_classes(
-            "sticky bottom-0 -mx-6 mt-auto flex items-center justify-end gap-2 border-t border-zinc-950/[0.06] "
-            "bg-white/90 px-6 py-4 backdrop-blur-md",
+            "sticky bottom-0 -mx-6 mt-auto flex items-center justify-end gap-2 border-t border-zinc-950/[0.06] dark:border-white/10 "
+            "bg-white/90 dark:bg-zinc-900/90 px-6 py-4 backdrop-blur-md",
             className,
         ),
     )

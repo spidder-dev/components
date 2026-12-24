@@ -14,7 +14,7 @@ def CardDemo():
                 "Starter",
                 Stack(
                     Badge("Current plan", tone="green"),
-                    p("3 projects · 1 GB storage", className="text-sm text-zinc-700"),
+                    p("3 projects · 1 GB storage", className="text-sm text-zinc-700 dark:text-zinc-300"),
                     Button("Manage", variant="secondary"),
                     gap="sm",
                 ),
@@ -25,7 +25,7 @@ def CardDemo():
                 "Team",
                 Stack(
                     Badge("Recommended", tone="indigo"),
-                    p("Unlimited projects · 100 GB", className="text-sm text-zinc-700"),
+                    p("Unlimited projects · 100 GB", className="text-sm text-zinc-700 dark:text-zinc-300"),
                     Button("Upgrade", end_icon="arrow-right"),
                     gap="sm",
                 ),

@@ -64,11 +64,11 @@ def Pagination(
                                 className=_STEP
                                 + ACCENT_RING
                                 + (
-                                    " cursor-not-allowed text-zinc-400"
+                                    " cursor-not-allowed text-zinc-400 dark:text-zinc-500"
                                     if first
-                                    else " text-zinc-700 hover:bg-zinc-950/[0.04] hover:text-zinc-950"
+                                    else " text-zinc-700 dark:text-zinc-300 hover:bg-zinc-950/[0.04] dark:hover:bg-white/5 hover:text-zinc-950 dark:hover:text-zinc-50"
                                 )
-                                + (" pr-3 ring-1 ring-zinc-950/10 shadow-xs" if variant == "simple" else ""),
+                                + (" pr-3 ring-1 ring-zinc-950/10 dark:ring-white/[0.14] shadow-xs" if variant == "simple" else ""),
                                 children=[Icon("chevron-left", size="sm"), span("Previous", className="max-sm:sr-only")],
                             )
                         ]
@@ -76,11 +76,11 @@ def Pagination(
                     # "Page 3 of 10": the simple look, and the numbers' stand-in on phones,
                     # where a row of them would not fit.
                     li(
-                        className="px-3 text-sm whitespace-nowrap text-zinc-500 tabular-nums "
+                        className="px-3 text-sm whitespace-nowrap text-zinc-500 dark:text-zinc-400 tabular-nums "
                         + ("" if variant == "simple" else "sm:hidden"),
                         children=[
                             span("Page "),
-                            span(str(page), className="font-medium text-zinc-900"),
+                            span(str(page), className="font-medium text-zinc-900 dark:text-zinc-100"),
                             span(f" of {pages}"),
                         ],
                     ),
@@ -89,7 +89,7 @@ def Pagination(
                             key=str(n),
                             className="flex items-center gap-1 max-sm:hidden",
                             children=[
-                                span("…", aria_hidden="true", className="grid w-6 place-items-center text-zinc-400")
+                                span("…", aria_hidden="true", className="grid w-6 place-items-center text-zinc-400 dark:text-zinc-500")
                                 if i > 0 and n - shown[i - 1] > 1
                                 else None,
                                 button(
@@ -107,7 +107,7 @@ def Pagination(
                                         "forced-colors:forced-color-adjust-none forced-colors:bg-[color:CanvasText] "
                                         "forced-colors:text-[color:Canvas]"
                                         if n == page
-                                        else " font-medium text-zinc-600 hover:bg-zinc-950/[0.04] hover:text-zinc-950"
+                                        else " font-medium text-zinc-600 dark:text-zinc-400 hover:bg-zinc-950/[0.04] dark:hover:bg-white/5 hover:text-zinc-950 dark:hover:text-zinc-50"
                                     ),
                                 ),
                             ],
@@ -126,11 +126,11 @@ def Pagination(
                                 className=_STEP
                                 + ACCENT_RING
                                 + (
-                                    " cursor-not-allowed text-zinc-400"
+                                    " cursor-not-allowed text-zinc-400 dark:text-zinc-500"
                                     if last
-                                    else " text-zinc-700 hover:bg-zinc-950/[0.04] hover:text-zinc-950"
+                                    else " text-zinc-700 dark:text-zinc-300 hover:bg-zinc-950/[0.04] dark:hover:bg-white/5 hover:text-zinc-950 dark:hover:text-zinc-50"
                                 )
-                                + (" pl-3 ring-1 ring-zinc-950/10 shadow-xs" if variant == "simple" else ""),
+                                + (" pl-3 ring-1 ring-zinc-950/10 dark:ring-white/[0.14] shadow-xs" if variant == "simple" else ""),
                                 children=[span("Next", className="max-sm:sr-only"), Icon("chevron-right", size="sm")],
                             )
                         ]

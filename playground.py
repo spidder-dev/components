@@ -44,6 +44,8 @@ from previews.textarea import TextareaDemo
 from previews.toast import ToastDemo
 from previews.tooltip import TooltipDemo
 from previews.video_player import VideoPlayerDemo
+from previews.theme_toggle import ThemeToggleDemo
+from components.theme_toggle import ThemeToggle
 
 # The side menu: (title, file), in the order the page shows them.
 PAGES = [
@@ -67,6 +69,7 @@ PAGES = [
     {"title": "Alert", "file": "alert"},
     {"title": "Toast", "file": "toast"},
     {"title": "Tooltip", "file": "tooltip"},
+    {"title": "ThemeToggle", "file": "theme_toggle"},
     {"title": "Spinner", "file": "spinner"},
     {"title": "Skeleton", "file": "skeleton"},
     {"title": "Progress", "file": "progress"},
@@ -95,17 +98,18 @@ def Preview(title: str, file: str, children=None):
             div(
                 className="flex flex-wrap items-baseline justify-between gap-2",
                 children=[
-                    h2(title, className="text-lg font-semibold text-zinc-900"),
+                    h2(title, className="text-lg font-semibold text-zinc-900 dark:text-zinc-100"),
                     p(
                         code(f"components/{file}.py"),
                         " · ",
                         code(f"previews/{file}.py"),
-                        className="text-xs text-zinc-500",
+                        className="text-xs text-zinc-500 dark:text-zinc-400",
                     ),
                 ],
             ),
             div(
-                className="flex min-h-40 items-center justify-center rounded-2xl bg-zinc-50 p-8 ring-1 ring-zinc-950/5",
+                className="flex min-h-40 items-center justify-center rounded-2xl bg-zinc-50 p-8 ring-1 ring-zinc-950/5 "
+                "dark:bg-zinc-950 dark:ring-white/10",
                 children=[children],
             ),
         ],
@@ -113,7 +117,7 @@ def Preview(title: str, file: str, children=None):
 
 
 @component
-def Playground():
+def Contents():
     return div(
         className="mx-auto flex max-w-6xl gap-10 px-6 py-10",
         children=[
@@ -127,7 +131,8 @@ def Playground():
                                 page["title"],
                                 href=f"#{page['file']}",
                                 key=page["file"],
-                                className="rounded-md px-2 py-1 text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900",
+                                className="rounded-md px-2 py-1 text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900 "
+                                "dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100",
                             )
                             for page in PAGES
                         ],
@@ -138,14 +143,20 @@ def Playground():
                 className="flex min-w-0 flex-1 flex-col gap-12",
                 children=[
                     header(
-                        className="flex flex-col gap-2",
+                        className="flex items-start justify-between gap-4",
                         children=[
-                            h1("spidder components", className="text-2xl font-semibold text-zinc-900"),
-                            p(
-                                "Every component in components/, as its preview in previews/ shows it. "
-                                "Save a file and this page reloads.",
-                                className="text-sm text-zinc-600",
+                            div(
+                                className="flex flex-col gap-2",
+                                children=[
+                                    h1("spidder components", className="text-2xl font-semibold text-zinc-900 dark:text-zinc-100"),
+                                    p(
+                                        "Every component in components/, as its preview in previews/ shows it. "
+                                        "Save a file and this page reloads. The button on the right turns it dark.",
+                                        className="text-sm text-zinc-600 dark:text-zinc-400",
+                                    ),
+                                ],
                             ),
+                            ThemeToggle(),
                         ],
                     ),
                     Preview("Button", "button", children=[ButtonDemo()]),
@@ -168,6 +179,7 @@ def Playground():
                     Preview("Alert", "alert", children=[AlertDemo()]),
                     Preview("Toast", "toast", children=[ToastDemo()]),
                     Preview("Tooltip", "tooltip", children=[TooltipDemo()]),
+                    Preview("ThemeToggle", "theme_toggle", children=[ThemeToggleDemo()]),
                     Preview("Spinner", "spinner", children=[SpinnerDemo()]),
                     Preview("Skeleton", "skeleton", children=[SkeletonDemo()]),
                     Preview("Progress", "progress", children=[ProgressDemo()]),
@@ -188,3 +200,10 @@ def Playground():
             ),
         ],
     )
+
+
+@component
+def Playground():
+    # The whole page turns dark with the ThemeToggle in its header, so each
+    # component can be checked in both.
+    return div["min-h-screen bg-white dark:bg-zinc-900"](Contents())

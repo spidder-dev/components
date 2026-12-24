@@ -84,9 +84,9 @@ def Tooltip(
                         "group-has-[:focus-visible]/tip:opacity-100 group-has-[:focus-visible]/tip:scale-100 "
                     )
                     + (
-                        "bg-zinc-900 text-white shadow-lg shadow-zinc-950/20"
+                        "bg-zinc-900 dark:bg-zinc-800 text-white shadow-lg shadow-zinc-950/20 dark:shadow-black/40"
                         if dark
-                        else "bg-white text-zinc-700 ring-1 ring-zinc-950/10 shadow-lg shadow-zinc-950/10"
+                        else "bg-white dark:bg-zinc-900 text-zinc-700 dark:text-zinc-300 ring-1 ring-zinc-950/10 dark:ring-white/[0.14] shadow-lg shadow-zinc-950/10 dark:shadow-black/20"
                     ),
                     className,
                 ),
@@ -96,14 +96,14 @@ def Tooltip(
                         shortcut,
                         aria_hidden="true",
                         className="rounded-md px-1.5 font-sans text-[11px] tracking-wide "
-                        + ("bg-white/10 text-zinc-300" if dark else "bg-zinc-100 text-zinc-600"),
+                        + ("bg-white/10 text-zinc-300" if dark else "bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400"),
                     )
                     if shortcut
                     else None,
                     span(
                         className="absolute size-2 rotate-45 "
                         + _ARROW[side]
-                        + (" border-transparent bg-zinc-900" if dark else " border-zinc-950/10 bg-white")
+                        + (" border-transparent bg-zinc-900 dark:bg-zinc-800" if dark else " border-zinc-950/10 dark:border-white/[0.14] bg-white dark:bg-zinc-900")
                     ),
                 ],
             ),

@@ -16,8 +16,8 @@ def Progress(value: float, label: str = "", tone: str = "accent", className: str
             div(
                 className="flex items-center justify-between text-sm",
                 children=[
-                    span(label, className="font-medium text-zinc-800"),
-                    span(f"{round(shown)}%", className="text-zinc-500 tabular-nums"),
+                    span(label, className="font-medium text-zinc-800 dark:text-zinc-200"),
+                    span(f"{round(shown)}%", className="text-zinc-500 dark:text-zinc-400 tabular-nums"),
                 ],
             )
             if label
@@ -28,7 +28,7 @@ def Progress(value: float, label: str = "", tone: str = "accent", className: str
                 aria_valuemin="0",
                 aria_valuemax="100",
                 aria_valuenow=str(round(shown)),
-                className="relative h-2 w-full overflow-hidden rounded-full bg-zinc-950/[0.06] "
+                className="relative h-2 w-full overflow-hidden rounded-full bg-zinc-950/[0.06] dark:bg-white/[0.07] "
                 "inset-shadow-[0_1px_2px_rgb(24_24_27/0.08)] forced-colors:border forced-colors:border-[color:CanvasText]",
                 children=[
                     div(

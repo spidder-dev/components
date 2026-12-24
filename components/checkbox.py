@@ -43,7 +43,7 @@ def Checkbox(checked: bool, on_change: Callable[[bool], None], label: str, descr
                     "forced-colors:forced-color-adjust-none forced-colors:border-[color:CanvasText] "
                     "forced-colors:bg-[color:CanvasText] forced-colors:text-[color:Canvas]"
                     if checked
-                    else "bg-white text-transparent ring-1 ring-zinc-950/15 shadow-[0_1px_2px_rgb(24_24_27/0.05)] "
+                    else "bg-white dark:bg-zinc-900 text-transparent ring-1 ring-zinc-950/15 dark:ring-white/[0.21] shadow-[0_1px_2px_rgb(24_24_27/0.05)] "
                     + ("" if disabled else "group-hover:ring-accent/40")
                 ),
                 children=[
@@ -57,8 +57,8 @@ def Checkbox(checked: bool, on_change: Callable[[bool], None], label: str, descr
             span(
                 className="flex flex-col gap-0.5",
                 children=[
-                    span(label, className="text-sm font-medium text-zinc-900"),
-                    span(description, id=f"{box}-description", className="text-sm text-zinc-500") if description else None,
+                    span(label, className="text-sm font-medium text-zinc-900 dark:text-zinc-100"),
+                    span(description, id=f"{box}-description", className="text-sm text-zinc-500 dark:text-zinc-400") if description else None,
                 ],
             ),
         ],

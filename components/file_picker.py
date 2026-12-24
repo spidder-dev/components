@@ -119,7 +119,7 @@ def FileThumbnail(file: dict, size: str = "md", className: str = ""):
             # A hairline drawn over the picture, so a white image keeps its edge.
             "after:pointer-events-none after:absolute after:inset-0 after:rounded-[inherit] after:ring-1 after:ring-inset "
             + (
-                "bg-zinc-100 after:ring-zinc-950/5"
+                "bg-zinc-100 dark:bg-zinc-800 after:ring-zinc-950/5 dark:after:ring-white/10"
                 if file_is_image(file)
                 else "bg-accent-soft text-accent-ink after:ring-accent/10"
             ),
@@ -163,13 +163,13 @@ def _FileDropArea(
             "transition duration-200 ease-out motion-reduce:transition-none "
             + ("px-5 py-5 sm:flex-row sm:gap-4 sm:text-left " if compact else "px-6 py-9 ")
             + (
-                "cursor-not-allowed border-zinc-950/10 bg-zinc-50 opacity-60"
+                "cursor-not-allowed border-zinc-950/10 dark:border-white/[0.14] bg-zinc-50 dark:bg-zinc-800/50 opacity-60"
                 if disabled
                 else "border-accent bg-accent-soft shadow-[0_0_0_4px] shadow-accent/10"
                 if over
-                else "border-red-300 bg-red-50/40 hover:border-red-400"
+                else "border-red-300 dark:border-red-500/50 bg-red-50/40 dark:bg-red-500/5 hover:border-red-400"
                 if invalid
-                else "border-zinc-950/15 bg-zinc-50/60 hover:border-accent/50 hover:bg-accent-soft/60"
+                else "border-zinc-950/15 dark:border-white/[0.21] bg-zinc-50/60 dark:bg-zinc-800/30 hover:border-accent/50 hover:bg-accent-soft/60"
             ),
             className,
         ),
@@ -181,7 +181,7 @@ def _FileDropArea(
                 + (
                     "-translate-y-1 scale-110 bg-accent text-accent-contrast shadow-lg shadow-accent/30"
                     if over
-                    else "bg-white text-accent-ink shadow-[0_1px_2px_rgb(24_24_27/0.06)] ring-1 ring-zinc-950/[0.07] "
+                    else "bg-white dark:bg-zinc-900 text-accent-ink shadow-[0_1px_2px_rgb(24_24_27/0.06)] ring-1 ring-zinc-950/[0.07] dark:ring-white/10 "
                     + ("" if disabled else "group-hover/drop:-translate-y-0.5")
                 ),
                 children=[Icon("upload", size="lg")],
@@ -190,7 +190,7 @@ def _FileDropArea(
                 className="pointer-events-none flex flex-col gap-1",
                 children=[
                     span(
-                        className="text-sm text-zinc-600",
+                        className="text-sm text-zinc-600 dark:text-zinc-400",
                         children=[
                             span("Drop to add", className="font-semibold text-accent-ink") if over else span(
                                 children=[
@@ -200,7 +200,7 @@ def _FileDropArea(
                             ),
                         ],
                     ),
-                    span(hint, className="text-xs text-zinc-500") if hint else None,
+                    span(hint, className="text-xs text-zinc-500 dark:text-zinc-400") if hint else None,
                 ],
             ),
             children,
@@ -231,7 +231,7 @@ def _FileMessage(text: str, className: str = ""):
     """The line under a picker that says what went wrong."""
     return span(
         role="alert",
-        className=merge_classes("flex items-start gap-1.5 text-xs font-medium text-red-600", className),
+        className=merge_classes("flex items-start gap-1.5 text-xs font-medium text-red-600 dark:text-red-400", className),
         children=[_FileIcon("error", "size-3.5 mt-px"), span(text)],
     )
 
@@ -281,7 +281,7 @@ def FilePicker(
     return div(
         className=merge_classes("flex w-full min-w-0 flex-col gap-2", className),
         children=[
-            span(label, className="text-sm font-medium text-zinc-800") if label else None,
+            span(label, className="text-sm font-medium text-zinc-800 dark:text-zinc-200") if label else None,
             label(
                 className="group/drop block rounded-2xl has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-2 "
                 "has-[:focus-visible]:outline-accent/50 " + ("" if locked else "cursor-pointer"),
@@ -345,11 +345,11 @@ def FilePicker(
                     div(
                         className="flex min-w-0 flex-1 flex-col gap-0.5 contain-inline-size",
                         children=[
-                            span(file["name"], title=file["name"], className="truncate text-sm font-medium text-zinc-900"),
+                            span(file["name"], title=file["name"], className="truncate text-sm font-medium text-zinc-900 dark:text-zinc-100"),
                             span(
                                 className="flex flex-col gap-1.5 pt-0.5",
                                 children=[
-                                    span(f"Uploading… {round(min(max(progress, 0), 100))}%", className="text-xs tabular-nums text-zinc-500"),
+                                    span(f"Uploading… {round(min(max(progress, 0), 100))}%", className="text-xs tabular-nums text-zinc-500 dark:text-zinc-400"),
                                     # The thin bar is set from a wrapper: a className on Progress
                                     # would ship class merging to every app with a picker.
                                     span(className="block [&_[role=progressbar]]:h-1", children=[Progress(progress)]),
@@ -357,7 +357,7 @@ def FilePicker(
                             )
                             if uploading
                             else span(
-                                className="flex items-center gap-1.5 text-xs text-zinc-500",
+                                className="flex items-center gap-1.5 text-xs text-zinc-500 dark:text-zinc-400",
                                 children=[
                                     span(file_size_label(file["size"]), className="tabular-nums"),
                                     span("·", aria_hidden="true"),
@@ -368,9 +368,9 @@ def FilePicker(
                     ),
                     label(
                         className="relative inline-flex h-8 shrink-0 items-center rounded-lg px-2.5 text-xs font-medium "
-                        "text-zinc-700 ring-1 ring-zinc-950/10 transition duration-150 has-[:focus-visible]:outline-3 "
+                        "text-zinc-700 dark:text-zinc-300 ring-1 ring-zinc-950/10 dark:ring-white/[0.14] transition duration-150 has-[:focus-visible]:outline-3 "
                         "has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-accent/50 "
-                        + ("pointer-events-none opacity-40" if locked else "cursor-pointer hover:bg-zinc-50 hover:text-zinc-950"),
+                        + ("pointer-events-none opacity-40" if locked else "cursor-pointer hover:bg-zinc-50 dark:hover:bg-zinc-800/50 hover:text-zinc-950 dark:hover:text-zinc-50"),
                         children=[
                             "Replace",
                             input(
@@ -393,8 +393,8 @@ def FilePicker(
                         aria_label=f"Remove {file['name']}",
                         disabled=locked,
                         on_click=lambda: (set_turned_away(""), on_change(None)),
-                        className="flex size-8 shrink-0 items-center justify-center rounded-lg text-zinc-500 transition "
-                        "duration-150 hover:bg-red-50 hover:text-red-600 disabled:pointer-events-none disabled:opacity-40 "
+                        className="flex size-8 shrink-0 items-center justify-center rounded-lg text-zinc-500 dark:text-zinc-400 transition "
+                        "duration-150 hover:bg-red-50 dark:hover:bg-red-500/10 hover:text-red-600 dark:hover:text-red-400 disabled:pointer-events-none disabled:opacity-40 "
                         + ACCENT_RING,
                         children=[Icon("x")],
                     ),
@@ -456,9 +456,9 @@ def MultiFilePicker(
             div(
                 className="flex min-h-5 items-end justify-between gap-3",
                 children=[
-                    span(label, className="text-sm font-medium text-zinc-800"),
+                    span(label, className="text-sm font-medium text-zinc-800 dark:text-zinc-200"),
                     span(
-                        className="flex items-center gap-3 text-xs text-zinc-500",
+                        className="flex items-center gap-3 text-xs text-zinc-500 dark:text-zinc-400",
                         children=[
                             span(
                                 files_total_label(files) + (f" of {max_files}" if max_files else ""),
@@ -469,8 +469,8 @@ def MultiFilePicker(
                                 type="button",
                                 disabled=locked,
                                 on_click=lambda: (set_turned_away(""), on_change([])),
-                                className="rounded font-medium text-zinc-600 underline-offset-2 transition "
-                                "hover:text-red-600 hover:underline disabled:pointer-events-none disabled:opacity-40 "
+                                className="rounded font-medium text-zinc-600 dark:text-zinc-400 underline-offset-2 transition "
+                                "hover:text-red-600 dark:hover:text-red-400 hover:underline disabled:pointer-events-none disabled:opacity-40 "
                                 + ACCENT_RING,
                             ),
                         ],
@@ -533,7 +533,7 @@ def MultiFilePicker(
                     li(
                         key=f"{f['name']}:{f['size']}",
                         className=(
-                            "group/tile relative aspect-square overflow-hidden rounded-xl ring-1 ring-zinc-950/[0.07] "
+                            "group/tile relative aspect-square overflow-hidden rounded-xl ring-1 ring-zinc-950/[0.07] dark:ring-white/10 "
                             "transition duration-300 ease-out starting:scale-95 starting:opacity-0 motion-reduce:transition-none"
                             if view == "grid"
                             else SURFACE
@@ -554,10 +554,10 @@ def MultiFilePicker(
                             else span(
                                 className="flex min-w-0 flex-1 flex-col gap-0.5 contain-inline-size",
                                 children=[
-                                    span(f["name"], title=f["name"], className="truncate text-sm font-medium text-zinc-900"),
+                                    span(f["name"], title=f["name"], className="truncate text-sm font-medium text-zinc-900 dark:text-zinc-100"),
                                     span(
                                         f"{file_size_label(f['size'])} · {file_extension(f) if file_extension(f) != 'FILE' else 'File'}",
-                                        className="text-xs tabular-nums text-zinc-500",
+                                        className="text-xs tabular-nums text-zinc-500 dark:text-zinc-400",
                                     ),
                                 ],
                             ),
@@ -571,11 +571,11 @@ def MultiFilePicker(
                                 ),
                                 className=(
                                     "absolute top-1.5 right-1.5 flex size-7 items-center justify-center rounded-full "
-                                    "bg-zinc-950/55 text-white backdrop-blur-sm transition duration-150 hover:bg-red-600 "
+                                    "bg-zinc-950/55 dark:bg-black/75 text-white backdrop-blur-sm transition duration-150 hover:bg-red-600 "
                                     "sm:opacity-0 sm:group-hover/tile:opacity-100 focus-visible:opacity-100 disabled:invisible "
                                     if view == "grid"
-                                    else "flex size-8 shrink-0 items-center justify-center rounded-lg text-zinc-500 "
-                                    "transition duration-150 hover:bg-red-50 hover:text-red-600 disabled:pointer-events-none "
+                                    else "flex size-8 shrink-0 items-center justify-center rounded-lg text-zinc-500 dark:text-zinc-400 "
+                                    "transition duration-150 hover:bg-red-50 dark:hover:bg-red-500/10 hover:text-red-600 dark:hover:text-red-400 disabled:pointer-events-none "
                                     "disabled:opacity-40 "
                                 )
                                 + ACCENT_RING,

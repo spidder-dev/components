@@ -32,7 +32,7 @@ def Avatar(name: str, size: str = "md", className: str = ""):
         title=name,
         className=merge_classes(
             "inline-flex shrink-0 items-center justify-center rounded-full font-semibold text-white "
-        "ring-2 ring-white shadow-[0_1px_2px_rgb(24_24_27/0.15)] "
+        "ring-2 ring-white dark:ring-zinc-950 shadow-[0_1px_2px_rgb(24_24_27/0.15)] "
         + ("size-7 text-[11px] " if size == "sm" else "size-12 text-base " if size == "lg" else "size-9 text-sm ")
         + AVATAR_TONES[tone], className
         ),

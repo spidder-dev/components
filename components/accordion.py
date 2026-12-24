@@ -37,7 +37,7 @@ def Accordion(
                 className=(
                     "rounded-2xl " + SURFACE
                     if cards
-                    else "border-b border-zinc-950/[0.08] last:border-b-0"
+                    else "border-b border-zinc-950/[0.08] dark:border-white/[0.11] last:border-b-0"
                 ),
                 children=[
                     div(
@@ -56,16 +56,16 @@ def Accordion(
                                     else [item["title"]]
                                 ),
                                 className="group flex w-full items-center justify-between gap-4 text-left text-sm "
-                                "font-medium text-zinc-900 transition-colors " + ACCENT_RING
-                                + (" rounded-2xl px-5 py-4 hover:bg-zinc-950/[0.02]" if cards else " rounded-md py-4 hover:text-zinc-600"),
+                                "font-medium text-zinc-900 dark:text-zinc-100 transition-colors " + ACCENT_RING
+                                + (" rounded-2xl px-5 py-4 hover:bg-zinc-950/[0.02] dark:hover:bg-white/[0.03]" if cards else " rounded-md py-4 hover:text-zinc-600 dark:hover:text-zinc-400"),
                                 children=[
                                     span(item["title"]),
                                     span(
-                                        className="grid size-6 shrink-0 place-items-center rounded-full text-zinc-500 "
+                                        className="grid size-6 shrink-0 place-items-center rounded-full text-zinc-500 dark:text-zinc-400 "
                                         "transition duration-300 ease-[cubic-bezier(.34,1.56,.64,1)] "
                                         "motion-reduce:transition-none "
                                         + (
-                                            "bg-zinc-950/[0.04] group-hover:bg-zinc-950/[0.07] "
+                                            "bg-zinc-950/[0.04] dark:bg-white/5 group-hover:bg-zinc-950/[0.07] dark:group-hover:bg-white/[0.09] "
                                             + ("rotate-45 bg-accent-soft text-accent-ink" if item["title"] in opened else "")
                                             if cards
                                             else ("rotate-180" if item["title"] in opened else "")
@@ -89,7 +89,7 @@ def Accordion(
                                 children=[
                                     p(
                                         item["content"],
-                                        className="pb-4 text-sm/6 whitespace-pre-line text-zinc-600 "
+                                        className="pb-4 text-sm/6 whitespace-pre-line text-zinc-600 dark:text-zinc-400 "
                                         + ("px-5 pb-5" if cards else "pr-10"),
                                     )
                                 ],

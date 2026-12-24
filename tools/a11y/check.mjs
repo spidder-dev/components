@@ -4,9 +4,11 @@
 //     spidder build --out-dir build/a11y
 //     npm ci --prefix tools/a11y
 //     node tools/a11y/check.mjs build/a11y
+//     node tools/a11y/check.mjs build/a11y dark
 //
 // It serves the built playground, opens it in Chrome (CHROME_PATH, or
-// /usr/bin/google-chrome) and checks that:
+// /usr/bin/google-chrome), light or, with `dark`, as a visitor who chose
+// dark sees it, and checks that:
 //
 // 1. axe-core finds nothing against WCAG 2.2 A and AA and its best practices;
 // 2. every id is used once, and every aria-labelledby, aria-describedby,
@@ -30,6 +32,11 @@ import puppeteer from "puppeteer-core";
 
 const require = createRequire(import.meta.url);
 const root = path.resolve(process.argv[2] ?? "build/a11y");
+const theme = process.argv[3] ?? "light";
+if (theme !== "light" && theme !== "dark") {
+  console.error(`error: the theme is "light" or "dark", not "${theme}"`);
+  process.exit(2);
+}
 if (!fs.existsSync(path.join(root, "index.html"))) {
   console.error(`error: no index.html in ${root}. Build the playground first: spidder build --out-dir ${process.argv[2] ?? "build/a11y"}`);
   process.exit(2);
@@ -68,7 +75,13 @@ try {
   page.on("pageerror", (error) => errors.push(error.message));
   await page.setViewport({ width: 1280, height: 900 });
   await page.goto(url, { waitUntil: "networkidle0" });
+  // Dark as set_theme("dark") shows it: the script spidder writes in the
+  // page's head turns it dark, for this page only (the browser is new).
+  if (theme === "dark") await page.evaluate(() => window.__spidderTheme("dark"));
   await wait(500);
+  const shown = await page.evaluate(() => document.documentElement.dataset.theme);
+  if (shown !== theme) fail(`the page shows ${shown}, not ${theme}`);
+  else console.log(`The playground, ${theme}.`);
 
   console.log("\n1. axe-core: WCAG 2.2 A and AA, and best practices");
   await page.evaluate(fs.readFileSync(require.resolve("axe-core/axe.min.js"), "utf8"));

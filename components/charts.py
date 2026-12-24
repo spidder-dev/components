@@ -12,12 +12,12 @@ from .table import Table
 # Each series' colour, by its place: the first in the accent, the second in grey behind it, as a
 # period before is drawn, then orange and aqua. That order is colour-blind safe, and a series keeps
 # its colour when others are added or taken away.
-_CHART_STROKES = ["stroke-accent", "stroke-zinc-400", "stroke-[#f47230]", "stroke-[#00b894]"]
-_CHART_FILLS = ["bg-accent", "bg-zinc-400", "bg-[#f47230]", "bg-[#00b894]"]
+_CHART_STROKES = ["stroke-accent", "stroke-zinc-400 dark:stroke-zinc-500", "stroke-[#f47230] dark:stroke-[#e76624]", "stroke-[#00b894] dark:stroke-[#00a888]"]
+_CHART_FILLS = ["bg-accent", "bg-zinc-400 dark:bg-zinc-500", "bg-[#f47230] dark:bg-[#e76624]", "bg-[#00b894] dark:bg-[#00a888]"]
 
 # The parts of a whole, in the tested colour-blind-safe order: blue, orange, aqua and yellow, then
 # magenta and green. Parts past the last fold into "Other", in grey.
-_CHART_PARTS = ["bg-[#257de0]", "bg-[#f47230]", "bg-[#00b894]", "bg-[#f2a600]", "bg-[#ee7fac]", "bg-[#008a17]"]
+_CHART_PARTS = ["bg-[#257de0] dark:bg-[#338ced]", "bg-[#f47230] dark:bg-[#e76624]", "bg-[#00b894] dark:bg-[#00a888]", "bg-[#f2a600] dark:bg-[#d28e05]", "bg-[#ee7fac] dark:bg-[#e24d8b]", "bg-[#008a17] dark:bg-[#0aac23]"]
 # The y axis's labels sit in a column this wide, left of the plot.
 _CHART_GUTTER = 52
 
@@ -102,12 +102,12 @@ def _ChartAxis(ticks: list, height: int, prefix: str = "", suffix: str = ""):
                 children=[
                     div(
                         style=f"position: absolute; left: {_CHART_GUTTER}px; right: 0; top: 0; height: 1px",
-                        className="bg-zinc-950/[0.06] forced-colors:bg-[GrayText]",
+                        className="bg-zinc-950/[0.06] dark:bg-white/[0.07] forced-colors:bg-[GrayText]",
                     ),
                     span(
                         _chart_compact(tick, prefix, suffix),
                         style=f"position: absolute; left: 0; width: {_CHART_GUTTER - 8}px; top: -0.6em; text-align: right",
-                        className="text-[11px] leading-none text-zinc-500 tabular-nums",
+                        className="text-[11px] leading-none text-zinc-500 dark:text-zinc-400 tabular-nums",
                     ),
                 ],
             )
@@ -143,7 +143,7 @@ def _ChartXLabels(labels: list, height: int, every: int, fit: bool = False):
                 ),
                 # Every other label hides in a narrow chart, so they don't run into each other: under
                 # 28rem when there are more than four, and under 20rem when there are more than two.
-                className="text-[11px] leading-none text-zinc-500"
+                className="text-[11px] leading-none text-zinc-500 dark:text-zinc-400"
                 + (
                     (" @max-md:hidden" if shown > 4 else " @max-xs:hidden" if shown > 2 else "")
                     if ((count - 1 - i) // every) % 2 == 1 and not fit
@@ -165,7 +165,7 @@ def _ChartHeader(names: list, showing_table: bool, on_toggle: Callable[[], None]
         className="flex min-h-7 items-center justify-between gap-3",
         children=[
             div(
-                className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-zinc-600",
+                className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-zinc-600 dark:text-zinc-400",
                 children=[
                     span(
                         key=name,
@@ -248,19 +248,19 @@ def _ChartTooltip(
         style=f"position: absolute; {side}; top: {max(top, 0)}px; z-index: 10; pointer-events: none",
         className="min-w-36 rounded-xl px-3 py-2 text-xs " + SURFACE,
         children=[
-            div(str(row[x]), className="mb-1 font-semibold text-zinc-900"),
+            div(str(row[x]), className="mb-1 font-semibold text-zinc-900 dark:text-zinc-100"),
         ]
         + [
             div(
                 key=key,
-                className="flex items-center gap-2 text-zinc-600",
+                className="flex items-center gap-2 text-zinc-600 dark:text-zinc-400",
                 children=[
                     span(aria_hidden="true", className="size-2 shrink-0 rounded-[2px] " + (fills[i] if fills else _CHART_FILLS[i])),
                     span(names[i], className="mr-3") if len(keys) > 1 else None,
                     # A value already in words (a share, "45%") shows as it is.
                     span(
                         row[key] if isinstance(row[key], str) else _chart_number(row[key], prefix, suffix, decimals),
-                        className="ml-auto font-semibold text-zinc-900 tabular-nums",
+                        className="ml-auto font-semibold text-zinc-900 dark:text-zinc-100 tabular-nums",
                     ),
                 ],
             )
@@ -268,8 +268,8 @@ def _ChartTooltip(
         ]
         + [
             div(
-                className="mt-1 flex items-center gap-2 border-t border-zinc-950/[0.06] pt-1 text-zinc-600",
-                children=[span("Total", className="mr-3"), span(total, className="ml-auto font-semibold text-zinc-900 tabular-nums")],
+                className="mt-1 flex items-center gap-2 border-t border-zinc-950/[0.06] dark:border-white/10 pt-1 text-zinc-600 dark:text-zinc-400",
+                children=[span("Total", className="mr-3"), span(total, className="ml-auto font-semibold text-zinc-900 dark:text-zinc-100 tabular-nums")],
             )
             if total
             else None
@@ -408,7 +408,7 @@ def BarChart(
     shown_total = _chart_number(totals[active], prefix, suffix, decimals) if stacked and len(keys) > 1 and active >= 0 else ""
     return (
         div(
-            className=merge_classes("rounded-2xl px-5 py-10 text-center text-sm text-zinc-500 " + SURFACE, className),
+            className=merge_classes("rounded-2xl px-5 py-10 text-center text-sm text-zinc-500 dark:text-zinc-400 " + SURFACE, className),
             children=[span(empty)],
         )
         if not count
@@ -438,7 +438,7 @@ def BarChart(
                             style=f"display: grid; grid-template-columns: minmax(3rem, min(9rem, 30%)) minmax(0, 1fr) auto; align-items: center; column-gap: 12px; height: {line}px",
                             className="transition-opacity " + ("opacity-45" if active >= 0 and active != i else ""),
                             children=[
-                                span(str(row[x]), className="truncate text-sm text-zinc-700"),
+                                span(str(row[x]), className="truncate text-sm text-zinc-700 dark:text-zinc-300"),
                                 div(
                                     style=f"position: relative; height: {track}px",
                                     children=[
@@ -449,7 +449,7 @@ def BarChart(
                                 ),
                                 span(
                                     _chart_number(totals[i], prefix, suffix, decimals),
-                                    className="text-right text-sm font-semibold text-zinc-900 tabular-nums",
+                                    className="text-right text-sm font-semibold text-zinc-900 dark:text-zinc-100 tabular-nums",
                                 ),
                             ],
                         )
@@ -500,7 +500,7 @@ def BarChart(
                                             else f"left: calc({(highest + 0.5) * 100 / count}% - {group / 2} * (min(24px, {round(60 / (count * group), 3)}%) + 2px) + min(12px, {round(30 / (count * group), 3)}%)); transform: {_chart_shift((highest + 0.5) / count)}"
                                         )
                                     ),
-                                    className="text-xs font-semibold text-zinc-900 tabular-nums",
+                                    className="text-xs font-semibold text-zinc-900 dark:text-zinc-100 tabular-nums",
                                 )
                                 if totals[highest] > 0 and active < 0
                                 else None
@@ -589,7 +589,7 @@ def _LineView(
     under = count > 1 and rows[count - 2][keys[0]] > last
     return (
         div(
-            className=merge_classes("rounded-2xl px-5 py-10 text-center text-sm text-zinc-500 " + SURFACE, className),
+            className=merge_classes("rounded-2xl px-5 py-10 text-center text-sm text-zinc-500 dark:text-zinc-400 " + SURFACE, className),
             children=[span(empty)],
         )
         if not count
@@ -618,7 +618,7 @@ def _LineView(
                                 div(
                                     aria_hidden="true",
                                     style=f"position: absolute; left: {across[active] * 100}%; top: 0; bottom: 0; width: 1px",
-                                    className="bg-zinc-300 forced-colors:bg-[GrayText]",
+                                    className="bg-zinc-300 dark:bg-zinc-600 forced-colors:bg-[GrayText]",
                                 )
                                 if active >= 0
                                 else None,
@@ -670,7 +670,7 @@ def _LineView(
                                     _chart_number(last, prefix, suffix, decimals),
                                     aria_hidden="true",
                                     style=f"position: absolute; left: {across[count - 1] * 100}%; top: {round(_chart_y(last, low, high, height), 1) + (10 if under else -24)}px; transform: {_chart_shift(across[count - 1])}; white-space: nowrap",
-                                    className="text-xs font-semibold text-zinc-900 tabular-nums",
+                                    className="text-xs font-semibold text-zinc-900 dark:text-zinc-100 tabular-nums",
                                 )
                                 if area and active < 0
                                 else None,
@@ -931,18 +931,18 @@ def Stat(
     return div(
         className=merge_classes("flex flex-col gap-1 rounded-2xl p-5 " + SURFACE, className),
         children=[
-            span(label, className="text-sm text-zinc-500"),
-            span(value, className="mt-1 text-3xl font-semibold tracking-tight text-zinc-900"),
+            span(label, className="text-sm text-zinc-500 dark:text-zinc-400"),
+            span(value, className="mt-1 text-3xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-100"),
             div(
-                className="text-sm text-zinc-500",
+                className="text-sm text-zinc-500 dark:text-zinc-400",
                 children=[
                     span(
                         className=(
-                            "font-medium whitespace-nowrap text-emerald-700"
+                            "font-medium whitespace-nowrap text-emerald-700 dark:text-emerald-300"
                             if pleased
-                            else "font-medium whitespace-nowrap text-red-700"
+                            else "font-medium whitespace-nowrap text-red-700 dark:text-red-300"
                             if rising or falling
-                            else "font-medium whitespace-nowrap text-zinc-600"
+                            else "font-medium whitespace-nowrap text-zinc-600 dark:text-zinc-400"
                         ),
                         children=[
                             span("▲ " if rising else "▼ " if falling else "– ", aria_hidden="true"),
@@ -963,7 +963,7 @@ def Stat(
     )
 
 
-_CHART_RINGS = ["stroke-[#257de0]", "stroke-[#f47230]", "stroke-[#00b894]", "stroke-[#f2a600]"]
+_CHART_RINGS = ["stroke-[#257de0] dark:stroke-[#338ced]", "stroke-[#f47230] dark:stroke-[#e76624]", "stroke-[#00b894] dark:stroke-[#00a888]", "stroke-[#f2a600] dark:stroke-[#d28e05]"]
 
 
 def _chart_parts(rows: list, name: str, value: str, most: int) -> list:
@@ -978,8 +978,8 @@ def _chart_parts(rows: list, name: str, value: str, most: int) -> list:
             "name": part["name"],
             "value": part["value"],
             "share": part["value"] / total if total else 0,
-            "fill": "bg-zinc-400" if part["name"] == "Other" and i == len(parts) - 1 and len(rows) > most else _CHART_PARTS[i],
-            "ring": "stroke-zinc-400" if part["name"] == "Other" and i == len(parts) - 1 and len(rows) > most else _CHART_RINGS[min(i, 3)],
+            "fill": "bg-zinc-400 dark:bg-zinc-500" if part["name"] == "Other" and i == len(parts) - 1 and len(rows) > most else _CHART_PARTS[i],
+            "ring": "stroke-zinc-400 dark:stroke-zinc-500" if part["name"] == "Other" and i == len(parts) - 1 and len(rows) > most else _CHART_RINGS[min(i, 3)],
         }
         for i, part in enumerate(parts)
     ]
@@ -1001,12 +1001,12 @@ def _ChartLegend(parts: list, prefix: str = "", suffix: str = "", decimals: Opti
             div(
                 key=part["name"],
                 role="listitem",
-                className="flex items-center gap-2 text-zinc-600",
+                className="flex items-center gap-2 text-zinc-600 dark:text-zinc-400",
                 children=[
                     span(aria_hidden="true", className="size-2.5 shrink-0 rounded-[3px] forced-colors:bg-[CanvasText] " + part["fill"]),
                     span(part["name"], className="min-w-0 flex-1 truncate"),
-                    span(_chart_share(part["share"]), className="w-10 text-right font-semibold text-zinc-900 tabular-nums"),
-                    span(_chart_number(part["value"], prefix, suffix, decimals), className="text-right text-zinc-500 tabular-nums"),
+                    span(_chart_share(part["share"]), className="w-10 text-right font-semibold text-zinc-900 dark:text-zinc-100 tabular-nums"),
+                    span(_chart_number(part["value"], prefix, suffix, decimals), className="text-right text-zinc-500 dark:text-zinc-400 tabular-nums"),
                 ],
             )
             for part in parts
@@ -1051,7 +1051,7 @@ def SegmentedBar(
     total = sum([part["value"] for part in parts])
     return (
         div(
-            className=merge_classes("rounded-2xl px-5 py-10 text-center text-sm text-zinc-500 " + SURFACE, className),
+            className=merge_classes("rounded-2xl px-5 py-10 text-center text-sm text-zinc-500 dark:text-zinc-400 " + SURFACE, className),
             children=[span(empty)],
         )
         if total <= 0
@@ -1130,7 +1130,7 @@ def Donut(
     gap = 2.5 if shown > 1 else 0
     return (
         div(
-            className=merge_classes("rounded-2xl px-5 py-10 text-center text-sm text-zinc-500 " + SURFACE, className),
+            className=merge_classes("rounded-2xl px-5 py-10 text-center text-sm text-zinc-500 dark:text-zinc-400 " + SURFACE, className),
             children=[span(empty)],
         )
         if total <= 0
@@ -1169,8 +1169,8 @@ def Donut(
                             aria_hidden="true",
                             style="position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center",
                             children=[
-                                span(center if center else _chart_number(total, prefix, suffix, decimals), className="text-lg font-semibold text-zinc-900"),
-                                span(caption, className="text-xs text-zinc-500") if caption else None,
+                                span(center if center else _chart_number(total, prefix, suffix, decimals), className="text-lg font-semibold text-zinc-900 dark:text-zinc-100"),
+                                span(caption, className="text-xs text-zinc-500 dark:text-zinc-400") if caption else None,
                             ],
                         ),
                     ],
@@ -1200,7 +1200,7 @@ def _ChartEdgeLabels(labels: list, height: int, every: int):
                 labels[i],
                 key=str(i),
                 style=f"position: absolute; left: {i * 100 / count}%; top: 0; white-space: nowrap; transform: {_chart_shift(i / count)}",
-                className="text-[11px] leading-none text-zinc-500"
+                className="text-[11px] leading-none text-zinc-500 dark:text-zinc-400"
                 + (
                     (" @max-md:hidden" if shown > 4 else " @max-xs:hidden" if shown > 2 else "")
                     if (i // every) % 2 == 1
@@ -1275,7 +1275,7 @@ def Histogram(
     titles = [items.capitalize() if items else "Count"]
     return (
         div(
-            className=merge_classes("rounded-2xl px-5 py-10 text-center text-sm text-zinc-500 " + SURFACE, className),
+            className=merge_classes("rounded-2xl px-5 py-10 text-center text-sm text-zinc-500 dark:text-zinc-400 " + SURFACE, className),
             children=[span(empty)],
         )
         if not count
@@ -1316,7 +1316,7 @@ def Histogram(
                                     f"{counts[tallest]}{noun}",
                                     aria_hidden="true",
                                     style=f"position: absolute; left: {(tallest + 0.5) * 100 / count}%; top: {round(_chart_y(counts[tallest], low, high, height), 1) - 18}px; transform: {_chart_shift((tallest + 0.5) / count)}; white-space: nowrap",
-                                    className="text-xs font-semibold text-zinc-900 tabular-nums",
+                                    className="text-xs font-semibold text-zinc-900 dark:text-zinc-100 tabular-nums",
                                 )
                                 if counts[tallest] > 0 and active < 0
                                 else None
@@ -1373,7 +1373,7 @@ def _chart_short(value: float, prefix: str = "", suffix: str = "") -> str:
 
 
 # A waterfall's bars: its totals in the accent, a rise in blue and a fall in red, the tested pair.
-_CHART_STEPS = {"total": "bg-accent", "up": "bg-[#257de0]", "down": "bg-[#ec4647]"}
+_CHART_STEPS = {"total": "bg-accent", "up": "bg-[#257de0] dark:bg-[#338ced]", "down": "bg-[#ec4647] dark:bg-[#eb6263]"}
 
 
 def _chart_signed(value: float, prefix: str, suffix: str, decimals: Optional[int]) -> str:
@@ -1455,7 +1455,7 @@ def Waterfall(
     said = [f"{s['step']}: {s['change']}, total {s['total']}" if s["change"] else f"{s['step']}: {s['total']}" for s in shown]
     return (
         div(
-            className=merge_classes("rounded-2xl px-5 py-10 text-center text-sm text-zinc-500 " + SURFACE, className),
+            className=merge_classes("rounded-2xl px-5 py-10 text-center text-sm text-zinc-500 dark:text-zinc-400 " + SURFACE, className),
             children=[span(empty)],
         )
         if not rows
@@ -1499,7 +1499,7 @@ def Waterfall(
                                     aria_hidden="true",
                                     style=f"position: absolute; left: calc({round((i + 0.5) * 100 / count, 3)}% + {width} / 2); width: calc({round(100 / count, 3)}% - {width}); "
                                     + f"top: {round(_chart_y(s['total'], low, high, height), 2)}px; height: 1px",
-                                    className="bg-zinc-300 forced-colors:bg-[GrayText]",
+                                    className="bg-zinc-300 dark:bg-zinc-600 forced-colors:bg-[GrayText]",
                                 )
                                 for i, s in enumerate(steps)
                                 if i < count - 1
@@ -1526,7 +1526,7 @@ def Waterfall(
                                     aria_hidden="true",
                                     style=f"position: absolute; left: {(i + 0.5) * 100 / count}%; top: {round(_chart_y(max(s['from'], s['to']), low, high, height), 1) - 18}px; "
                                     + f"transform: {'translateX(-50%)' if count <= 6 else _chart_shift((i + 0.5) / count)}; white-space: nowrap",
-                                    className="text-xs font-semibold text-zinc-900 tabular-nums",
+                                    className="text-xs font-semibold text-zinc-900 dark:text-zinc-100 tabular-nums",
                                 )
                                 for i, s in enumerate(steps)
                                 if active < 0
@@ -1569,7 +1569,7 @@ def Waterfall(
 
 # A funnel's steps, light to dark through one blue: a validated ordinal ramp, its light end still
 # clearing 2:1 against white. Past five steps, neighbours may share a blue.
-_CHART_FUNNEL = ["bg-[#84b9f3]", "bg-[#519ced]", "bg-[#257de0]", "bg-[#1b64be]", "bg-[#0f4a96]"]
+_CHART_FUNNEL = ["bg-[#84b9f3] dark:bg-[#9dc8f7]", "bg-[#519ced] dark:bg-[#6aabf1]", "bg-[#257de0] dark:bg-[#338ced]", "bg-[#1b64be] dark:bg-[#2370cd]", "bg-[#0f4a96] dark:bg-[#1757ac]"]
 
 
 def _chart_percent_of(part: float, whole: float) -> str:
@@ -1631,7 +1631,7 @@ def FunnelChart(
     line = 46
     return (
         div(
-            className=merge_classes("rounded-2xl px-5 py-10 text-center text-sm text-zinc-500 " + SURFACE, className),
+            className=merge_classes("rounded-2xl px-5 py-10 text-center text-sm text-zinc-500 dark:text-zinc-400 " + SURFACE, className),
             children=[span(empty)],
         )
         if not count
@@ -1672,8 +1672,8 @@ def FunnelChart(
                                 div(
                                     className="flex min-w-0 flex-col",
                                     children=[
-                                        span(s["step"], className="truncate text-sm text-zinc-700"),
-                                        span(f"{s['count']} · {s['first']}", className="text-xs text-zinc-500 tabular-nums"),
+                                        span(s["step"], className="truncate text-sm text-zinc-700 dark:text-zinc-300"),
+                                        span(f"{s['count']} · {s['first']}", className="text-xs text-zinc-500 dark:text-zinc-400 tabular-nums"),
                                     ],
                                 ),
                                 div(
@@ -1766,7 +1766,7 @@ def GoalBars(
     line = 50
     return (
         div(
-            className=merge_classes("rounded-2xl px-5 py-10 text-center text-sm text-zinc-500 " + SURFACE, className),
+            className=merge_classes("rounded-2xl px-5 py-10 text-center text-sm text-zinc-500 dark:text-zinc-400 " + SURFACE, className),
             children=[span(empty)],
         )
         if not count
@@ -1804,28 +1804,28 @@ def GoalBars(
                             style=f"display: grid; grid-template-columns: minmax(3rem, min(9rem, 30%)) minmax(0, 1fr) auto; align-items: center; column-gap: 12px; height: {line}px",
                             className="transition-opacity " + ("opacity-45" if active >= 0 and active != i else ""),
                             children=[
-                                span(it["item"], className="truncate text-sm text-zinc-700"),
+                                span(it["item"], className="truncate text-sm text-zinc-700 dark:text-zinc-300"),
                                 div(
                                     style="position: relative; height: 34px",
                                     children=[
                                         # The track, the value on it, and the goal across both.
-                                        div(style="position: absolute; left: 0; right: 0; top: 0; height: 16px; border-radius: 4px", className="bg-zinc-100 forced-colors:border"),
+                                        div(style="position: absolute; left: 0; right: 0; top: 0; height: 16px; border-radius: 4px", className="bg-zinc-100 dark:bg-zinc-800 forced-colors:border"),
                                         div(
                                             style=f"position: absolute; left: 0; top: 3px; height: 10px; width: {it['bar']}%; border-radius: 0 4px 4px 0",
                                             className="bg-accent forced-colors:bg-[CanvasText]",
                                         ),
                                         div(
                                             style=f"position: absolute; left: {it['line']}%; top: -3px; height: 22px; width: 2px; transform: translateX(-50%)",
-                                            className="bg-zinc-500 forced-colors:bg-[CanvasText]",
+                                            className="bg-zinc-500 dark:bg-zinc-400 forced-colors:bg-[CanvasText]",
                                         ),
                                         span(
                                             f"goal {it['short']}",
                                             style=f"position: absolute; left: {it['line']}%; top: 22px; transform: {_chart_shift(it['line'] / 100)}; white-space: nowrap",
-                                            className="text-[11px] leading-none text-zinc-500",
+                                            className="text-[11px] leading-none text-zinc-500 dark:text-zinc-400",
                                         ),
                                     ],
                                 ),
-                                span(it["share"], className="text-right text-sm font-semibold text-zinc-900 tabular-nums"),
+                                span(it["share"], className="text-right text-sm font-semibold text-zinc-900 dark:text-zinc-100 tabular-nums"),
                             ],
                         )
                         for i, it in enumerate(items)
@@ -1841,7 +1841,7 @@ def GoalBars(
                             "",
                             "",
                             None,
-                            ["bg-accent", "bg-zinc-500", "bg-transparent"],
+                            ["bg-accent", "bg-zinc-500 dark:bg-zinc-400", "bg-transparent"],
                         )
                         if active >= 0
                         else None
@@ -1855,7 +1855,7 @@ def GoalBars(
 
 # A scatter's groups: the first three of the parts' order, the most that stay apart for every pair;
 # a fourth group and later ones are grey.
-_CHART_GROUPS = ["bg-[#257de0]", "bg-[#f47230]", "bg-[#00b894]"]
+_CHART_GROUPS = ["bg-[#257de0] dark:bg-[#338ced]", "bg-[#f47230] dark:bg-[#e76624]", "bg-[#00b894] dark:bg-[#00a888]"]
 
 
 @component
@@ -1923,7 +1923,7 @@ def ScatterChart(
             "group": str(row[group]) if group else "",
             "at": round((row[x] - left) / (right - left) * 100, 3),
             "top": round(_chart_y(row[y], low, high, height), 2),
-            "fill": (_CHART_GROUPS[groups.index(str(row[group]))] if groups.index(str(row[group])) < 3 else "bg-zinc-400") if group else "bg-accent",
+            "fill": (_CHART_GROUPS[groups.index(str(row[group]))] if groups.index(str(row[group])) < 3 else "bg-zinc-400 dark:bg-zinc-500") if group else "bg-accent",
         }
         for row in ordered
     ]
@@ -1935,7 +1935,7 @@ def ScatterChart(
     ]
     return (
         div(
-            className=merge_classes("rounded-2xl px-5 py-10 text-center text-sm text-zinc-500 " + SURFACE, className),
+            className=merge_classes("rounded-2xl px-5 py-10 text-center text-sm text-zinc-500 dark:text-zinc-400 " + SURFACE, className),
             children=[span(empty)],
         )
         if not count
@@ -1946,7 +1946,7 @@ def ScatterChart(
                     groups[:3] + (["Other"] if len(groups) > 3 else []),
                     showing_table,
                     lambda: set_showing_table(not showing_table),
-                    _CHART_GROUPS[: min(len(groups), 3)] + (["bg-zinc-400"] if len(groups) > 3 else []),
+                    _CHART_GROUPS[: min(len(groups), 3)] + (["bg-zinc-400 dark:bg-zinc-500"] if len(groups) > 3 else []),
                 ),
                 Table(
                     ([{"key": "dot", "label": name.replace("_", " ").capitalize(), "sortable": False}] if name else [])
@@ -1972,11 +1972,11 @@ def ScatterChart(
                                     _chart_compact(tick, x_prefix, x_suffix),
                                     key=str(tick),
                                     style=f"position: absolute; left: {round((tick - left) / (right - left) * 100, 3)}%; top: 0; white-space: nowrap; transform: {_chart_shift((tick - left) / (right - left))}",
-                                    className="text-[11px] leading-none text-zinc-500",
+                                    className="text-[11px] leading-none text-zinc-500 dark:text-zinc-400",
                                 )
                                 for tick in across
                             ]
-                            + [span(x_title, style="position: absolute; right: 0; top: 18px; white-space: nowrap", className="text-[11px] leading-none text-zinc-500")],
+                            + [span(x_title, style="position: absolute; right: 0; top: 18px; white-space: nowrap", className="text-[11px] leading-none text-zinc-500 dark:text-zinc-400")],
                         ),
                         div(
                             role="group",
@@ -2013,7 +2013,7 @@ def ScatterChart(
                                     f"{dots[highest]['dot']} · {dots[highest]['y']}",
                                     aria_hidden="true",
                                     style=f"position: absolute; left: {dots[highest]['at']}%; top: {dots[highest]['top'] - 22}px; transform: {_chart_shift(dots[highest]['at'] / 100)}; white-space: nowrap",
-                                    className="text-xs font-semibold text-zinc-900",
+                                    className="text-xs font-semibold text-zinc-900 dark:text-zinc-100",
                                 )
                                 if name and active < 0
                                 else None
@@ -2044,13 +2044,14 @@ def ScatterChart(
 
 
 # A heatmap's cells, light to dark through one blue as their values rise: the sequential ramp.
-_CHART_HEAT = ["bg-[#cce3fd]", "bg-[#9dc8f7]", "bg-[#6aabf1]", "bg-[#338ced]", "bg-[#2370cd]", "bg-[#1757ac]", "bg-[#0e3d7e]"]
+_CHART_HEAT = ["bg-[#cce3fd] dark:bg-[#0e3d7e]", "bg-[#9dc8f7] dark:bg-[#1757ac]", "bg-[#6aabf1] dark:bg-[#2370cd]", "bg-[#338ced]", "bg-[#2370cd] dark:bg-[#6aabf1]", "bg-[#1757ac] dark:bg-[#9dc8f7]", "bg-[#0e3d7e] dark:bg-[#cce3fd]"]
 _CHART_WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
 _CHART_MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
 
 
 def _chart_heat(value: float, low: float, high: float) -> str:
-    """A cell's blue: the lowest value lightest, the highest darkest."""
+    """A cell's blue: the lowest value nearest the page, the highest
+    farthest from it (lightest to darkest in light, the other way in dark)."""
     return _CHART_HEAT[0 if high <= low else min(int((value - low) / (high - low) * 7), 6)]
 
 
@@ -2155,7 +2156,7 @@ def Heatmap(
     said = [f"{cell['name']}: {cell['shown']}" for cell in cells]
     return (
         div(
-            className=merge_classes("rounded-2xl px-5 py-10 text-center text-sm text-zinc-500 " + SURFACE, className),
+            className=merge_classes("rounded-2xl px-5 py-10 text-center text-sm text-zinc-500 dark:text-zinc-400 " + SURFACE, className),
             children=[span(empty)],
         )
         if not count
@@ -2190,7 +2191,7 @@ def Heatmap(
                                     key=f"row-{r}",
                                     aria_hidden="true",
                                     style=f"grid-column: 1; grid-row: {r + 2}; align-self: center; padding-right: 6px; white-space: nowrap",
-                                    className="text-[11px] leading-none text-zinc-500",
+                                    className="text-[11px] leading-none text-zinc-500 dark:text-zinc-400",
                                 )
                                 for r in range(tall)
                                 if not calendar or r % 2 == 0
@@ -2202,7 +2203,7 @@ def Heatmap(
                                     key=f"month-{cell['col']}",
                                     aria_hidden="true",
                                     style=f"grid-column: {cell['col'] + 2} / span 3; grid-row: 1; white-space: nowrap",
-                                    className="text-[11px] leading-none text-zinc-500",
+                                    className="text-[11px] leading-none text-zinc-500 dark:text-zinc-400",
                                 )
                                 for cell in cells
                                 if cell["month"]
@@ -2213,7 +2214,7 @@ def Heatmap(
                                     key=f"col-{c}",
                                     aria_hidden="true",
                                     style=f"grid-column: {c + 2}; grid-row: 1; text-align: center; white-space: nowrap",
-                                    className="text-[11px] leading-none text-zinc-500",
+                                    className="text-[11px] leading-none text-zinc-500 dark:text-zinc-400",
                                 )
                                 for c in range(wide)
                                 if not calendar and c % every == 0
@@ -2234,9 +2235,9 @@ def Heatmap(
                         ),
                         # The active cell's value, and the legend of the blues.
                         div(
-                            className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 text-xs text-zinc-500",
+                            className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 text-xs text-zinc-500 dark:text-zinc-400",
                             children=[
-                                span(said[active] if active >= 0 else "", aria_hidden="true", className="min-h-4 font-medium text-zinc-900"),
+                                span(said[active] if active >= 0 else "", aria_hidden="true", className="min-h-4 font-medium text-zinc-900 dark:text-zinc-100"),
                                 # In a very narrow chart the words go; the two values still say which end is which.
                                 div(
                                     aria_hidden="true",
