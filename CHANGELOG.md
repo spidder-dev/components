@@ -4,7 +4,14 @@ What changed in each release of spidder-ui on
 [PyPI](https://pypi.org/project/spidder-ui/). `pip install -U spidder-ui`
 gets the newest.
 
-## Unreleased
+## 0.12.0
+
+Charts, written in Python: no JavaScript library, a few KB each, and drawn
+in the pre-rendered page, so they show at first paint. Thirteen
+components, from `BarChart` and `LineChart` to `Heatmap` and
+`ScatterChart`. Each has a table of its numbers, tooltips on hover and
+focus, and arrow keys that read it point by point. Needs spidder 0.20.4 or
+newer, as 0.11.1 does.
 
 ### Added
 
