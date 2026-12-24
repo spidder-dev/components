@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from datetime import date, timedelta
 from typing import Callable, Optional
 
 from spidder import circle, component, div, merge_classes, path, span, state, svg
@@ -1164,6 +1165,217 @@ def Donut(
                     ],
                 ),
                 div(className="min-w-48 flex-1", children=[_ChartLegend(parts, prefix, suffix, decimals)]),
+            ],
+        )
+    )
+
+
+# A heatmap's cells, light to dark through one blue as their values rise: the sequential ramp.
+_CHART_HEAT = ["bg-[#cce3fd]", "bg-[#9dc8f7]", "bg-[#6aabf1]", "bg-[#338ced]", "bg-[#2370cd]", "bg-[#1757ac]", "bg-[#0e3d7e]"]
+_CHART_WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
+_CHART_MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+
+
+def _chart_heat(value: float, low: float, high: float) -> str:
+    """A cell's blue: the lowest value lightest, the highest darkest."""
+    return _CHART_HEAT[0 if high <= low else min(int((value - low) / (high - low) * 7), 6)]
+
+
+def _chart_calendar(rows: list, day: str, value: str) -> list:
+    """Each row as a calendar cell, by date: its week (a column, from the
+    first row's Monday), its weekday (a row, Monday first) and its name."""
+    ordered = sorted(rows, key=lambda row: row[day])
+    first = date.fromisoformat(ordered[0][day]) if ordered else date(2000, 1, 3)
+    monday = first - timedelta(days=first.weekday())
+    return [
+        {
+            "col": (when - monday).days // 7,
+            "row": when.weekday(),
+            "name": f"{_CHART_WEEKDAYS[when.weekday()]}, {_CHART_MONTHS[when.month - 1]} {when.day}",
+            # Each month is named over the week that holds its first day.
+            "month": _CHART_MONTHS[when.month - 1] if when.day == 1 or i == 0 else "",
+            "value": row[value],
+        }
+        for i, row in enumerate(ordered)
+        for when in [date.fromisoformat(row[day])]
+    ]
+
+
+def _chart_firsts(values: list) -> list:
+    """`values` without repeats, in the order they first appear."""
+    return [v for i, v in enumerate(values) if v not in values[:i]]
+
+
+@component
+def Heatmap(
+    rows: list,
+    value: str,
+    date: str = "",
+    x: str = "",
+    y: str = "",
+    prefix: str = "",
+    suffix: str = "",
+    decimals: Optional[int] = None,
+    label: str = "",
+    empty: str = "No data yet",
+    className: str = "",
+):
+    """Values on a grid, each cell coloured by its value, from light to dark
+    in one blue. A calendar, by `date`::
+
+        Heatmap(days, date="day", value="revenue", label="Revenue per day", prefix="$")
+
+    or any grid of two categories, by `x` and `y`::
+
+        Heatmap(orders, x="hour", y="weekday", value="orders", label="Orders by hour")
+
+    `rows` is a list of dicts, as `Table` takes them. With `date`, the key of
+    ISO dates ("2026-11-22"), it's a calendar: a column per week and a row
+    per weekday, Monday first, each month named over the week that holds its
+    first day, and a day without a row left blank. With `x` and `y`, the columns and rows are
+    those keys' values, in the order they first appear.
+
+    The cells are square, up to 34 pixels, and seven blues span the lowest
+    value to the highest; the legend under them shows the two, so the
+    colour isn't read alone. `prefix`, `suffix` and `decimals` go round
+    every value. `label` names the grid for screen readers and the table.
+    With no rows it shows `empty`.
+
+    Hovering or tapping a cell shows its value under the grid. The grid
+    takes the focus, and the arrow keys, Home and End move from cell to cell
+    through the ones with values, by date or along the rows, each said by
+    screen readers ("Mon, Nov 23: $3,790"). The Table button lists every
+    value."""
+    active, set_active = state(-1)
+    showing_table, set_showing_table = state(False)
+    calendar = date != ""
+    columns = [] if calendar else _chart_firsts([row[x] for row in rows])
+    lines = [] if calendar else _chart_firsts([row[y] for row in rows])
+    placed = (
+        _chart_calendar(rows, date, value)
+        if calendar
+        else sorted(
+            [
+                {"col": columns.index(row[x]), "row": lines.index(row[y]), "name": f"{row[y]}, {row[x]}", "month": "", "value": row[value]}
+                for row in rows
+            ],
+            key=lambda cell: cell["row"] * 100000 + cell["col"],
+        )
+    )
+    count = len(placed)
+    values = [cell["value"] for cell in placed]
+    low, high = min(values, default=0), max(values, default=0)
+    cells = [
+        {
+            "name": cell["name"],
+            "shown": _chart_number(cell["value"], prefix, suffix, decimals),
+            "fill": _chart_heat(cell["value"], low, high),
+            "place": f"grid-column: {cell['col'] + 2}; grid-row: {cell['row'] + 2}",
+            "month": cell["month"],
+            "col": cell["col"],
+        }
+        for cell in placed
+    ]
+    wide = (max([cell["col"] for cell in placed], default=0) + 1) if calendar else len(columns)
+    tall = 7 if calendar else len(lines)
+    every = 1 if wide <= 12 else (wide + 7) // 8
+    said = [f"{cell['name']}: {cell['shown']}" for cell in cells]
+    return (
+        div(
+            className=merge_classes("rounded-2xl px-5 py-10 text-center text-sm text-zinc-500 " + SURFACE, className),
+            children=[span(empty)],
+        )
+        if not count
+        else div(
+            className=merge_classes("@container flex w-full flex-col gap-2", className),
+            children=[
+                _ChartHeader([], showing_table, lambda: set_showing_table(not showing_table)),
+                Table(
+                    ([{"key": "name", "label": "Date", "sortable": False}] if calendar else [{"key": "name", "label": f"{y.replace('_', ' ').capitalize()}, {x.replace('_', ' ')}", "sortable": False}])
+                    + [{"key": "shown", "label": value.replace("_", " ").capitalize(), "align": "right", "sortable": False}],
+                    cells,
+                    label=label,
+                )
+                if showing_table
+                else div(
+                    className="flex flex-col gap-3",
+                    children=[
+                        div(
+                            role="group",
+                            aria_label=f"{label}: {count} values. The arrow keys read each one." if label else f"{count} values. The arrow keys read each one.",
+                            tabindex="0",
+                            on_keydown=lambda key: set_active(_chart_move(key, active, count)),
+                            on_focus=lambda: set_active(0) if active < 0 else None,
+                            on_blur=lambda: set_active(-1),
+                            on_mouseleave=lambda: set_active(-1),
+                            style=f"display: grid; grid-template-columns: auto repeat({wide}, minmax(0, 1fr)); gap: 3px; max-width: calc({wide} * 37px + 3rem)",
+                            className="rounded-sm outline-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent/50",
+                            children=[
+                                # The weekdays, or the rows' names, down the side.
+                                span(
+                                    _CHART_WEEKDAYS[r] if calendar else str(lines[r]),
+                                    key=f"row-{r}",
+                                    aria_hidden="true",
+                                    style=f"grid-column: 1; grid-row: {r + 2}; align-self: center; padding-right: 6px; white-space: nowrap",
+                                    className="text-[11px] leading-none text-zinc-500",
+                                )
+                                for r in range(tall)
+                                if not calendar or r % 2 == 0
+                            ]
+                            # The months, or the columns' names, along the top.
+                            + [
+                                span(
+                                    cell["month"],
+                                    key=f"month-{cell['col']}",
+                                    aria_hidden="true",
+                                    style=f"grid-column: {cell['col'] + 2} / span 3; grid-row: 1; white-space: nowrap",
+                                    className="text-[11px] leading-none text-zinc-500",
+                                )
+                                for cell in cells
+                                if cell["month"]
+                            ]
+                            + [
+                                span(
+                                    str(columns[c]),
+                                    key=f"col-{c}",
+                                    aria_hidden="true",
+                                    style=f"grid-column: {c + 2}; grid-row: 1; text-align: center; white-space: nowrap",
+                                    className="text-[11px] leading-none text-zinc-500",
+                                )
+                                for c in range(wide)
+                                if not calendar and c % every == 0
+                            ]
+                            + [
+                                div(
+                                    key=f"cell-{i}",
+                                    aria_hidden="true",
+                                    on_mouseenter=lambda: set_active(i),
+                                    on_click=lambda: set_active(i),
+                                    style=cell["place"] + "; aspect-ratio: 1; border-radius: 4px; max-width: 34px",
+                                    className="forced-colors:border "
+                                    + cell["fill"]
+                                    + (" outline-2 outline-offset-1 outline-zinc-900" if active == i else ""),
+                                )
+                                for i, cell in enumerate(cells)
+                            ],
+                        ),
+                        # The active cell's value, and the legend of the blues.
+                        div(
+                            className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 text-xs text-zinc-500",
+                            children=[
+                                span(said[active] if active >= 0 else "", aria_hidden="true", className="min-h-4 font-medium text-zinc-900"),
+                                div(
+                                    aria_hidden="true",
+                                    className="flex items-center gap-1.5",
+                                    children=[span("Less"), span(_chart_number(low, prefix, suffix, decimals), className="tabular-nums")]
+                                    + [span(key=fill, className="size-3 rounded-[3px] forced-colors:border " + fill) for fill in _CHART_HEAT]
+                                    + [span(_chart_number(high, prefix, suffix, decimals), className="tabular-nums"), span("More")],
+                                ),
+                            ],
+                        ),
+                    ],
+                ),
+                div(said[active] if active >= 0 and not showing_table else "", aria_live="polite", className="sr-only"),
             ],
         )
     )

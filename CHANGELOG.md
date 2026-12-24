@@ -53,6 +53,13 @@ gets the newest.
   the left and its value at the right, for ranking long names, and
   `sort=True` puts the largest first. The up and down arrows move between
   bars as well.
+- `Heatmap(rows, value, date="", x="", y="")` (#126): values on a grid,
+  each cell from light to dark in one blue. With `date`, a key of ISO
+  dates, it's a calendar: a column per week, Monday to Sunday, each month
+  named over the week that holds its first day. With `x` and `y`, any grid
+  of two categories, such as orders by hour and weekday. A legend from
+  "Less" to "More" gives the lowest and highest values; the arrow keys
+  read each cell ("Mon, Nov 23: $3,790"), and the table lists them all.
 
 ## 0.11.1
 
