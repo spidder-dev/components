@@ -116,10 +116,12 @@ def _ChartAxis(ticks: list, height: int, prefix: str = "", suffix: str = ""):
 
 
 @component
-def _ChartXLabels(labels: list, height: int, every: int):
+def _ChartXLabels(labels: list, height: int, every: int, fit: bool = False):
     """The x axis's labels, under the plot: every `every`-th one back from the
-    last, so they don't crowd, and half of those in a narrow chart. Each
-    stays inside the plot."""
+    last, so they don't crowd, and half of those in a narrow chart, unless
+    `fit` keeps them all, wrapping a long one onto a second line. Each stays
+    inside the plot, and no wider than its own place, cut short with an
+    ellipsis unless it's kept."""
     count = len(labels)
     shown = (count + every - 1) // every
     return div(
@@ -129,13 +131,21 @@ def _ChartXLabels(labels: list, height: int, every: int):
             span(
                 labels[i],
                 key=str(i),
-                style=f"position: absolute; left: {(i + 0.5) * 100 / count}%; top: 0; white-space: nowrap; transform: {_chart_shift((i + 0.5) / count)}",
+                style=f"position: absolute; left: {(i + 0.5) * 100 / count}%; top: 0; "
+                + (
+                    # Kept: a name wraps onto a second line, centred under its bar, rather than being cut.
+                    f"width: max-content; max-width: calc({round(every * 100 / count, 3)}% - 4px); white-space: normal; text-align: center; line-height: 1.2; "
+                    + f"transform: {'translateX(-50%)' if count <= 6 else _chart_shift((i + 0.5) / count)}"
+                    if fit
+                    else f"white-space: nowrap; transform: {_chart_shift((i + 0.5) / count)}; "
+                    + f"max-width: calc({round(every * 100 / count, 3)}% - 4px); overflow: hidden; text-overflow: ellipsis"
+                ),
                 # Every other label hides in a narrow chart, so they don't run into each other: under
                 # 28rem when there are more than four, and under 20rem when there are more than two.
                 className="text-[11px] leading-none text-zinc-500"
                 + (
                     (" @max-md:hidden" if shown > 4 else " @max-xs:hidden" if shown > 2 else "")
-                    if ((count - 1 - i) // every) % 2 == 1
+                    if ((count - 1 - i) // every) % 2 == 1 and not fit
                     else ""
                 ),
             )
@@ -1165,6 +1175,392 @@ def Donut(
                     ],
                 ),
                 div(className="min-w-48 flex-1", children=[_ChartLegend(parts, prefix, suffix, decimals)]),
+            ],
+        )
+    )
+
+
+def _chart_bin(low: float, high: float, prefix: str, suffix: str, decimals: Optional[int]) -> str:
+    """A histogram bar's range, as its tooltip and table show it: $4,000 – $4,250."""
+    return f"{_chart_number(low, prefix, suffix, decimals)} – {_chart_number(high, prefix, suffix, decimals)}"
+
+
+@component
+def _ChartEdgeLabels(labels: list, height: int, every: int):
+    """The labels under a histogram: one at each edge between its bars,
+    every `every`-th one, and half of those in a narrow chart."""
+    count = len(labels) - 1
+    shown = (len(labels) + every - 1) // every
+    return div(
+        aria_hidden="true",
+        style=f"position: absolute; left: {_CHART_GUTTER}px; right: 0; top: {height + 8}px; height: 16px",
+        children=[
+            span(
+                labels[i],
+                key=str(i),
+                style=f"position: absolute; left: {i * 100 / count}%; top: 0; white-space: nowrap; transform: {_chart_shift(i / count)}",
+                className="text-[11px] leading-none text-zinc-500"
+                + (
+                    (" @max-md:hidden" if shown > 4 else " @max-xs:hidden" if shown > 2 else "")
+                    if (i // every) % 2 == 1
+                    else ""
+                ),
+            )
+            for i in range(len(labels))
+            if i % every == 0
+        ],
+    )
+
+
+@component
+def Histogram(
+    rows: list,
+    value: str,
+    step: float,
+    start: Optional[float] = None,
+    items: str = "",
+    prefix: str = "",
+    suffix: str = "",
+    decimals: Optional[int] = None,
+    label: str = "",
+    height: int = 240,
+    empty: str = "No data yet",
+    className: str = "",
+):
+    """How values spread: the rows counted into bars `step` wide by
+    `row[value]`, side by side::
+
+        Histogram(days, value="revenue", step=250, items="days",
+                  label="How revenue is spread", prefix="$")
+
+    `rows` is a list of dicts, as `Table` takes them. The first bar starts at
+    `start`, or at the lowest value rounded down to a step; a value below
+    `start` isn't counted. Each bar holds the values from its left edge up
+    to, not including, its right one. The bars are in the accent, 2 pixels
+    apart, and the axis counts from zero. The edges are named under them,
+    and the tallest bar is labelled.
+
+    `items` is what's counted, e.g. "days": its bars read "7 days" (just the
+    count, if not given). `prefix`, `suffix` and `decimals` are for the
+    values at the edges: `prefix="$"` reads $4,000.
+
+    `label` names the chart for screen readers and the table. `height` is
+    the plot's height in pixels; the width is the container's. With no rows
+    it shows `empty`.
+
+    Hovering or tapping a bar shows its range and count. The plot takes the
+    focus, and the arrow keys, Home and End move from bar to bar, each said
+    by screen readers ("$4,000 – $4,250: 7 days"). The Table button shows the
+    same numbers as a table."""
+    active, set_active = state(-1)
+    showing_table, set_showing_table = state(False)
+    values = [row[value] for row in rows]
+    first = start if start is not None else (min(values, default=0) // step) * step
+    count = int((max(values, default=0) - first) // step) + 1 if values else 0
+    edges = [first + step * i for i in range(count + 1)]
+    bins = [
+        {
+            "range": _chart_bin(edges[i], edges[i + 1], prefix, suffix, decimals),
+            "count": len([v for v in values if edges[i] <= v < edges[i + 1]]),
+        }
+        for i in range(count)
+    ]
+    counts = [b["count"] for b in bins]
+    ticks = _chart_ticks(0, max(counts, default=0))
+    low, high = ticks[0], ticks[-1]
+    tallest = counts.index(max(counts)) if count else 0
+    every = 1 if count + 1 <= 8 else (count + 6) // 6
+    noun = f" {items}" if items else ""
+    titles = [items.capitalize() if items else "Count"]
+    return (
+        div(
+            className=merge_classes("rounded-2xl px-5 py-10 text-center text-sm text-zinc-500 " + SURFACE, className),
+            children=[span(empty)],
+        )
+        if not count
+        else div(
+            className=merge_classes("@container flex w-full flex-col gap-2", className),
+            children=[
+                _ChartHeader(titles, showing_table, lambda: set_showing_table(not showing_table)),
+                _ChartTable(bins, "range", ["count"], titles, label, "", noun, None)
+                if showing_table
+                else div(
+                    style=f"position: relative; height: {height + 28}px",
+                    children=[
+                        _ChartAxis(ticks, height),
+                        div(
+                            role="group",
+                            aria_label=f"{label}: {count} bars. The arrow keys read each one." if label else f"{count} bars. The arrow keys read each one.",
+                            tabindex="0",
+                            on_keydown=lambda key: set_active(_chart_move(key, active, count)),
+                            on_focus=lambda: set_active(0) if active < 0 else None,
+                            on_blur=lambda: set_active(-1),
+                            on_mouseleave=lambda: set_active(-1),
+                            style=f"position: absolute; left: {_CHART_GUTTER}px; right: 0; top: 0; height: {height}px",
+                            className="rounded-sm outline-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent/50",
+                            children=[
+                                # The bars side by side, with a 2-pixel gap between them.
+                                div(
+                                    key=str(i),
+                                    aria_hidden="true",
+                                    style=f"position: absolute; left: calc({round(i * 100 / count, 3)}% + 1px); width: calc({round(100 / count, 3)}% - 2px); "
+                                    + f"top: {round(_chart_y(c, low, high, height), 2)}px; height: {round(height - _chart_y(c, low, high, height), 2)}px; border-radius: 4px 4px 0 0",
+                                    className="bg-accent transition-opacity forced-colors:bg-[CanvasText]" + (" opacity-45" if active >= 0 and active != i else ""),
+                                )
+                                for i, c in enumerate(counts)
+                                if c > 0
+                            ]
+                            + [
+                                span(
+                                    f"{counts[tallest]}{noun}",
+                                    aria_hidden="true",
+                                    style=f"position: absolute; left: {(tallest + 0.5) * 100 / count}%; top: {round(_chart_y(counts[tallest], low, high, height), 1) - 18}px; transform: {_chart_shift((tallest + 0.5) / count)}; white-space: nowrap",
+                                    className="text-xs font-semibold text-zinc-900 tabular-nums",
+                                )
+                                if counts[tallest] > 0 and active < 0
+                                else None
+                            ]
+                            + [
+                                div(
+                                    key=f"hit-{i}",
+                                    aria_hidden="true",
+                                    on_mouseenter=lambda: set_active(i),
+                                    on_click=lambda: set_active(i),
+                                    style=f"position: absolute; left: {i * 100 / count}%; width: {100 / count}%; top: 0; bottom: 0",
+                                )
+                                for i in range(count)
+                            ]
+                            + [
+                                _ChartTooltip(
+                                    bins[active],
+                                    "range",
+                                    ["count"],
+                                    titles,
+                                    (active + 0.5) * 100 / count,
+                                    round(_chart_y(counts[active], low, high, height), 1) - 12,
+                                    "",
+                                    noun,
+                                )
+                                if active >= 0
+                                else None
+                            ],
+                        ),
+                        _ChartEdgeLabels([_chart_compact(edge, prefix, suffix) for edge in edges], height, every),
+                    ],
+                ),
+                div(
+                    _chart_said(bins[active], "range", ["count"], titles, "", noun) if active >= 0 and not showing_table else "",
+                    aria_live="polite",
+                    className="sr-only",
+                ),
+            ],
+        )
+    )
+
+
+def _chart_short(value: float, prefix: str = "", suffix: str = "") -> str:
+    """A value as short as it reads, for labels over narrow bars: $198k,
+    $1.2M, $8.5k. The tooltip and the table give it exactly."""
+    size = abs(value)
+    digits = str(int(size)) if size == int(size) else str(round(size, 1))
+    for unit, letter in [(1_000_000_000, "B"), (1_000_000, "M"), (1_000, "k")]:
+        if size >= unit:
+            count = size / unit
+            digits = (str(int(count + 0.5)) if count >= 10 else (f"{count:.1f}".removesuffix(".0"))) + letter
+            break
+    return ("-" if value < 0 else "") + prefix + digits + suffix
+
+
+# A waterfall's bars: its totals in the accent, a rise in blue and a fall in red, the tested pair.
+_CHART_STEPS = {"total": "bg-accent", "up": "bg-[#257de0]", "down": "bg-[#ec4647]"}
+
+
+def _chart_signed(value: float, prefix: str, suffix: str, decimals: Optional[int]) -> str:
+    """A change with its sign: +$198,400, -$18,500."""
+    return ("+" if value > 0 else "") + _chart_number(value, prefix, suffix, decimals)
+
+
+@component
+def Waterfall(
+    rows: list,
+    name: str,
+    value: str,
+    start: float,
+    start_label: str = "Start",
+    end_label: str = "End",
+    prefix: str = "",
+    suffix: str = "",
+    decimals: Optional[int] = None,
+    label: str = "",
+    height: int = 240,
+    empty: str = "No data yet",
+    className: str = "",
+):
+    """How one total became another: `start`, then each row's change, to the
+    end, each bar starting where the last one ended::
+
+        Waterfall(changes, name="channel", value="change", start=935100,
+                  start_label="Last year", end_label="This year", prefix="$")
+
+    `rows` is a list of dicts, as `Table` takes them: `row[name]` names each
+    change and `row[value]` is how much it adds, or takes away when it's
+    negative. The first and last bars are the totals, `start` and `start`
+    plus every change, from zero, in the accent, named `start_label` and
+    `end_label`. Each change floats from the running total, blue when it
+    adds and red when it takes away, and a hairline carries the total from
+    one bar to the next. Every bar is labelled, a change with its sign
+    (+$198k, -$19k), so the colour is never the only sign, and every bar is
+    named under it. The axis starts
+    at zero, so the totals compare honestly.
+
+    `prefix`, `suffix` and `decimals` go round every value: `prefix="$"`
+    reads $198,400 in the tooltip and the table, and $198k on the bars.
+    `label` names the chart for screen readers and the table. `height` is
+    the plot's height in pixels; the width is the container's. With no rows
+    it shows `empty`.
+
+    Hovering or tapping a bar shows its change and the running total. The
+    plot takes the focus, and the arrow keys, Home and End move from bar to
+    bar, each said by screen readers ("Online: +$198,400, total $1,133,500").
+    The Table button shows the same numbers as a table."""
+    active, set_active = state(-1)
+    showing_table, set_showing_table = state(False)
+    changes = [row[value] for row in rows]
+    end = start + sum(changes)
+    steps = (
+        [{"step": start_label, "kind": "total", "from": 0, "to": start, "change": start, "total": start}]
+        + [
+            {"step": str(row[name]), "kind": "up" if change >= 0 else "down", "from": before, "to": before + change, "change": change, "total": before + change}
+            for i, row in enumerate(rows)
+            for before in [start + sum(changes[:i])]
+            for change in [row[value]]
+        ]
+        + [{"step": end_label, "kind": "total", "from": 0, "to": end, "change": end, "total": end}]
+    )
+    count = len(steps)
+    ticks = _chart_ticks(min([0] + [min(s["from"], s["to"]) for s in steps]), max([0] + [max(s["from"], s["to"]) for s in steps]))
+    low, high = ticks[0], ticks[-1]
+    every = 1 if count <= 8 else (count + 5) // 6
+    width = f"min(28px, {round(60 / count, 3)}%)"
+    # Each step's numbers, as its tooltip, the table and screen readers show them.
+    shown = [
+        {
+            "step": s["step"],
+            "change": _chart_signed(s["change"], prefix, suffix, decimals) if s["kind"] != "total" else "",
+            "total": _chart_number(s["total"], prefix, suffix, decimals),
+        }
+        for s in steps
+    ]
+    said = [f"{s['step']}: {s['change']}, total {s['total']}" if s["change"] else f"{s['step']}: {s['total']}" for s in shown]
+    return (
+        div(
+            className=merge_classes("rounded-2xl px-5 py-10 text-center text-sm text-zinc-500 " + SURFACE, className),
+            children=[span(empty)],
+        )
+        if not rows
+        else div(
+            className=merge_classes("@container flex w-full flex-col gap-2", className),
+            children=[
+                _ChartHeader(
+                    ["Total", "Rise", "Fall"],
+                    showing_table,
+                    lambda: set_showing_table(not showing_table),
+                    [_CHART_STEPS["total"], _CHART_STEPS["up"], _CHART_STEPS["down"]],
+                ),
+                Table(
+                    [
+                        {"key": "step", "label": name.replace("_", " ").capitalize(), "sortable": False},
+                        {"key": "change", "label": "Change", "align": "right", "sortable": False},
+                        {"key": "total", "label": "Total", "align": "right", "sortable": False},
+                    ],
+                    shown,
+                    label=label,
+                )
+                if showing_table
+                else div(
+                    style=f"position: relative; height: {height + 40}px",
+                    children=[
+                        _ChartAxis(ticks, height, prefix, suffix),
+                        div(
+                            role="group",
+                            aria_label=f"{label}: {count} bars. The arrow keys read each one." if label else f"{count} bars. The arrow keys read each one.",
+                            tabindex="0",
+                            on_keydown=lambda key: set_active(_chart_move(key, active, count)),
+                            on_focus=lambda: set_active(0) if active < 0 else None,
+                            on_blur=lambda: set_active(-1),
+                            on_mouseleave=lambda: set_active(-1),
+                            style=f"position: absolute; left: {_CHART_GUTTER}px; right: 0; top: 0; height: {height}px",
+                            className="rounded-sm outline-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent/50",
+                            children=[
+                                # The running total, carried from each bar to the next.
+                                div(
+                                    key=f"line-{i}",
+                                    aria_hidden="true",
+                                    style=f"position: absolute; left: calc({round((i + 0.5) * 100 / count, 3)}% + {width} / 2); width: calc({round(100 / count, 3)}% - {width}); "
+                                    + f"top: {round(_chart_y(s['total'], low, high, height), 2)}px; height: 1px",
+                                    className="bg-zinc-300 forced-colors:bg-[GrayText]",
+                                )
+                                for i, s in enumerate(steps)
+                                if i < count - 1
+                            ]
+                            + [
+                                div(
+                                    key=str(i),
+                                    aria_hidden="true",
+                                    style=f"position: absolute; left: {round((i + 0.5) * 100 / count, 3)}%; width: {width}; transform: translateX(-50%); "
+                                    + f"top: {round(_chart_y(max(s['from'], s['to']), low, high, height), 2)}px; "
+                                    + f"height: {round(max(abs(_chart_y(s['from'], low, high, height) - _chart_y(s['to'], low, high, height)), 2), 2)}px; "
+                                    + ("border-radius: 4px 4px 0 0" if s["kind"] == "total" else "border-radius: 4px"),
+                                    className="transition-opacity forced-colors:bg-[CanvasText] "
+                                    + _CHART_STEPS[s["kind"]]
+                                    + (" opacity-45" if active >= 0 and active != i else ""),
+                                )
+                                for i, s in enumerate(steps)
+                            ]
+                            # Every bar's value over it: a change with its sign.
+                            + [
+                                span(
+                                    _chart_short(s["total"], prefix, suffix) if s["kind"] == "total" else ("+" if s["change"] > 0 else "") + _chart_short(s["change"], prefix, suffix),
+                                    key=f"value-{i}",
+                                    aria_hidden="true",
+                                    style=f"position: absolute; left: {(i + 0.5) * 100 / count}%; top: {round(_chart_y(max(s['from'], s['to']), low, high, height), 1) - 18}px; "
+                                    + f"transform: {'translateX(-50%)' if count <= 6 else _chart_shift((i + 0.5) / count)}; white-space: nowrap",
+                                    className="text-xs font-semibold text-zinc-900 tabular-nums",
+                                )
+                                for i, s in enumerate(steps)
+                                if active < 0
+                            ]
+                            + [
+                                div(
+                                    key=f"hit-{i}",
+                                    aria_hidden="true",
+                                    on_mouseenter=lambda: set_active(i),
+                                    on_click=lambda: set_active(i),
+                                    style=f"position: absolute; left: {i * 100 / count}%; width: {100 / count}%; top: 0; bottom: 0",
+                                )
+                                for i in range(count)
+                            ]
+                            + [
+                                _ChartTooltip(
+                                    steps[active],
+                                    "step",
+                                    ["total"] if steps[active]["kind"] == "total" else ["change", "total"],
+                                    ["Total"] if steps[active]["kind"] == "total" else ["Change", "Total"],
+                                    (active + 0.5) * 100 / count,
+                                    round(_chart_y(max(steps[active]["from"], steps[active]["to"]), low, high, height), 1) - 12,
+                                    prefix,
+                                    suffix,
+                                    decimals,
+                                    [_CHART_STEPS["total"]] if steps[active]["kind"] == "total" else [_CHART_STEPS[steps[active]["kind"]], _CHART_STEPS["total"]],
+                                )
+                                if active >= 0
+                                else None
+                            ],
+                        ),
+                        _ChartXLabels([s["step"] for s in steps], height, every, True),
+                    ],
+                ),
+                div(said[active] if active >= 0 and not showing_table else "", aria_live="polite", className="sr-only"),
             ],
         )
     )
