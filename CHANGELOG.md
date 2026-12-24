@@ -62,6 +62,13 @@ gets the newest.
   and red when it takes away, labelled with its sign, a hairline carrying
   the running total between bars. Both read each bar to screen readers
   ("Online: +$198,400, total $1,133,500") and have a table.
+- `FunnelChart(rows, name, value)` and `GoalBars(rows, name, value, goal)`
+  (#124). A funnel draws a row per step, in order, each centred bar as wide
+  as its share of the first, light to dark through one blue, with each
+  step's count and share beside it; screen readers hear its share of the
+  first step and of the one before. Goal bars draw each value as a bar in
+  the accent over a light track, its goal as a line across it, and its
+  share of the goal at the right ("110%").
 
 ## 0.11.1
 
