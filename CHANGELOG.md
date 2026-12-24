@@ -36,6 +36,15 @@ gets the newest.
   under it: a line in the accent, with no axes and a dot at the latest
   value, as wide as its container. A sparkline is an image named by
   `label`, or by its first and last values.
+- `SegmentedBar(rows, name, value, prefix="", suffix="", decimals=None,
+  label="", empty="No data yet")` and `Donut(rows, name, value, center="",
+  caption="", ...)` (#118): how a whole splits. The bar is the default:
+  each part as wide as its share, in one line. The donut is for two to
+  four parts at a glance, with the total in the middle. Parts are blue,
+  orange, aqua and yellow (then magenta and green on a bar), a
+  colour-blind-safe order, with a gap between them. Past six on a bar, or
+  four on a donut, the rest fold into "Other". Both have a legend of every
+  part's name, share and amount, which screen readers read as a list.
 
 ## 0.11.1
 

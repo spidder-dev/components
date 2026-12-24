@@ -1,6 +1,6 @@
 from spidder import component, div, h3, p
 
-from components.charts import AreaChart, BarChart, LineChart, Stat
+from components.charts import AreaChart, BarChart, Donut, LineChart, SegmentedBar, Stat
 
 # A shop's revenue, from the spidder Cookbook's chart recipe.
 MONTHS = [
@@ -23,6 +23,12 @@ DAYS = [
 ]
 
 
+# The last 7 days' revenue by channel: the recipe's total, split as the chart designs split it.
+CHANNELS = [
+    {"channel": "Online", "revenue": 18949},
+    {"channel": "In store", "revenue": 8821},
+    {"channel": "Wholesale", "revenue": 4900},
+]
 THIRTY_DAYS = sum([day["revenue"] for day in DAYS])
 THIRTY_BEFORE = sum([day["before"] for day in DAYS])
 YEAR = sum([month["revenue"] for month in MONTHS])
@@ -88,6 +94,25 @@ def ChartsDemo():
                         y="revenue",
                         label="Revenue per month",
                         prefix="$",
+                    ),
+                ],
+            ),
+            div(
+                className="grid gap-6 sm:grid-cols-2",
+                children=[
+                    div(
+                        className="flex flex-col gap-3",
+                        children=[
+                            h3("Revenue by channel", className="text-sm font-semibold text-zinc-900"),
+                            SegmentedBar(CHANNELS, name="channel", value="revenue", label="Revenue by channel, last 7 days", prefix="$"),
+                        ],
+                    ),
+                    div(
+                        className="flex flex-col gap-3",
+                        children=[
+                            h3("The same, round a ring", className="text-sm font-semibold text-zinc-900"),
+                            Donut(CHANNELS, name="channel", value="revenue", caption="7 days", label="Revenue by channel, last 7 days, as a ring", prefix="$"),
+                        ],
                     ),
                 ],
             ),
