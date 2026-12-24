@@ -116,7 +116,7 @@ Every component has a dark look. Pages start light; `theme` under `[tool.spidder
 theme = "auto"      # "light" (the default), "dark", or "auto" to follow the visitor's system
 ```
 
-To let visitors choose, put a `ThemeToggle()` in your header. It remembers their choice for their next visit. Give your own elements a dark look with Tailwind's `dark:` classes, `div["bg-white dark:bg-zinc-950"]`; the components look their best on a `zinc-950` page. In dark, the accent you set stays the same colour, and the default near-black accent turns near-white. Dark mode needs spidder 0.22.0 or newer.
+To let visitors choose, put a `ThemeToggle()` in your header. It remembers their choice for their next visit. Give your own elements a dark look with Tailwind's `dark:` classes, `div["bg-white dark:bg-zinc-950"]`; the components look their best on a `zinc-950` page. In dark, the accent you set stays the same colour, and the default near-black accent turns near-white. Dark mode needs spidder 0.22.1 or newer.
 
 ## Versions
 
@@ -126,7 +126,7 @@ To let visitors choose, put a `ThemeToggle()` in your header. It remembers their
 pip install -U spidder-ui
 ```
 
-Apps import the components as `spidder.ui` or `spidder_ui`; both are the same module. spidder-ui 0.12.0 needs spidder 0.20.4 or newer; to upgrade both, `pip install -U spidder spidder-ui`. What changed in each release is in the [changelog](https://github.com/spidder-dev/components/blob/main/CHANGELOG.md).
+Apps import the components as `spidder.ui` or `spidder_ui`; both are the same module. spidder-ui 0.13.0 needs spidder 0.22.1 or newer; to upgrade both, `pip install -U spidder spidder-ui`. What changed in each release is in the [changelog](https://github.com/spidder-dev/components/blob/main/CHANGELOG.md).
 
 ## Contributing
 

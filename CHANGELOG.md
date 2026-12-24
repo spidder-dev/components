@@ -4,6 +4,42 @@ What changed in each release of spidder-ui on
 [PyPI](https://pypi.org/project/spidder-ui/). `pip install -U spidder-ui`
 gets the newest.
 
+## 0.13.0
+
+Dark mode. Every component has a dark look, shown when the page is dark,
+and `ThemeToggle` lets a visitor choose. Light looks exactly as before.
+Needs spidder 0.22.1 or newer, which makes a page dark with `theme` under
+`[tool.spidder]` or `set_theme()`.
+
+### Added
+
+- **A dark look for every component** (#133). Surfaces turn zinc-900 with
+  a faint white edge, text light grey, and status colours lighter shades of
+  the same hue. The highlighted `Card` and the `beam` `Button` draw their
+  beam on dark, `Skeleton` and `Image` shimmer in dark grey, and an
+  `Avatar`'s ring takes the page's colour. The components look their best
+  on a zinc-950 page: `div["min-h-screen bg-white dark:bg-zinc-950"]`.
+  Light is pixel for pixel the same in every playground section.
+- **Charts in dark** (#133): each colour has a dark step of the same hue,
+  checked on zinc-900 for colour-blind separation and 3:1 contrast. The
+  `Heatmap` runs the other way in dark, so low values fade into the page.
+- **`ThemeToggle(className="")`** (#133): a button that turns the page
+  dark and light again, a moon on a light page and a sun on a dark one.
+  Screen readers hear "Dark theme, toggle button", pressed or not. The
+  choice is kept for the visitor's next visit. With it, `sun` and `moon`
+  icons, 48 in all.
+
+### Changed
+
+- **Needs spidder 0.22.1 or newer** (was 0.20.4): 0.22.0 brought
+  `theme()` and `set_theme()`, and 0.22.1 lets `className=` replace a
+  component's dark background too, so `Card(className="bg-amber-50")`
+  stays amber on a dark page.
+- **A little larger.** Gzipped, an app with a `Card`, a `Button` and a
+  `Table` grows by about 1.2 KB: 0.3 KB of JavaScript and 0.9 KB of CSS.
+  The playground, every component with its preview, grows by about
+  4.8 KB.
+
 ## 0.12.0
 
 Charts, written in Python: no JavaScript library, a few KB each, and drawn
