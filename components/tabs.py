@@ -39,9 +39,9 @@ def Tabs(
             div(
                 role="tablist",
                 className=merge_classes(
-                    "flex gap-2 border-b border-zinc-950/10"
+                    "flex gap-2 border-b border-zinc-950/10 dark:border-white/[0.14]"
                     if variant == "underline"
-                    else "inline-flex w-fit gap-1 rounded-xl bg-zinc-950/[0.04] p-1 ring-1 ring-inset ring-zinc-950/[0.04]",
+                    else "inline-flex w-fit gap-1 rounded-xl bg-zinc-950/[0.04] dark:bg-white/5 p-1 ring-1 ring-inset ring-zinc-950/[0.04] dark:ring-white/10",
                     className,
                 ),
                 children=[
@@ -72,21 +72,21 @@ def Tabs(
                                 "mb-[-1px] rounded-t-md px-3 pt-1.5 pb-3 after:absolute after:inset-x-2 after:bottom-0 "
                                 "after:h-0.5 after:rounded-full after:transition "
                                 + (
-                                    "text-zinc-950 after:bg-accent forced-colors:after:forced-color-adjust-none "
+                                    "text-zinc-950 dark:text-zinc-50 after:bg-accent forced-colors:after:forced-color-adjust-none "
                                     "forced-colors:after:h-1 forced-colors:after:bg-[color:CanvasText]"
                                     if tab == selected
-                                    else "text-zinc-600 after:bg-transparent hover:text-zinc-800 hover:after:bg-zinc-300"
+                                    else "text-zinc-600 dark:text-zinc-400 after:bg-transparent hover:text-zinc-800 dark:hover:text-zinc-200 hover:after:bg-zinc-300 dark:hover:after:bg-zinc-600"
                                 )
                             )
                             if variant == "underline"
                             else (
                                 "rounded-lg px-3.5 py-1.5 "
                                 + (
-                                    "bg-white text-zinc-950 ring-1 ring-zinc-950/[0.06] forced-colors:forced-color-adjust-none "
+                                    "bg-white dark:bg-zinc-900 text-zinc-950 dark:text-zinc-50 ring-1 ring-zinc-950/[0.06] dark:ring-white/10 forced-colors:forced-color-adjust-none "
                                     "forced-colors:bg-[color:CanvasText] forced-colors:text-[color:Canvas] "
                                     "shadow-[0_1px_2px_rgb(24_24_27/0.08),0_2px_6px_-2px_rgb(24_24_27/0.06)]"
                                     if tab == selected
-                                    else "text-zinc-600 hover:bg-white/60 hover:text-zinc-900"
+                                    else "text-zinc-600 dark:text-zinc-400 hover:bg-white/60 dark:hover:bg-zinc-900/60 hover:text-zinc-900 dark:hover:text-zinc-100"
                                 )
                             )
                         ),

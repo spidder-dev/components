@@ -15,7 +15,7 @@ def Select(value: str, options: list, on_change: Callable[[str], None], label: s
     return label(
         className="group/field flex flex-col gap-1.5",
         children=[
-            span(label, className="text-sm font-medium text-zinc-800") if label else None,
+            span(label, className="text-sm font-medium text-zinc-800 dark:text-zinc-200") if label else None,
             div(
                 className="relative flex items-center",
                 children=[
@@ -24,10 +24,10 @@ def Select(value: str, options: list, on_change: Callable[[str], None], label: s
                         aria_label=label if label else None,
                         on_change=on_change,
                         className=merge_classes(
-            "h-10 w-full cursor-pointer appearance-none rounded-lg bg-white pr-9 pl-3 text-sm "
-                        + ("text-zinc-500 " if placeholder and value == "" else "text-zinc-950 ") +
-                        "shadow-[0_1px_2px_rgb(24_24_27/0.05)] ring-1 ring-inset ring-zinc-950/12 "
-                        "transition duration-150 hover:ring-zinc-950/20 focus:outline-4 focus:outline-offset-0 "
+            "h-10 w-full cursor-pointer appearance-none rounded-lg bg-white dark:bg-zinc-900 pr-9 pl-3 text-sm "
+                        + ("text-zinc-500 dark:text-zinc-400 " if placeholder and value == "" else "text-zinc-950 dark:text-zinc-50 ") +
+                        "shadow-[0_1px_2px_rgb(24_24_27/0.05)] ring-1 ring-inset ring-zinc-950/12 dark:ring-white/[0.17] "
+                        "transition duration-150 hover:ring-zinc-950/20 dark:hover:ring-white/[0.28] focus:outline-4 focus:outline-offset-0 "
                         "focus:outline-accent/10 focus:ring-accent forced-colors:border", className
         ),
                         # The placeholder is its own option, with a fixed value="": one
@@ -37,7 +37,7 @@ def Select(value: str, options: list, on_change: Callable[[str], None], label: s
                         + [option(choice, value=choice, key=choice) for choice in options],
                     ),
                     span(
-                        className="pointer-events-none absolute right-2.5 text-zinc-400 transition-colors "
+                        className="pointer-events-none absolute right-2.5 text-zinc-400 dark:text-zinc-500 transition-colors "
                         "group-focus-within/field:text-accent-ink",
                         children=[Icon("chevrons-up-down")],
                     ),

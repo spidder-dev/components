@@ -48,7 +48,7 @@ def Combobox(
     return div(
         className=merge_classes("relative flex w-full flex-col gap-1.5", className),
         children=[
-            span(label, id=f"{combo}-label", className="text-sm font-medium text-zinc-800") if label else None,
+            span(label, id=f"{combo}-label", className="text-sm font-medium text-zinc-800 dark:text-zinc-200") if label else None,
             button(
                 id=f"{combo}-trigger",
                 type="button",
@@ -56,12 +56,12 @@ def Combobox(
                 aria_expanded="true" if open else "false",
                 aria_labelledby=f"{combo}-label {combo}-trigger" if label else None,
                 on_click=lambda: (set_query(""), set_active(0), set_open(not open), focus(f"{combo}-input")),
-                className="flex h-10 w-full items-center justify-between gap-2 rounded-lg bg-white px-3 text-left "
-                "text-sm shadow-[0_1px_2px_rgb(24_24_27/0.05)] ring-1 ring-zinc-950/12 ring-inset transition "
-                "hover:ring-zinc-950/20 forced-colors:border " + ACCENT_RING,
+                className="flex h-10 w-full items-center justify-between gap-2 rounded-lg bg-white dark:bg-zinc-900 px-3 text-left "
+                "text-sm shadow-[0_1px_2px_rgb(24_24_27/0.05)] ring-1 ring-zinc-950/12 dark:ring-white/[0.17] ring-inset transition "
+                "hover:ring-zinc-950/20 dark:hover:ring-white/[0.28] forced-colors:border " + ACCENT_RING,
                 children=[
-                    span(value if value else placeholder, className="truncate " + ("text-zinc-950" if value else "text-zinc-500")),
-                    span(className="text-zinc-400", children=[Icon("chevrons-up-down", size="sm")]),
+                    span(value if value else placeholder, className="truncate " + ("text-zinc-950 dark:text-zinc-50" if value else "text-zinc-500 dark:text-zinc-400")),
+                    span(className="text-zinc-400 dark:text-zinc-500", children=[Icon("chevrons-up-down", size="sm")]),
                 ],
             )
             if not field
@@ -76,8 +76,8 @@ def Combobox(
                 className=(
                     "relative z-50"
                     if field
-                    else "absolute top-full left-0 z-50 mt-2 w-full min-w-60 overflow-hidden rounded-xl bg-white/95 "
-                    "ring-1 ring-zinc-950/[0.08] backdrop-blur-xl forced-colors:border "
+                    else "absolute top-full left-0 z-50 mt-2 w-full min-w-60 overflow-hidden rounded-xl bg-white/95 dark:bg-zinc-900/95 "
+                    "ring-1 ring-zinc-950/[0.08] dark:ring-white/[0.11] backdrop-blur-xl forced-colors:border "
                     "shadow-[0_2px_6px_rgb(24_24_27/0.05),0_16px_40px_-12px_rgb(24_24_27/0.25)] transition duration-200 "
                     "ease-[cubic-bezier(.34,1.56,.64,1)] starting:-translate-y-1 starting:scale-95 starting:opacity-0 "
                     "origin-top motion-reduce:transition-none"
@@ -85,10 +85,10 @@ def Combobox(
                 children=[
                     div(
                         className="relative flex items-center"
-                        + ("" if field else " border-b border-zinc-950/[0.06]"),
+                        + ("" if field else " border-b border-zinc-950/[0.06] dark:border-white/10"),
                         children=[
                             span(
-                                className="pointer-events-none absolute left-3 text-zinc-400",
+                                className="pointer-events-none absolute left-3 text-zinc-400 dark:text-zinc-500",
                                 children=[Icon("search", size="sm")],
                             ),
                             input(
@@ -128,10 +128,10 @@ def Combobox(
                                 )
                                 if key == "Enter" and armed and open and matches
                                 else None,
-                                className="w-full pr-9 pl-9 text-sm text-zinc-950 placeholder:text-zinc-500 "
+                                className="w-full pr-9 pl-9 text-sm text-zinc-950 dark:text-zinc-50 placeholder:text-zinc-500 dark:placeholder:text-zinc-400 "
                                 + (
-                                    "h-10 rounded-lg bg-white shadow-[0_1px_2px_rgb(24_24_27/0.05)] ring-1 ring-inset "
-                                    "ring-zinc-950/12 transition duration-150 hover:ring-zinc-950/20 focus:ring-accent "
+                                    "h-10 rounded-lg bg-white dark:bg-zinc-900 shadow-[0_1px_2px_rgb(24_24_27/0.05)] ring-1 ring-inset "
+                                    "ring-zinc-950/12 dark:ring-white/[0.17] transition duration-150 hover:ring-zinc-950/20 dark:hover:ring-white/[0.28] focus:ring-accent "
                                     "focus:outline-4 focus:outline-offset-0 focus:outline-accent/10 forced-colors:border"
                                     if field
                                     else "h-11 bg-transparent focus:outline-none"
@@ -142,8 +142,8 @@ def Combobox(
                                 tabindex="-1",
                                 aria_hidden="true",
                                 on_click=lambda: (set_active(0), set_open(not open), focus(home)),
-                                className="absolute right-1.5 grid size-7 place-items-center rounded-md text-zinc-400 "
-                                "transition hover:bg-zinc-950/5 hover:text-zinc-600",
+                                className="absolute right-1.5 grid size-7 place-items-center rounded-md text-zinc-400 dark:text-zinc-500 "
+                                "transition hover:bg-zinc-950/5 dark:hover:bg-white/[0.06] hover:text-zinc-600 dark:hover:text-zinc-400",
                                 children=[Icon("chevrons-up-down", size="sm")],
                             )
                             if field
@@ -154,8 +154,8 @@ def Combobox(
                     else None,
                     div(
                         className=(
-                            "absolute top-full left-0 mt-2 w-full overflow-hidden rounded-xl bg-white/95 ring-1 "
-                            "ring-zinc-950/[0.08] backdrop-blur-xl forced-colors:border "
+                            "absolute top-full left-0 mt-2 w-full overflow-hidden rounded-xl bg-white/95 dark:bg-zinc-900/95 ring-1 "
+                            "ring-zinc-950/[0.08] dark:ring-white/[0.11] backdrop-blur-xl forced-colors:border "
                             "shadow-[0_2px_6px_rgb(24_24_27/0.05),0_16px_40px_-12px_rgb(24_24_27/0.25)] transition "
                             "duration-200 ease-[cubic-bezier(.34,1.56,.64,1)] starting:-translate-y-1 starting:scale-95 "
                             "starting:opacity-0 origin-top motion-reduce:transition-none"
@@ -185,10 +185,10 @@ def Combobox(
                                         className="flex h-9 cursor-pointer items-center gap-2.5 rounded-lg px-2.5 text-sm "
                                         "transition-colors duration-75 select-none forced-colors:forced-color-adjust-none "
                                         + (
-                                            "bg-zinc-100 text-zinc-950 forced-colors:bg-[color:CanvasText] "
+                                            "bg-zinc-100 dark:bg-zinc-800 text-zinc-950 dark:text-zinc-50 forced-colors:bg-[color:CanvasText] "
                                             "forced-colors:text-[color:Canvas]"
                                             if i == active
-                                            else "text-zinc-700 forced-colors:text-[color:CanvasText]"
+                                            else "text-zinc-700 dark:text-zinc-300 forced-colors:text-[color:CanvasText]"
                                         ),
                                         children=[
                                             span(
@@ -204,7 +204,7 @@ def Combobox(
                             )
                             if matches
                             else None,
-                            p(empty, role="status", className="px-4 py-6 text-center text-sm text-zinc-500")
+                            p(empty, role="status", className="px-4 py-6 text-center text-sm text-zinc-500 dark:text-zinc-400")
                             if not matches
                             else None,
                         ],

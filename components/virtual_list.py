@@ -79,7 +79,7 @@ def VirtualList(
                             aria_posinset=entry["at"] + 1,
                             key=entry["id"],
                             style=f"position: absolute; left: 0; right: 0; top: {entry['at'] * row_height}px; height: {row_height}px",
-                            className="flex items-center overflow-hidden border-b border-zinc-950/[0.06] px-4 text-sm text-zinc-700",
+                            className="flex items-center overflow-hidden border-b border-zinc-950/[0.06] dark:border-white/10 px-4 text-sm text-zinc-700 dark:text-zinc-300",
                             children=[row(entry["item"]) or span(str(entry["item"])) if row else span(str(entry["item"]))],
                         )
                         for entry in built
@@ -89,7 +89,7 @@ def VirtualList(
         )
         if count
         else div(
-            className=merge_classes("rounded-2xl px-5 py-10 text-center text-sm text-zinc-500 " + SURFACE, className),
+            className=merge_classes("rounded-2xl px-5 py-10 text-center text-sm text-zinc-500 dark:text-zinc-400 " + SURFACE, className),
             children=[span(empty)],
         )
     )

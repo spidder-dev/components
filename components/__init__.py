@@ -11,7 +11,7 @@ They are developed at https://github.com/spidder-dev/components, one file
 each, and contributions are welcome there.
 
 Components: Button, Badge, Avatar, Image, Card, Stack, Page, Icon, TextField, Textarea, Checkbox, RadioGroup,
-Switch, Slider, Select, Combobox, Tabs, Alert, Spinner, Skeleton, Progress, Toast, Tooltip, AsyncView,
+Switch, Slider, Select, Combobox, Tabs, Alert, Spinner, Skeleton, Progress, Toast, Tooltip, ThemeToggle, AsyncView,
 Dialog, DatePicker, Drawer and DrawerFooter, Accordion, Menu, Table and TableCell, VirtualList, BarChart, LineChart, AreaChart, Stat and Sparkline, SegmentedBar and Donut, Histogram and Waterfall, FunnelChart and GoalBars, ScatterChart, Heatmap, Pagination,
 FilePicker, MultiFilePicker, FileThumbnail, AudioPlayer and VideoPlayer.
 
@@ -21,6 +21,10 @@ hairline edge and two soft shadows, tinted icon tiles, and dark glass toasts.
 Motion is short and has a purpose: a sweep of light across a primary button,
 a switch that springs, a dialog that settles into place. It all stops for
 people who ask their system to reduce motion.
+
+Every component has a dark look too, shown when the page is dark: set
+`theme` under `[tool.spidder]` ("light", the default, "dark" or "auto"),
+or let visitors choose with `ThemeToggle`.
 
 Every control has a visible focus ring for keyboard users, the ARIA roles
 screen readers need, and keyboard support (Escape closes a dialog or menu,

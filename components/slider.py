@@ -8,9 +8,9 @@ from spidder import merge_classes, component, div, input, span, unique_id
 # Firefox ::-moz-range-thumb, and a selector list naming both would be dropped.
 _THUMB = (
     "[&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full "
-    "[&::-webkit-slider-thumb]:bg-white [&::-webkit-slider-thumb]:transition-transform "
+    "[&::-webkit-slider-thumb]:bg-white dark:[&::-webkit-slider-thumb]:bg-zinc-900 [&::-webkit-slider-thumb]:transition-transform "
     "[&::-webkit-slider-thumb]:duration-150 [&::-webkit-slider-thumb]:ease-[cubic-bezier(.34,1.56,.64,1)] "
-    "[&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:bg-white "
+    "[&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:bg-white dark:[&::-moz-range-thumb]:bg-zinc-900 "
     "[&::-moz-range-thumb]:transition-transform [&::-moz-range-thumb]:duration-150 "
     "[&::-moz-range-thumb]:ease-[cubic-bezier(.34,1.56,.64,1)] "
     "focus-visible:[&::-webkit-slider-thumb]:outline-3 focus-visible:[&::-webkit-slider-thumb]:outline-offset-2 "
@@ -67,8 +67,8 @@ def Slider(
                 for_=slider,
                 className="flex items-center justify-between text-sm",
                 children=[
-                    span(label, className="font-medium text-zinc-800"),
-                    span(f"{value}{suffix}", aria_hidden="true", className="text-zinc-500 tabular-nums"),
+                    span(label, className="font-medium text-zinc-800 dark:text-zinc-200"),
+                    span(f"{value}{suffix}", aria_hidden="true", className="text-zinc-500 dark:text-zinc-400 tabular-nums"),
                 ],
             )
             if label
@@ -79,9 +79,9 @@ def Slider(
                     div(
                         className="absolute inset-x-0 overflow-hidden rounded-full forced-colors:border forced-colors:border-[color:CanvasText] "
                         + (
-                            "h-6 bg-zinc-950/[0.06] inset-shadow-[0_1px_2px_rgb(24_24_27/0.1)]"
+                            "h-6 bg-zinc-950/[0.06] dark:bg-white/[0.07] inset-shadow-[0_1px_2px_rgb(24_24_27/0.1)]"
                             if thick
-                            else "h-1.5 bg-zinc-950/[0.08] inset-shadow-[0_1px_1px_rgb(24_24_27/0.08)]"
+                            else "h-1.5 bg-zinc-950/[0.08] dark:bg-white/10 inset-shadow-[0_1px_1px_rgb(24_24_27/0.08)]"
                         ),
                         children=[
                             div(

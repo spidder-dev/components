@@ -41,13 +41,13 @@ def TextField(
     return label(
         className="group/field flex flex-col gap-1.5",
         children=[
-            span(label, className="text-sm font-medium text-zinc-800") if label else None,
+            span(label, className="text-sm font-medium text-zinc-800 dark:text-zinc-200") if label else None,
             div(
                 className="relative flex items-center",
                 children=[
                     span(
                         className="pointer-events-none absolute left-3 transition-colors duration-150 "
-                        + ("text-red-400" if error else "text-zinc-400 group-focus-within/field:text-accent-ink"),
+                        + ("text-red-400" if error else "text-zinc-400 dark:text-zinc-500 group-focus-within/field:text-accent-ink"),
                         children=[Icon(icon)],
                     )
                     if icon
@@ -64,14 +64,14 @@ def TextField(
                         on_input=on_input,
                         on_blur=on_blur,
                         className=merge_classes(
-            "h-10 w-full rounded-lg bg-white px-3 text-sm text-zinc-950 "
+            "h-10 w-full rounded-lg bg-white dark:bg-zinc-900 px-3 text-sm text-zinc-950 dark:text-zinc-50 "
                         "shadow-[0_1px_2px_rgb(24_24_27/0.05)] ring-1 ring-inset transition duration-150 forced-colors:border "
-                        "placeholder:text-zinc-500 focus:outline-4 focus:outline-offset-0 "
+                        "placeholder:text-zinc-500 dark:placeholder:text-zinc-400 focus:outline-4 focus:outline-offset-0 "
                         + ("pl-9.5 " if icon else "")
                         + (
-                            "ring-red-300 focus:ring-red-500 focus:outline-red-500/15"
+                            "ring-red-300 dark:ring-red-500/50 focus:ring-red-500 focus:outline-red-500/15"
                             if error
-                            else "ring-zinc-950/12 hover:ring-zinc-950/20 focus:ring-accent focus:outline-accent/10"
+                            else "ring-zinc-950/12 dark:ring-white/[0.17] hover:ring-zinc-950/20 dark:hover:ring-white/[0.28] focus:ring-accent focus:outline-accent/10"
                         ), className
         ),
                     ),
@@ -79,11 +79,11 @@ def TextField(
             ),
             span(
                 id=f"{field}-error",
-                className="flex items-center gap-1.5 text-xs font-medium text-red-600",
+                className="flex items-center gap-1.5 text-xs font-medium text-red-600 dark:text-red-400",
                 children=[Icon("error", size="sm"), span(error)],
             )
             if error
-            else span(hint, id=f"{field}-hint", className="text-xs text-zinc-500")
+            else span(hint, id=f"{field}-hint", className="text-xs text-zinc-500 dark:text-zinc-400")
             if hint
             else None,
         ],

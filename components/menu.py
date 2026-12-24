@@ -63,8 +63,8 @@ def Menu(
                 else set_open(False)
                 if key == "Escape" or key == "Tab"
                 else None,
-                className="absolute top-full z-50 mt-2 flex min-w-56 flex-col gap-px rounded-xl bg-white/95 p-1.5 "
-                "ring-1 ring-zinc-950/[0.08] backdrop-blur-xl forced-colors:border "
+                className="absolute top-full z-50 mt-2 flex min-w-56 flex-col gap-px rounded-xl bg-white/95 dark:bg-zinc-900/95 p-1.5 "
+                "ring-1 ring-zinc-950/[0.08] dark:ring-white/[0.11] backdrop-blur-xl forced-colors:border "
                 "shadow-[0_2px_6px_rgb(24_24_27/0.05),0_16px_40px_-12px_rgb(24_24_27/0.25)] transition duration-200 "
                 "ease-[cubic-bezier(.34,1.56,.64,1)] focus:outline-none starting:-translate-y-1 starting:scale-95 "
                 "starting:opacity-0 motion-reduce:transition-none "
@@ -82,9 +82,9 @@ def Menu(
                         className="flex h-9 w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 text-left "
                         "text-sm transition-colors duration-75 focus:outline-none "
                         + (
-                            ("bg-red-50 text-red-700" if i == active else "text-red-600")
+                            ("bg-red-50 dark:bg-red-500/10 text-red-700 dark:text-red-300" if i == active else "text-red-600 dark:text-red-400")
                             if item.get("danger", False)
-                            else ("bg-zinc-100 text-zinc-950" if i == active else "text-zinc-700")
+                            else ("bg-zinc-100 dark:bg-zinc-800 text-zinc-950 dark:text-zinc-50" if i == active else "text-zinc-700 dark:text-zinc-300")
                         ),
                         children=[
                             span(
@@ -94,7 +94,7 @@ def Menu(
                                     if item.get("danger", False)
                                     else "text-accent-ink"
                                     if i == active
-                                    else "text-zinc-400"
+                                    else "text-zinc-400 dark:text-zinc-500"
                                 ),
                                 children=[Icon(item.get("icon", ""))],
                             )
@@ -104,8 +104,8 @@ def Menu(
                             kbd(
                                 item.get("shortcut", ""),
                                 aria_hidden="true",
-                                className="min-w-5 rounded-md bg-white px-1.5 py-px text-center font-sans text-[11px] "
-                                "font-medium text-zinc-500 ring-1 ring-zinc-950/10 shadow-[0_1px_0_rgb(24_24_27/0.08)]",
+                                className="min-w-5 rounded-md bg-white dark:bg-zinc-900 px-1.5 py-px text-center font-sans text-[11px] "
+                                "font-medium text-zinc-500 dark:text-zinc-400 ring-1 ring-zinc-950/10 dark:ring-white/[0.14] shadow-[0_1px_0_rgb(24_24_27/0.08)]",
                             )
                             if item.get("shortcut", "")
                             else None,

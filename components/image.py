@@ -40,19 +40,20 @@ def _ImageBox(
     sized = shape != "" or measured
     return div(
         style=f"aspect-ratio: {width} / {height}" if measured else None,
-        className=merge_classes("relative overflow-hidden rounded-xl bg-zinc-100 forced-colors:border " + shape, className),
+        className=merge_classes("relative overflow-hidden rounded-xl bg-zinc-100 dark:bg-zinc-800 forced-colors:border " + shape, className),
         children=[
             span(
                 aria_hidden="true",
                 className="absolute inset-0 bg-[linear-gradient(90deg,var(--color-zinc-100)_0%,var(--color-zinc-200)_50%,"
-                "var(--color-zinc-100)_100%)] bg-size-[200%_100%] animate-spidder-shimmer motion-reduce:animate-none",
+                "var(--color-zinc-100)_100%)] dark:bg-[linear-gradient(90deg,var(--color-zinc-800)_0%,var(--color-zinc-700)_50%,"
+                "var(--color-zinc-800)_100%)] bg-size-[200%_100%] animate-spidder-shimmer motion-reduce:animate-none",
             )
             if waiting
             else None,
             span(
                 aria_hidden="true",
-                className="absolute inset-0 flex flex-col items-center justify-center gap-2 p-3 text-center text-sm text-zinc-600",
-                children=[Icon("image", className="text-zinc-400"), span(fallback)],
+                className="absolute inset-0 flex flex-col items-center justify-center gap-2 p-3 text-center text-sm text-zinc-600 dark:text-zinc-400",
+                children=[Icon("image", className="text-zinc-400 dark:text-zinc-500"), span(fallback)],
             )
             if failed
             else None,
@@ -116,7 +117,7 @@ def Image(
             className=merge_classes("flex flex-col gap-2", className),
             children=[
                 _ImageBox(src, alt, width, height, srcset, sizes, ratio, fit, lazy, fallback, ""),
-                figcaption(caption, className="text-sm text-zinc-500"),
+                figcaption(caption, className="text-sm text-zinc-500 dark:text-zinc-400"),
             ],
         )
         if caption

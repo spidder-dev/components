@@ -74,9 +74,10 @@ These are what make the components feel like one library. Reviews check for them
 2. **Write Tailwind classes out in full.** Tailwind finds classes by reading the compiled code, so `f"bg-{tone}-100"` never reaches the CSS. Write each case out, as `Badge` does: `"bg-emerald-50 text-emerald-700" if tone == "green" else ...`.
 3. **Draw the main colour in the accent.** Use `bg-accent`, `text-accent-ink`, `ring-accent` and the rest, not a fixed colour like `bg-blue-600`. The user picks the accent with one line in `pyproject.toml`. Uncomment `accent` in this repository's `pyproject.toml` to check your change in another colour.
 4. **Keyboard and screen readers work.** Interactive elements are real `button`s and `input`s, and take the shared focus ring, `ACCENT_RING` from `styles.py`. Add the ARIA roles and labels a screen reader needs (see `menu.py` and `dialog.py`). Escape closes what opens.
-5. **Movement stops when asked.** Anything that slides, spins, scales or sweeps has a `motion-reduce:` class that turns it off for people who ask their system to reduce motion. A short colour fade on hover is fine as it is.
-6. **Props are a promise.** Apps use these names. Add new props with a default, so existing calls keep working. Never rename or remove one in an ordinary change; open an issue first.
-7. **Write a docstring.** It goes at the top of the component, says what each prop does, and lists the accepted values for string props like `variant` or `tone`.
+5. **Every colour has a dark partner.** Pages can be dark, so each light colour you set gets a `dark:` class beside it: `bg-white dark:bg-zinc-900`, `text-zinc-500 dark:text-zinc-400`, `ring-zinc-950/10 dark:ring-white/10`. Copy the pairs the other components use, and try your change with the playground's theme button in the header.
+6. **Movement stops when asked.** Anything that slides, spins, scales or sweeps has a `motion-reduce:` class that turns it off for people who ask their system to reduce motion. A short colour fade on hover is fine as it is.
+7. **Props are a promise.** Apps use these names. Add new props with a default, so existing calls keep working. Never rename or remove one in an ordinary change; open an issue first.
+8. **Write a docstring.** It goes at the top of the component, says what each prop does, and lists the accepted values for string props like `variant` or `tone`.
 
 ## Changing a component
 
@@ -114,16 +115,17 @@ A new component starts, like any change, with an issue (use the new component fo
 3. the playground compiles, both as `spidder dev` serves it and as a release build;
 4. `tools/bundle.py` joins `components/` into one file, and that file compiles. That file is what spidder ships.
 
-CI runs them twice: with the newest spidder on PyPI, and with the oldest versions `pyproject.toml` promises, spidder 0.20.4 on Python 3.10. A change that works only on newer ones fails the second run. If your change needs something only spidder's unreleased main line has, say so in the pull request.
+CI runs them twice: with the newest spidder on PyPI, and with the oldest versions `pyproject.toml` promises, spidder 0.22.0 on Python 3.10. A change that works only on newer ones fails the second run. If your change needs something only spidder's unreleased main line has, say so in the pull request.
 
 CI also runs `ruff check`, for undefined names, unused imports and syntax errors (`pipx run ruff check` runs it locally), and checks that the built wheel holds every component.
 
-And it checks accessibility, over the playground in Chrome: axe-core finds nothing against WCAG 2.2 A and AA and its best practices, every id is used once and every `aria-labelledby`, `aria-describedby`, `aria-controls`, `aria-activedescendant` and label `for` finds its element, every stop of the Tab key shows its focus, and the page fits 320 px without scrolling sideways. To run it locally (it needs Node and Chrome; set `CHROME_PATH` if Chrome isn't at `/usr/bin/google-chrome`):
+And it checks accessibility, over the playground in Chrome, once light and once dark: axe-core finds nothing against WCAG 2.2 A and AA and its best practices, every id is used once and every `aria-labelledby`, `aria-describedby`, `aria-controls`, `aria-activedescendant` and label `for` finds its element, every stop of the Tab key shows its focus, and the page fits 320 px without scrolling sideways. To run it locally (it needs Node and Chrome; set `CHROME_PATH` if Chrome isn't at `/usr/bin/google-chrome`):
 
 ```sh
 spidder build --out-dir build/a11y
 npm ci --prefix tools/a11y
 node tools/a11y/check.mjs build/a11y
+node tools/a11y/check.mjs build/a11y dark
 ```
 
 It can't hear what a screen reader says, or try each component's arrow keys, so a new component still needs a try with the keyboard alone.

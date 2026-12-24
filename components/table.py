@@ -88,7 +88,7 @@ def Table(
                 className="w-full border-collapse text-left text-sm",
                 children=[
                     thead(
-                        className="border-b border-zinc-950/[0.06] bg-zinc-50/80",
+                        className="border-b border-zinc-950/[0.06] dark:border-white/10 bg-zinc-50/80 dark:bg-zinc-800/40",
                         children=[
                             tr(
                                 children=[
@@ -98,7 +98,7 @@ def Table(
                                         aria_sort=("descending" if descending else "ascending")
                                         if column["key"] == sort_by
                                         else None,
-                                        className="px-5 py-3 text-[11px] font-semibold tracking-wider text-zinc-500 uppercase "
+                                        className="px-5 py-3 text-[11px] font-semibold tracking-wider text-zinc-500 dark:text-zinc-400 uppercase "
                                         + ("text-right" if column.get("align", "left") == "right" else "text-left"),
                                         children=[
                                             button(
@@ -109,8 +109,8 @@ def Table(
                                                 if not descending
                                                 else (set_sort_by(""), set_descending(False), set_page(1)),
                                                 className="group -mx-1.5 inline-flex cursor-pointer items-center gap-1 rounded-md "
-                                                "px-1.5 py-0.5 uppercase transition hover:text-zinc-950 " + ACCENT_RING + " "
-                                                + ("text-zinc-950" if column["key"] == sort_by else ""),
+                                                "px-1.5 py-0.5 uppercase transition hover:text-zinc-950 dark:hover:text-zinc-50 " + ACCENT_RING + " "
+                                                + ("text-zinc-950 dark:text-zinc-50" if column["key"] == sort_by else ""),
                                                 children=[
                                                     span(column["label"]),
                                                     span(
@@ -143,22 +143,22 @@ def Table(
                         ],
                     ),
                     tbody(
-                        className="divide-y divide-zinc-950/[0.05]",
+                        className="divide-y divide-zinc-950/[0.05] dark:divide-white/10",
                         children=[
                             tr(
-                                className="transition-colors hover:bg-zinc-50/80 "
+                                className="transition-colors hover:bg-zinc-50/80 dark:hover:bg-zinc-800/40 "
                                 "hover:shadow-[inset_3px_0_0_var(--color-accent)] "
-                                + ("even:bg-zinc-50/60" if striped else ""),
+                                + ("even:bg-zinc-50/60 dark:even:bg-zinc-800/30" if striped else ""),
                                 children=[
                                     td(
                                         key=column["key"],
                                         className="px-5 py-3.5 whitespace-nowrap "
                                         + (
-                                            "text-right text-zinc-700 tabular-nums"
+                                            "text-right text-zinc-700 dark:text-zinc-300 tabular-nums"
                                             if column.get("align", "left") == "right"
-                                            else "font-medium text-zinc-950"
+                                            else "font-medium text-zinc-950 dark:text-zinc-50"
                                             if column["key"] == columns[0]["key"]
-                                            else "text-zinc-600"
+                                            else "text-zinc-600 dark:text-zinc-400"
                                         ),
                                         children=[
                                             cell(row, column["key"]) or TableCell(column, row)
@@ -178,21 +178,21 @@ def Table(
                 className="flex flex-col items-center gap-3 px-4 py-14 text-center",
                 children=[
                     span(
-                        className="flex size-12 items-center justify-center rounded-2xl bg-linear-to-b from-zinc-50 "
-                        "to-zinc-100 text-zinc-400 ring-1 ring-inset ring-zinc-950/5",
+                        className="flex size-12 items-center justify-center rounded-2xl bg-linear-to-b from-zinc-50 dark:from-zinc-800/50 "
+                        "to-zinc-100 dark:to-zinc-800 text-zinc-400 dark:text-zinc-500 ring-1 ring-inset ring-zinc-950/5 dark:ring-white/10",
                         children=[Icon("search", size="lg")],
                     ),
-                    span(empty, className="text-sm font-medium text-zinc-500"),
+                    span(empty, className="text-sm font-medium text-zinc-500 dark:text-zinc-400"),
                 ],
             )
             if not shown
             else None,
             div(
-                className="flex flex-wrap items-center justify-between gap-3 border-t border-zinc-950/[0.06] px-5 py-3",
+                className="flex flex-wrap items-center justify-between gap-3 border-t border-zinc-950/[0.06] dark:border-white/10 px-5 py-3",
                 children=[
                     span(
                         f"{start + 1}–{end} of {len(rows)}" if end > start + 1 else f"{end} of {len(rows)}",
-                        className="text-sm text-zinc-500 tabular-nums",
+                        className="text-sm text-zinc-500 dark:text-zinc-400 tabular-nums",
                     ),
                     # The margin is on a wrapper: a className on Pagination would
                     # ship class merging to every app with a Table.

@@ -22,6 +22,9 @@ def Card(title: str = "", *content, children=None, description: str = "", icon: 
             "[background:linear-gradient(white,white)_padding-box,conic-gradient(from_var(--spidder-angle),"
             "var(--color-zinc-200)_0%,var(--color-zinc-200)_50%,var(--color-accent-light)_72%,"
             "var(--color-accent)_86%,var(--color-zinc-200)_100%)_border-box] "
+            "dark:[background:linear-gradient(var(--color-zinc-900),var(--color-zinc-900))_padding-box,conic-gradient(from_var(--spidder-angle),"
+            "var(--color-zinc-700)_0%,var(--color-zinc-700)_50%,var(--color-accent-light)_72%,"
+            "var(--color-accent)_86%,var(--color-zinc-700)_100%)_border-box] "
             "shadow-xl shadow-accent/10"
             if highlight
             else SURFACE
@@ -41,8 +44,8 @@ def Card(title: str = "", *content, children=None, description: str = "", icon: 
                     div(
                         className="flex flex-col gap-1",
                         children=[
-                            h3(title, className="text-base font-semibold tracking-tight text-zinc-950"),
-                            p(description, className="text-sm text-zinc-500") if description else None,
+                            h3(title, className="text-base font-semibold tracking-tight text-zinc-950 dark:text-zinc-50"),
+                            p(description, className="text-sm text-zinc-500 dark:text-zinc-400") if description else None,
                         ],
                     ),
                 ],

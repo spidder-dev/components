@@ -84,8 +84,8 @@ def AudioPlayer(
                     div(
                         className="flex min-w-0 items-baseline gap-2",
                         children=[
-                            span(title, className="truncate text-sm font-medium text-zinc-900") if title else None,
-                            span(subtitle, className="truncate text-xs text-zinc-500") if subtitle else None,
+                            span(title, className="truncate text-sm font-medium text-zinc-900 dark:text-zinc-100") if title else None,
+                            span(subtitle, className="truncate text-xs text-zinc-500 dark:text-zinc-400") if subtitle else None,
                         ],
                     )
                     if title or subtitle
@@ -94,7 +94,7 @@ def AudioPlayer(
                         className="relative flex h-[18px] items-center",
                         children=[
                             div(
-                                className="absolute inset-x-0 h-1.5 overflow-hidden rounded-full bg-zinc-950/[0.08] "
+                                className="absolute inset-x-0 h-1.5 overflow-hidden rounded-full bg-zinc-950/[0.08] dark:bg-white/10 "
                                 "forced-colors:border forced-colors:border-[color:CanvasText]",
                                 children=[
                                     div(
@@ -131,10 +131,10 @@ def AudioPlayer(
                     ),
                     div(
                         aria_hidden="true",
-                        className="flex justify-between font-mono text-[11px] tabular-nums text-zinc-500",
+                        className="flex justify-between font-mono text-[11px] tabular-nums text-zinc-500 dark:text-zinc-400",
                         children=[span(_media_clock(at)), span(_media_clock(length) if length > 0 else "–:––")],
                     ),
-                    p(problem, role="alert", className="text-xs text-red-700") if problem else None,
+                    p(problem, role="alert", className="text-xs text-red-700 dark:text-red-300") if problem else None,
                 ],
             ),
             button(
@@ -143,8 +143,8 @@ def AudioPlayer(
                 aria_label="Mute",
                 aria_pressed="true" if muted else "false",
                 on_click=lambda: set_muted(not muted),
-                className="grid size-9 shrink-0 cursor-pointer place-items-center rounded-full text-zinc-500 transition "
-                "hover:bg-zinc-950/[0.05] hover:text-zinc-900 " + ACCENT_RING,
+                className="grid size-9 shrink-0 cursor-pointer place-items-center rounded-full text-zinc-500 dark:text-zinc-400 transition "
+                "hover:bg-zinc-950/[0.05] dark:hover:bg-white/[0.06] hover:text-zinc-900 dark:hover:text-zinc-100 " + ACCENT_RING,
             ),
         ],
     )
