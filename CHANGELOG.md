@@ -4,6 +4,24 @@ What changed in each release of spidder-ui on
 [PyPI](https://pypi.org/project/spidder-ui/). `pip install -U spidder-ui`
 gets the newest.
 
+## Unreleased
+
+### Added
+
+- `BarChart(rows, x, y, prefix="", suffix="", decimals=None, label="",
+  height=240, empty="No data yet")` and `LineChart(rows, x, y, names=None,
+  zero=False, ...)` (#110): the first charts, drawn by Python in the page's
+  HTML, with no JavaScript library. About 7 KB gzipped for the first, under
+  1 KB for the second. Rows are a list of dicts, as `Table` takes them, and
+  `x` and `y` name the keys; a line chart's `y` can be a list of up to
+  four. Bars are in the accent and grow from zero, the highest labelled.
+  Lines are in the accent, then grey behind it, then orange and aqua, with
+  a legend for two or more. `prefix="$"` reads $128,500 in the tooltip and
+  $150k on the axis. Hovering or tapping shows a point's values. The plot
+  takes the focus, and the arrow keys, Home and End read each point to
+  screen readers. A Table button shows the same numbers as a table. The
+  width follows the container, and text and lines stay crisp at any width.
+
 ## 0.11.1
 
 `VirtualList` scrolls in a `spidder test`, and in an app built without

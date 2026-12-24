@@ -35,6 +35,7 @@ from previews.switch import SwitchDemo
 from previews.slider import SliderDemo
 from previews.table import TableDemo
 from previews.virtual_list import VirtualListDemo
+from previews.charts import ChartsDemo
 from previews.page import PageDemo
 from previews.pagination import PaginationDemo
 from previews.tabs import TabsDemo
@@ -77,6 +78,7 @@ PAGES = [
     {"title": "Menu", "file": "menu"},
     {"title": "Table", "file": "table"},
     {"title": "VirtualList", "file": "virtual_list"},
+    {"title": "Charts", "file": "charts"},
     {"title": "Pagination", "file": "pagination"},
     {"title": "FilePicker", "file": "file_picker"},
     {"title": "AudioPlayer", "file": "audio_player"},
@@ -177,6 +179,7 @@ def Playground():
                     Preview("Menu", "menu", children=[MenuDemo()]),
                     Preview("Table", "table", children=[TableDemo()]),
                     Preview("VirtualList", "virtual_list", children=[VirtualListDemo()]),
+                    Preview("Charts", "charts", children=[ChartsDemo()]),
                     Preview("Pagination", "pagination", children=[PaginationDemo()]),
                     Preview("FilePicker", "file_picker", children=[FilePickerDemo()]),
                     Preview("AudioPlayer", "audio_player", children=[AudioPlayerDemo()]),
