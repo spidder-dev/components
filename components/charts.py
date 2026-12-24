@@ -644,3 +644,134 @@ def AreaChart(
         empty,
         className,
     )
+
+
+def _chart_percent(change: float) -> str:
+    """A change as `Stat` shows it: 3.4%, 20%."""
+    size = round(abs(change), 1)
+    return (f"{int(size)}" if size == int(size) else f"{size:.1f}") + "%"
+
+
+@component
+def Sparkline(values: list, label: str = "", height: int = 40, className: str = ""):
+    """A trend at a glance: a line through `values`, with no axes, and a dot
+    at the latest one::
+
+        Sparkline([4400, 4590, 4520, 4670, 5070, 5160, 4260])
+
+    The line is 2 pixels in the accent. It's as wide as its container and
+    `height` pixels tall, and stays crisp at any width.
+
+    It's an image to screen readers, named by `label`, e.g. "Revenue this
+    week", or by its first and last values if not given: "From 4,400 to
+    4,260". A trend whose exact numbers matter belongs in a `LineChart`,
+    which has a table of them."""
+    count = len(values)
+    low, high = min(values, default=0), max(values, default=0)
+    if high == low:
+        high = low + 1
+    # A pixel of room above and below, so the stroke and the dot aren't cut.
+    points = [
+        (round((i + 0.5) / count * 1000, 2), round(4 + (high - value) / (high - low) * (height - 8), 2))
+        for i, value in enumerate(values)
+    ]
+    return div(
+        role="img",
+        aria_label=label if label else (f"From {_chart_number(values[0])} to {_chart_number(values[count - 1])}" if count else "No data"),
+        style=f"position: relative; width: 100%; height: {height}px",
+        className=className,
+        children=[
+            svg(
+                aria_hidden="true",
+                view_box=f"0 0 1000 {height}",
+                preserve_aspect_ratio="none",
+                style="position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible",
+                children=[
+                    path(
+                        d="M" + " L".join([f"{px},{py}" for px, py in points]) if count > 1 else "",
+                        fill="none",
+                        stroke="currentColor",
+                        stroke_width="2",
+                        stroke_linejoin="round",
+                        stroke_linecap="round",
+                        vector_effect="non-scaling-stroke",
+                        className="stroke-accent forced-colors:stroke-[CanvasText]",
+                    )
+                ],
+            ),
+            div(
+                aria_hidden="true",
+                style=f"position: absolute; left: {points[count - 1][0] / 10}%; top: {points[count - 1][1]}px; width: 8px; height: 8px; transform: translate(-50%, -50%); border-radius: 9999px; box-shadow: 0 0 0 2px white",
+                className="bg-accent forced-colors:bg-[CanvasText]",
+            )
+            if count
+            else None,
+        ],
+    )
+
+
+@component
+def Stat(
+    label: str,
+    value: str,
+    change: Optional[float] = None,
+    since: str = "",
+    trend: list = None,
+    good: str = "up",
+    className: str = "",
+):
+    """A number a dashboard leads with: its label, its value, how it changed,
+    and its trend::
+
+        Stat("Revenue, last 7 days", "$32,670", change=3.4,
+             since="vs the week before", trend=[4400, 4590, 4520, 4670, 5070, 5160, 4260])
+
+    `value` is a string, formatted as you like (`f"${total:,}"`). `change`
+    is a percentage: 3.4 shows ▲ 3.4%, -2 shows ▼ 2%, with `since` after it
+    ("vs the week before"). Without a change, `since` is a note under the
+    value on its own ("Nov 27"). A rise is
+    green and a fall red, with `good="up"`; `good="down"` swaps them, for
+    costs, errors or waiting times. The arrow and the words say which way it
+    went, so the colour is never the only sign. Screen readers hear "Up 3.4%
+    vs the week before".
+
+    `trend` is a list of numbers, drawn as a `Sparkline` under them, as wide
+    as the card.
+
+    It's a card, with the same surface as `Card`."""
+    rising = change is not None and change > 0
+    falling = change is not None and change < 0
+    pleased = (rising and good == "up") or (falling and good == "down")
+    return div(
+        className=merge_classes("flex flex-col gap-1 rounded-2xl p-5 " + SURFACE, className),
+        children=[
+            span(label, className="text-sm text-zinc-500"),
+            span(value, className="mt-1 text-3xl font-semibold tracking-tight text-zinc-900"),
+            div(
+                className="text-sm text-zinc-500",
+                children=[
+                    span(
+                        className=(
+                            "font-medium whitespace-nowrap text-emerald-700"
+                            if pleased
+                            else "font-medium whitespace-nowrap text-red-700"
+                            if rising or falling
+                            else "font-medium whitespace-nowrap text-zinc-600"
+                        ),
+                        children=[
+                            span("▲ " if rising else "▼ " if falling else "– ", aria_hidden="true"),
+                            span("Up " if rising else "Down " if falling else "No change, ", className="sr-only"),
+                            _chart_percent(change),
+                        ],
+                    )
+                    if change is not None
+                    else None,
+                    (f" {since}" if change is not None else since) if since else "",
+                ],
+            )
+            if change is not None or since
+            else None,
+            # The trend under the numbers, as wide as the card, so a narrow card still fits.
+            Sparkline(trend, height=36, className="mt-3") if trend else None,
+        ],
+    )
