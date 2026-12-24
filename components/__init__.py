@@ -12,7 +12,7 @@ each, and contributions are welcome there.
 
 Components: Button, Badge, Avatar, Image, Card, Stack, Page, Icon, TextField, Textarea, Checkbox, RadioGroup,
 Switch, Slider, Select, Combobox, Tabs, Alert, Spinner, Skeleton, Progress, Toast, Tooltip, AsyncView,
-Dialog, DatePicker, Drawer and DrawerFooter, Accordion, Menu, Table and TableCell, VirtualList, BarChart, LineChart, AreaChart, Stat and Sparkline, SegmentedBar and Donut, Pagination,
+Dialog, DatePicker, Drawer and DrawerFooter, Accordion, Menu, Table and TableCell, VirtualList, BarChart, LineChart, AreaChart, Stat and Sparkline, SegmentedBar and Donut, Histogram and Waterfall, Pagination,
 FilePicker, MultiFilePicker, FileThumbnail, AudioPlayer and VideoPlayer.
 
 The look: zinc greys with one accent colour (near-black unless you set
