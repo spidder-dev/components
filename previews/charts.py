@@ -1,6 +1,6 @@
 from spidder import component, div, h3, p
 
-from components.charts import AreaChart, BarChart, Donut, Heatmap, LineChart, SegmentedBar, Stat
+from components.charts import AreaChart, BarChart, Donut, Heatmap, Histogram, LineChart, SegmentedBar, Stat, Waterfall
 
 # A shop's revenue, from the spidder Cookbook's chart recipe.
 MONTHS = [
@@ -70,6 +70,13 @@ THIRTY_DAYS = sum([day["revenue"] for day in DAYS])
 THIRTY_BEFORE = sum([day["before"] for day in DAYS])
 YEAR = sum([month["revenue"] for month in MONTHS])
 YEAR_BEFORE = sum([month["before"] for month in MONTHS])
+# How each channel took last year's revenue to this year's: made up for the chart designs, adding
+# up to the recipe's two totals.
+CHANGES = [
+    {"channel": "Online", "change": 198400},
+    {"channel": "In store", "change": 71300},
+    {"channel": "Wholesale", "change": -18500},
+]
 
 
 @component
@@ -194,6 +201,37 @@ def ChartsDemo():
                         children=[
                             h3("The same, round a ring", className="text-sm font-semibold text-zinc-900"),
                             Donut(CHANNELS, name="channel", value="revenue", caption="7 days", label="Revenue by channel, last 7 days, as a ring", prefix="$"),
+                        ],
+                    ),
+                ],
+            ),
+            div(
+                className="grid gap-6 sm:grid-cols-2",
+                children=[
+                    div(
+                        className="flex flex-col gap-1",
+                        children=[
+                            h3("How revenue is spread", className="text-sm font-semibold text-zinc-900"),
+                            p("The last 30 days, by revenue, in $250 steps", className="text-sm text-zinc-500"),
+                            Histogram(DAYS, value="revenue", step=250, start=3500, items="days", label="Days by revenue", prefix="$", height=200),
+                        ],
+                    ),
+                    div(
+                        className="flex flex-col gap-1",
+                        children=[
+                            h3("From last year to this year", className="text-sm font-semibold text-zinc-900"),
+                            p("What each channel added", className="text-sm text-zinc-500"),
+                            Waterfall(
+                                CHANGES,
+                                name="channel",
+                                value="change",
+                                start=YEAR_BEFORE,
+                                start_label="Last year",
+                                end_label="This year",
+                                label="Revenue, from last year to this year",
+                                prefix="$",
+                                height=200,
+                            ),
                         ],
                     ),
                 ],

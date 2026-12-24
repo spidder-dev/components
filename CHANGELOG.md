@@ -53,6 +53,15 @@ gets the newest.
   the left and its value at the right, for ranking long names, and
   `sort=True` puts the largest first. The up and down arrows move between
   bars as well.
+- `Histogram(rows, value, step, start=None, items="")` and `Waterfall(rows,
+  name, value, start, start_label="Start", end_label="End")` (#122). A
+  histogram counts the rows into bars `step` wide, side by side, with the
+  edges named under them and the tallest bar labelled ("7 days"). A
+  waterfall goes from `start`, through each row's change, to the end: the
+  totals from zero in the accent, each change floating in blue when it adds
+  and red when it takes away, labelled with its sign, a hairline carrying
+  the running total between bars. Both read each bar to screen readers
+  ("Online: +$198,400, total $1,133,500") and have a table.
 - `Heatmap(rows, value, date="", x="", y="")` (#126): values on a grid,
   each cell from light to dark in one blue. With `date`, a key of ISO
   dates, it's a calendar: a column per week, Monday to Sunday, each month
