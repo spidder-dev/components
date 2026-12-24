@@ -18,9 +18,11 @@ newer, as 0.11.1 does.
 - `BarChart(rows, x, y, prefix="", suffix="", decimals=None, label="",
   height=240, empty="No data yet")` and `LineChart(rows, x, y, names=None,
   zero=False, ...)` (#110): the first charts, drawn by Python in the page's
-  HTML, with no JavaScript library. About 7 KB gzipped for the first, under
-  1 KB for the second. Rows are a list of dicts, as `Table` takes them, and
-  `x` and `y` name the keys; a line chart's `y` can be a list of up to
+  HTML, with no JavaScript library. Gzipped, on spidder 0.21.0, the first
+  adds about 20 KB to an app with no other components, or about 9 KB to one
+  that already has a `Button` and a `Table`, and the second about 3.5 KB.
+  Rows are a list of dicts, as `Table` takes them, and `x` and `y` name the
+  keys; a line chart's `y` can be a list of up to
   four. Bars are in the accent and grow from zero, the highest labelled.
   Lines are in the accent, then grey behind it, then orange and aqua, with
   a legend for two or more. `prefix="$"` reads $128,500 in the tooltip and
