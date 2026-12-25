@@ -32,6 +32,11 @@ gets the newest.
 - **A search box for `DataTable`** (#139): `search=True` puts one above
   the rows. It looks in the text columns, and asks the server a quarter of a
   second after the last key, rather than at every one.
+- **A Download button for `DataTable`** (#141): `download=True` saves
+  every row that matches, in the order showing, as a CSV that opens in
+  Excel. It sends the table's `headers`, so it works with a sign-in token.
+  When there are more rows than the server gives, the button says so:
+  "Download first 100,000 rows".
 
 ### Changed
 

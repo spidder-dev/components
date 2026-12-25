@@ -3,7 +3,7 @@ from __future__ import annotations
 from typing import Callable
 from urllib.parse import quote
 
-from spidder import Element, after, merge_classes, component, div, fetch, p, span, state
+from spidder import Element, after, merge_classes, component, div, download, fetch, p, span, state
 
 from .alert import Alert
 from .button import Button
@@ -23,6 +23,7 @@ def DataTable(
     striped: bool = False,
     cell: Callable[[dict, str], Element] = None,
     search: bool = False,
+    download: bool = False,
     page_size: int = 50,
     headers: dict = None,
     className: str = "",
@@ -59,6 +60,11 @@ def DataTable(
     columns, for the letters in any case, and asks a quarter of a second
     after the last key rather than at every one.
 
+    `download=True` puts a Download button there: every row that matches the
+    search, in the order showing, as a CSV that opens in Excel. The server
+    says how many rows that is at most (`table_route`'s `download=`), and
+    when there are more, so does the button, before anyone clicks it.
+
     The rows stay while the next ones load. If they can't, it says why, with
     a button to try again; without sign-in (401) or access (403), it says
     that instead. `headers` are sent with each request, such as a sign-in
@@ -69,11 +75,11 @@ def DataTable(
     # The page turned to, and of what: another address or search starts at its
     # first.
     turned, set_turned = state({"of": "", "page": 1})
-    asked = (
-        f"{url}{'&' if '?' in url else '?'}size={page_size}"
-        + (f"&sort={quote(sort_by, safe='')}&dir={'desc' if descending else 'asc'}" if sort_by else "")
-        + (f"&search={quote(sought, safe='')}" if sought else "")
+    route = url + ("&" if "?" in url else "?")
+    view = (f"&sort={quote(sort_by, safe='')}&dir={'desc' if descending else 'asc'}" if sort_by else "") + (
+        f"&search={quote(sought, safe='')}" if sought else ""
     )
+    asked = f"{route}size={page_size}{view}"
     page = turned["page"] if turned["of"] == asked else 1
     answer, loading, error, reload = fetch(f"{asked}&page={page}", headers=headers)
 
@@ -86,13 +92,9 @@ def DataTable(
     first = (answer["page"] - 1) * answer["size"] + 1 if answer else 1
     total = answer["total"] if answer else 0
     nothing = f"No matches for “{sought}”" if sought else empty
-    refused = (
-        "You need to sign in to see this."
-        if error and error.startswith("401")
-        else "You don't have access to this."
-        if error and error.startswith("403")
-        else ""
-    )
+    refused = _table_refused(error)
+    # A route with no download doesn't say how many rows one gives.
+    most = answer.get("download", 0) if answer and download else 0
 
     def sort(key: str):
         again = sort_by == key
@@ -117,7 +119,15 @@ def DataTable(
                 role="status",
                 className="sr-only",
             ),
-            _TableSearch(f"Search {label}" if label else "Search", sought, set_sought) if search and not refused else None,
+            div(
+                className="flex flex-wrap items-center gap-3 border-b border-zinc-950/[0.06] dark:border-white/10 p-3",
+                children=[
+                    _TableSearch(f"Search {label}" if label else "Search", sought, set_sought) if search else None,
+                    _TableDownload(f"{route}format=csv{view}", headers, most, total, loading) if most else None,
+                ],
+            )
+            if (search or most) and not refused
+            else None,
             div(
                 className="p-4",
                 children=[
@@ -176,12 +186,9 @@ def _TableSearch(name: str, sought: str, on_search: Callable[[str], None]):
     is cancelled still costs the server its work."""
     typed, set_typed = state(sought)
     return div(
-        className="border-b border-zinc-950/[0.06] dark:border-white/10 p-3",
+        className="w-full max-w-xs",
         children=[
-            div(
-                className="max-w-xs",
-                children=[TextField(typed, set_typed, placeholder=name, type="search", icon="search", autocomplete="off")],
-            ),
+            TextField(typed, set_typed, placeholder=name, type="search", icon="search", autocomplete="off"),
             # Each new text starts its own wait, and ends the one before it.
             div(
                 hidden=True,
@@ -195,6 +202,47 @@ def _TableSearch(name: str, sought: str, on_search: Callable[[str], None]):
 def _TableSearchWait(on_pause: Callable[[], None]):
     after(0.25, lambda: on_pause())
     return span()
+
+
+@component
+def _TableDownload(url: str, headers: dict, most: int, total: int, loading: bool):
+    """Saves the rows as a CSV, with the headers the table's rows come with."""
+    save, saving, error = download(url, headers=headers)
+    return div(
+        className="ml-auto flex flex-wrap items-center justify-end gap-3",
+        children=[
+            span(
+                _table_refused(error) or f"The download didn't work: {error}",
+                role="alert",
+                className="text-sm text-red-700 dark:text-red-400",
+            )
+            if error
+            else None,
+            Button(
+                f"Download first {most:,} rows" if total > most else "Download",
+                on_click=save,
+                icon="download",
+                variant="secondary",
+                loading=saving,
+                # Until the new rows say how many there are.
+                disabled=loading,
+            ),
+        ],
+    )
+
+
+def _table_refused(error: str) -> str:
+    """What to say when the server won't show someone the rows. `error`
+    starts with the answer's status."""
+    return (
+        ""
+        if not error
+        else "You need to sign in to see this."
+        if error.startswith("401")
+        else "You don't have access to this."
+        if error.startswith("403")
+        else ""
+    )
 
 
 def _sent_as(kind: str) -> dict:

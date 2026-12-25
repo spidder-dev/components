@@ -15,6 +15,7 @@ def DataTableDemo():
             label="Orders",
             page_size=6,
             search=True,
+            download=True,
             columns=[
                 {"key": "customer", "avatar": True},
                 {"key": "status", "badge": {"Paid": "green", "Open": "amber"}},

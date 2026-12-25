@@ -29,9 +29,13 @@ function answer(params) {
     there.sort((a, b) => (a[sort] < b[sort] ? -order : a[sort] > b[sort] ? order : 0));
     rows = there.concat(rows.filter((row) => row[sort] === null));
   }
+  if (params.get("format") === "csv") {
+    const lines = rows.map((row) => COLUMNS.map((column) => row[column.key] ?? "").join(","));
+    return "\ufeff" + [COLUMNS.map((column) => column.label).join(","), ...lines].join("\n") + "\n";
+  }
   const size = Number(params.get("size"));
   const page = Math.min(Number(params.get("page")), Math.max(1, Math.ceil(rows.length / size)));
-  return { rows: rows.slice((page - 1) * size, page * size), total: rows.length, page, size, columns: COLUMNS };
+  return { rows: rows.slice((page - 1) * size, page * size), total: rows.length, page, size, columns: COLUMNS, download: 100000 };
 }
 
 let started = false;
@@ -46,7 +50,9 @@ export function pretendSales() {
       if (asked.pathname !== "/api/pretend-sales") return real(url, options);
       await new Promise((done) => setTimeout(done, 200));
       if (options?.signal?.aborted) throw new DOMException("Aborted", "AbortError");
-      return Response.json(answer(asked.searchParams));
+      const given = answer(asked.searchParams);
+      if (typeof given !== "string") return Response.json(given);
+      return new Response(given, { headers: { "content-type": "text/csv", "content-disposition": 'attachment; filename="orders.csv"' } });
     };
   }
   return "/api/pretend-sales";
