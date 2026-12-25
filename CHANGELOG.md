@@ -18,6 +18,9 @@ gets the newest.
 - **`Heatmap` and `ScatterChart` mark the active cell or dot in dark mode**
   (#158): its outline was dark on dark. `ScatterChart`'s dots also lose the
   white ring they had on a dark page.
+- **Dots on `LineChart`, `AreaChart` and `Sparkline` lose their white ring in
+  dark mode** (#160): it is the page's colour now, as in light mode. `Stat`'s
+  trend has the same dot.
 
 ## 0.15.1
 
