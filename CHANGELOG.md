@@ -4,6 +4,30 @@ What changed in each release of spidder-ui on
 [PyPI](https://pypi.org/project/spidder-ui/). `pip install -U spidder-ui`
 gets the newest.
 
+## Unreleased
+
+### Added
+
+- **Small charts in a table's cells** (#151): give a `DataTable`'s column a
+  `"chart"`, and each row draws its own, beside the numbers it explains:
+
+      DataTable("/api/customers", columns=[
+          {"key": "sales", "chart": "line", "label": "Last 12 months"},
+          {"key": "profit", "chart": "bars"},
+          {"key": "stock", "chart": "progress"},
+      ])
+
+  `"line"` and `"bars"` draw a list of numbers the row holds, from zero, with
+  bars below zero in red. `"progress"` draws one number out of 100, or out of
+  the column's `"max"`. Hovering or tapping shows each value, named by the
+  column's `"points"` and written by its `"format"`. A column of lists needs
+  the server's spidder to be 0.23.3 or newer.
+- **`ChartCell`** (#151) draws the same charts in a `Table`, through `cell`:
+  `cell=lambda row, key: ChartCell(SALES, row) if key == "sales" else None`.
+
+  An app with a `DataTable` is 3.0 KB larger, gzipped. One with a `Table`
+  doesn't change unless it uses `ChartCell`, which adds 3.5 KB.
+
 ## 0.15.0
 
 Filters and totals for `DataTable`. People can narrow a table's rows by
