@@ -4,7 +4,12 @@ What changed in each release of spidder-ui on
 [PyPI](https://pypi.org/project/spidder-ui/). `pip install -U spidder-ui`
 gets the newest.
 
-## Unreleased
+## 0.15.0
+
+Filters and totals for `DataTable`. People can narrow a table's rows by
+column, and see what the rows that match add up to. No app needs to change.
+Needs spidder 0.23.0 or newer; the totals need the server's spidder to be
+0.24.0 or newer.
 
 ### Added
 
@@ -24,7 +29,7 @@ gets the newest.
   answers it. The Download button saves what the filters show. An app with a
   `DataTable` is 3.3 KB larger, gzipped; an app without one doesn't change.
 - **A totals row in `DataTable`** (#146): when the server's route has
-  `totals=["total"]`, new in the next spidder, the sums show under the rows,
+  `totals=["total"]`, new in spidder 0.24.0, the sums show under the rows,
   each in its column's `format`. They are over every row that matches the
   search and the filters, not only the page. There is nothing to turn on in
   the app.
