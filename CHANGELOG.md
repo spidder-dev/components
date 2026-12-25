@@ -6,6 +6,23 @@ gets the newest.
 
 ## Unreleased
 
+Needs spidder 0.23.4 or newer.
+
+### Added
+
+- **`DataTable(link=True)` keeps what is showing in the page's link**: the
+  sorting, the search, the filters and the page.
+
+      DataTable("/api/orders", search=True, link=True)
+      # /orders?status=Open,Late&total=500..&sort=total&dir=desc&page=2
+
+  A refresh keeps it, the Back button undoes one change at a time, and
+  someone who opens a copied link sees the same rows. Anything else in the
+  link stays. For two tables on one page, give one a name: `link="orders"`
+  writes `orders.sort=total`. What makes no sense in a link is left out, and
+  if the server refuses the rest, the table says why, with a button to start
+  over. It is off unless you ask for it.
+
 ### Fixed
 
 - **Charts keep a tapped value on a phone** (#154): it disappeared a few
