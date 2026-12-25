@@ -4,7 +4,11 @@ What changed in each release of spidder-ui on
 [PyPI](https://pypi.org/project/spidder-ui/). `pip install -U spidder-ui`
 gets the newest.
 
-## Unreleased
+## 0.15.3
+
+People can pick rows in a `DataTable` and act on all of them with one button.
+No app needs to change. Needs spidder 0.23.4 or newer, and picking rows needs
+0.23.6 on your server.
 
 ### Added
 
