@@ -23,6 +23,14 @@ function answer(params) {
   let rows = search
     ? ROWS.filter((row) => `${row.customer}\n${row.status ?? ""}`.toLowerCase().includes(search))
     : ROWS;
+  // ISO dates compare as text, as numbers do as numbers.
+  for (const [key, asked] of Object.entries(JSON.parse(params.get("filters") ?? "{}"))) {
+    rows = rows.filter(({ [key]: value }) =>
+      Array.isArray(asked)
+        ? asked.includes(value)
+        : value !== null && value >= (asked.min ?? value) && value <= (asked.max ?? value),
+    );
+  }
   if (sort) {
     const there = rows.filter((row) => row[sort] !== null);
     const order = params.get("dir") === "desc" ? -1 : 1;
