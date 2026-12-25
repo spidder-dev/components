@@ -14,6 +14,7 @@ def DataTableDemo():
             pretend_sales(),
             label="Orders",
             page_size=6,
+            search=True,
             columns=[
                 {"key": "customer", "avatar": True},
                 {"key": "status", "badge": {"Paid": "green", "Open": "amber"}},
