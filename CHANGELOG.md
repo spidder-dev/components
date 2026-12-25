@@ -4,6 +4,15 @@ What changed in each release of spidder-ui on
 [PyPI](https://pypi.org/project/spidder-ui/). `pip install -U spidder-ui`
 gets the newest.
 
+## Unreleased
+
+### Fixed
+
+- **Charts keep a tapped value on a phone** (#154): it disappeared a few
+  milliseconds after the tap. Now it stays until a tap elsewhere, in every
+  chart with a tooltip: `BarChart`, `LineChart`, `AreaChart`, `Histogram`,
+  `Waterfall`, `FunnelChart`, `GoalBars`, `ScatterChart` and `Heatmap`.
+
 ## 0.15.1
 
 Small charts in a table's cells: a line, bars or progress in each row, beside
