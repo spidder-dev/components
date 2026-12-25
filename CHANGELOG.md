@@ -4,7 +4,12 @@ What changed in each release of spidder-ui on
 [PyPI](https://pypi.org/project/spidder-ui/). `pip install -U spidder-ui`
 gets the newest.
 
-## Unreleased
+## 0.14.0
+
+Tables of data that stays on your server. `DataTable` shows a pandas
+DataFrame of any size, a page at a time, with sorting, a search box and a
+Download button. A `Table` column can say how its values look.
+Needs spidder 0.23.0 or newer, whose `spidder.server` answers the table.
 
 ### Added
 
@@ -42,8 +47,10 @@ gets the newest.
 
 - **A missing value in a `Table` shows as "–"**, where it said "None", and
   sorts last either way, where sorting raised a `TypeError` (#135).
-- **spidder-ui needs spidder 0.23.0 or newer**, the first that can call a
+- **Needs spidder 0.23.0 or newer** (was 0.22.1), the first that can call a
   column's `format` (#135).
+- **A little larger.** Gzipped, an app with a `Table` grows by about 0.4 KB
+  of JavaScript. An app without one doesn't change.
 
 ## 0.13.0
 
