@@ -425,8 +425,11 @@ def BarChart(
                     tabindex="0",
                     on_keydown=lambda key: set_active(_chart_move(key, active, count)),
                     on_focus=lambda: set_active(0) if active < 0 else None,
-                    on_blur=lambda: set_active(-1),
-                    on_mouseleave=lambda: set_active(-1),
+                    # Not on_mouseleave, here and in the charts below: phones send one right after a
+                    # tap, and the value would only flash. A tap gives the plot focus, and one
+                    # elsewhere takes it.
+                    on_pointerleave=lambda: set_active(-1),
+                    on_focusout=lambda: set_active(-1),
                     style="position: relative",
                     className="rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent/50",
                     children=[
@@ -473,8 +476,8 @@ def BarChart(
                             tabindex="0",
                             on_keydown=lambda key: set_active(_chart_move(key, active, count)),
                             on_focus=lambda: set_active(0) if active < 0 else None,
-                            on_blur=lambda: set_active(-1),
-                            on_mouseleave=lambda: set_active(-1),
+                            on_pointerleave=lambda: set_active(-1),
+                            on_focusout=lambda: set_active(-1),
                             style=f"position: absolute; left: {_CHART_GUTTER}px; right: 0; top: 0; height: {height}px",
                             className="rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent/50",
                             children=[
@@ -609,8 +612,8 @@ def _LineView(
                             tabindex="0",
                             on_keydown=lambda key: set_active(_chart_move(key, active, count)),
                             on_focus=lambda: set_active(0) if active < 0 else None,
-                            on_blur=lambda: set_active(-1),
-                            on_mouseleave=lambda: set_active(-1),
+                            on_pointerleave=lambda: set_active(-1),
+                            on_focusout=lambda: set_active(-1),
                             style=f"position: absolute; left: {_CHART_GUTTER}px; right: 0; top: 0; height: {height}px",
                             className="rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent/50",
                             children=[
@@ -1295,8 +1298,8 @@ def Histogram(
                             tabindex="0",
                             on_keydown=lambda key: set_active(_chart_move(key, active, count)),
                             on_focus=lambda: set_active(0) if active < 0 else None,
-                            on_blur=lambda: set_active(-1),
-                            on_mouseleave=lambda: set_active(-1),
+                            on_pointerleave=lambda: set_active(-1),
+                            on_focusout=lambda: set_active(-1),
                             style=f"position: absolute; left: {_CHART_GUTTER}px; right: 0; top: 0; height: {height}px",
                             className="rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent/50",
                             children=[
@@ -1488,8 +1491,8 @@ def Waterfall(
                             tabindex="0",
                             on_keydown=lambda key: set_active(_chart_move(key, active, count)),
                             on_focus=lambda: set_active(0) if active < 0 else None,
-                            on_blur=lambda: set_active(-1),
-                            on_mouseleave=lambda: set_active(-1),
+                            on_pointerleave=lambda: set_active(-1),
+                            on_focusout=lambda: set_active(-1),
                             style=f"position: absolute; left: {_CHART_GUTTER}px; right: 0; top: 0; height: {height}px",
                             className="rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent/50",
                             children=[
@@ -1656,8 +1659,8 @@ def FunnelChart(
                     tabindex="0",
                     on_keydown=lambda key: set_active(_chart_move(key, active, count)),
                     on_focus=lambda: set_active(0) if active < 0 else None,
-                    on_blur=lambda: set_active(-1),
-                    on_mouseleave=lambda: set_active(-1),
+                    on_pointerleave=lambda: set_active(-1),
+                    on_focusout=lambda: set_active(-1),
                     style="position: relative",
                     className="rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent/50",
                     children=[
@@ -1791,8 +1794,8 @@ def GoalBars(
                     tabindex="0",
                     on_keydown=lambda key: set_active(_chart_move(key, active, count)),
                     on_focus=lambda: set_active(0) if active < 0 else None,
-                    on_blur=lambda: set_active(-1),
-                    on_mouseleave=lambda: set_active(-1),
+                    on_pointerleave=lambda: set_active(-1),
+                    on_focusout=lambda: set_active(-1),
                     style="position: relative",
                     className="rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent/50",
                     children=[
@@ -1984,8 +1987,8 @@ def ScatterChart(
                             tabindex="0",
                             on_keydown=lambda key: set_active(_chart_move(key, active, count)),
                             on_focus=lambda: set_active(0) if active < 0 else None,
-                            on_blur=lambda: set_active(-1),
-                            on_mouseleave=lambda: set_active(-1),
+                            on_pointerleave=lambda: set_active(-1),
+                            on_focusout=lambda: set_active(-1),
                             style=f"position: absolute; left: {_CHART_GUTTER}px; right: 0; top: 0; height: {height}px",
                             className="rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent/50",
                             children=[
@@ -2180,8 +2183,8 @@ def Heatmap(
                             tabindex="0",
                             on_keydown=lambda key: set_active(_chart_move(key, active, count)),
                             on_focus=lambda: set_active(0) if active < 0 else None,
-                            on_blur=lambda: set_active(-1),
-                            on_mouseleave=lambda: set_active(-1),
+                            on_pointerleave=lambda: set_active(-1),
+                            on_focusout=lambda: set_active(-1),
                             style=f"display: grid; grid-template-columns: auto repeat({wide}, minmax(0, 1fr)); gap: 3px; max-width: calc({wide} * 37px + 3rem)",
                             className="rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent/50",
                             children=[

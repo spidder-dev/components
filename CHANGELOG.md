@@ -8,6 +8,10 @@ gets the newest.
 
 ### Fixed
 
+- **Charts keep a tapped value on a phone** (#154): it disappeared a few
+  milliseconds after the tap. Now it stays until a tap elsewhere, in every
+  chart with a tooltip: `BarChart`, `LineChart`, `AreaChart`, `Histogram`,
+  `Waterfall`, `FunnelChart`, `GoalBars`, `ScatterChart` and `Heatmap`.
 - **Charts show a ring when they have keyboard focus** (#156): its classes
   were there, but another one stopped it from being drawn. A click or a tap
   shows no ring, as before.
