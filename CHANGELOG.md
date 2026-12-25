@@ -4,6 +4,14 @@ What changed in each release of spidder-ui on
 [PyPI](https://pypi.org/project/spidder-ui/). `pip install -U spidder-ui`
 gets the newest.
 
+## Unreleased
+
+### Fixed
+
+- **Charts show a ring when they have keyboard focus** (#156): its classes
+  were there, but another one stopped it from being drawn. A click or a tap
+  shows no ring, as before.
+
 ## 0.15.1
 
 Small charts in a table's cells: a line, bars or progress in each row, beside
