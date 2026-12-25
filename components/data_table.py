@@ -4,7 +4,25 @@ from json import dumps
 from typing import Callable
 from urllib.parse import quote
 
-from spidder import Element, after, button, merge_classes, component, div, download, fetch, focus, p, span, state, unique_id
+from spidder import (
+    Element,
+    after,
+    button,
+    component,
+    div,
+    download,
+    fetch,
+    focus,
+    merge_classes,
+    p,
+    span,
+    state,
+    td,
+    tfoot,
+    th,
+    tr,
+    unique_id,
+)
 
 from .alert import Alert
 from .button import Button
@@ -73,6 +91,10 @@ def DataTable(
     A list is the choices to turn on and off: `None` is a missing value, and
     each reads as it does in the table. `True` gives "from" and "to" for
     numbers and dates, both included, and Yes and No for true or false.
+
+    A route with `totals=["price"]` has a row of totals under the others: the
+    sums over every row that matches the search and the filters, not only the
+    page, each with its column's `format`.
 
     `download=True` puts a Download button there: every row that matches the
     search and the filters, in the order showing, as a CSV that opens in
@@ -217,7 +239,17 @@ def DataTable(
                 className="relative overflow-x-auto transition-opacity motion-reduce:transition-none "
                 + ("opacity-50 delay-200" if loading else ""),
                 children=[
-                    _TableGrid(shown, answer["rows"], sort_by, descending, sort, cell, striped, label),
+                    _TableGrid(
+                        shown,
+                        answer["rows"],
+                        sort_by,
+                        descending,
+                        sort,
+                        cell,
+                        striped,
+                        label,
+                        children=[_TableTotals(shown, answer["totals"]) if total and answer.get("totals") else None],
+                    ),
                     _TableEmpty(nothing) if not total else None,
                 ],
             )
@@ -240,6 +272,41 @@ def DataTable(
             )
             if answer and not refused and total > answer["size"]
             else None,
+        ],
+    )
+
+
+@component
+def _TableTotals(columns: list, totals: dict):
+    """The sums the server sent, each under its column."""
+
+    def text(column: dict) -> str:
+        value = totals.get(column["key"])
+        return "–" if value is None else column["format"](value) if column.get("format") else str(value)
+
+    first = columns[0]
+    return tfoot(
+        className="border-t border-zinc-950/[0.06] dark:border-white/10 bg-zinc-50/80 dark:bg-zinc-800/40 "
+        "font-semibold text-zinc-950 dark:text-zinc-50",
+        children=[
+            tr(
+                children=[
+                    th(
+                        f"Total {text(first)}" if first["key"] in totals else "Total",
+                        scope="row",
+                        className="px-5 py-3.5 text-left font-semibold whitespace-nowrap tabular-nums",
+                    ),
+                    [
+                        td(
+                            text(column) if column["key"] in totals else "",
+                            key=column["key"],
+                            className="px-5 py-3.5 whitespace-nowrap tabular-nums "
+                            + ("text-right" if column.get("align", "left") == "right" else ""),
+                        )
+                        for column in columns[1:]
+                    ],
+                ]
+            )
         ],
     )
 
