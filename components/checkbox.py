@@ -5,6 +5,7 @@ from typing import Callable
 from spidder import merge_classes, component, input, span, unique_id
 
 from .icon import Icon
+from .styles import BOX_OFF, BOX_ON
 
 
 @component
@@ -38,12 +39,9 @@ def Checkbox(checked: bool, on_change: Callable[[bool], None], label: str, descr
                 "motion-reduce:transition-none forced-colors:border forced-colors:border-[color:CanvasText] "
                 + ("" if disabled else "group-active:scale-90 ")
                 + (
-                    "bg-accent bg-linear-to-b from-white/15 to-transparent text-accent-contrast ring-1 ring-accent-strong "
-                    "inset-shadow-[0_1px_0_rgb(255_255_255/0.18)] shadow-sm shadow-accent/30 "
-                    "forced-colors:forced-color-adjust-none forced-colors:border-[color:CanvasText] "
-                    "forced-colors:bg-[color:CanvasText] forced-colors:text-[color:Canvas]"
+                    BOX_ON
                     if checked
-                    else "bg-white dark:bg-zinc-900 text-transparent ring-1 ring-zinc-950/15 dark:ring-white/[0.21] shadow-[0_1px_2px_rgb(24_24_27/0.05)] "
+                    else BOX_OFF
                     + ("" if disabled else "group-hover:ring-accent/40")
                 ),
                 children=[

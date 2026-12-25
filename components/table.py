@@ -101,113 +101,100 @@ def Table(
             "relative overflow-x-auto rounded-2xl " + SURFACE, className
         ),
         children=[
-            _TableGrid(columns, shown[start:end] if page_size else shown, sort_by, descending, sort, cell, striped, label),
+            table(
+                aria_label=label or None,
+                className=TABLE,
+                children=[
+                    thead(
+                        className=TABLE_HEAD,
+                        children=[
+                            tr(
+                                children=[
+                                    _TableHeader(
+                                        column,
+                                        ("descending" if descending else "ascending") if column["key"] == sort_by else "",
+                                        sort,
+                                        key=column["key"],
+                                    )
+                                    for column in columns
+                                ]
+                            )
+                        ],
+                    ),
+                    tbody(
+                        className=TABLE_BODY,
+                        children=[
+                            tr(
+                                className=TABLE_ROW + (TABLE_STRIPE if striped else ""),
+                                children=[_TableData(column, row, column["key"] == columns[0]["key"], cell, key=column["key"]) for column in columns],
+                            )
+                            for row in (shown[start:end] if page_size else shown)
+                        ],
+                    ),
+                ],
+            ),
             _TableEmpty(empty) if not shown else None,
             _TableFooter(start + 1, end, str(len(rows)), current, pages, set_page, label) if pages > 1 else None,
         ],
     )
 
 
+# The look that Table and DataTable share.
+TABLE = "w-full border-collapse text-left text-sm"
+TABLE_HEAD = "border-b border-zinc-950/[0.06] dark:border-white/10 bg-zinc-50/80 dark:bg-zinc-800/40"
+TABLE_BODY = "divide-y divide-zinc-950/[0.05] dark:divide-white/10"
+TABLE_ROW = (
+    "transition-colors hover:bg-zinc-50/80 dark:hover:bg-zinc-800/40 hover:shadow-[inset_3px_0_0_var(--color-accent)] "
+)
+TABLE_STRIPE = "even:bg-zinc-50/60 dark:even:bg-zinc-800/30"
+
+
 @component
-def _TableGrid(
-    columns: list,
-    rows: list,
-    sort_by: str,
-    descending: bool,
-    on_sort: Callable[[str], None],
-    cell: Callable[[dict, str], Element] = None,
-    striped: bool = False,
-    label: str = "",
-    children: list = None,
-):
-    """The headers and the rows, for `Table` and `DataTable`, with a `tfoot`
-    in `children`, if there is one."""
-    return table(
-        aria_label=label if label else None,
-        className="w-full border-collapse text-left text-sm",
+def _TableHeader(column: dict, order: str, on_sort: Callable[[str], None]):
+    """A column's header, which sorts by it. `order` is "ascending",
+    "descending", or "" when the rows are sorted by another."""
+    return th(
+        scope="col",
+        aria_sort=order or None,
+        className="px-5 py-3 text-[11px] font-semibold tracking-wider text-zinc-500 dark:text-zinc-400 uppercase "
+        + ("text-right" if column.get("align", "left") == "right" else "text-left"),
         children=[
-            thead(
-                className="border-b border-zinc-950/[0.06] dark:border-white/10 bg-zinc-50/80 dark:bg-zinc-800/40",
+            button(
+                type="button",
+                on_click=lambda: on_sort(column["key"]),
+                className="group -mx-1.5 inline-flex cursor-pointer items-center gap-1 rounded-md "
+                "px-1.5 py-0.5 uppercase transition hover:text-zinc-950 dark:hover:text-zinc-50 " + ACCENT_RING + " "
+                + ("text-zinc-950 dark:text-zinc-50" if order else ""),
                 children=[
-                    tr(
-                        children=[
-                            th(
-                                key=column["key"],
-                                scope="col",
-                                aria_sort=("descending" if descending else "ascending")
-                                if column["key"] == sort_by
-                                else None,
-                                className="px-5 py-3 text-[11px] font-semibold tracking-wider text-zinc-500 dark:text-zinc-400 uppercase "
-                                + ("text-right" if column.get("align", "left") == "right" else "text-left"),
-                                children=[
-                                    button(
-                                        type="button",
-                                        on_click=lambda: on_sort(column["key"]),
-                                        className="group -mx-1.5 inline-flex cursor-pointer items-center gap-1 rounded-md "
-                                        "px-1.5 py-0.5 uppercase transition hover:text-zinc-950 dark:hover:text-zinc-50 " + ACCENT_RING + " "
-                                        + ("text-zinc-950 dark:text-zinc-50" if column["key"] == sort_by else ""),
-                                        children=[
-                                            span(column["label"]),
-                                            span(
-                                                className="transition "
-                                                + (
-                                                    "opacity-100"
-                                                    if column["key"] == sort_by
-                                                    else "opacity-0 group-hover:opacity-50"
-                                                ),
-                                                children=[
-                                                    Icon(
-                                                        "chevron-up"
-                                                        if column["key"] == sort_by and not descending
-                                                        else "chevron-down",
-                                                        size="sm",
-                                                    )
-                                                ],
-                                            ),
-                                        ],
-                                    )
-                                    if column.get("sortable", True)
-                                    else span(column["label"])
-                                    if column["label"]
-                                    else span(column["key"], className="sr-only"),
-                                ],
-                            )
-                            for column in columns
-                        ]
-                    )
+                    span(column["label"]),
+                    span(
+                        className="transition " + ("opacity-100" if order else "opacity-0 group-hover:opacity-50"),
+                        children=[Icon("chevron-up" if order == "ascending" else "chevron-down", size="sm")],
+                    ),
                 ],
-            ),
-            tbody(
-                className="divide-y divide-zinc-950/[0.05] dark:divide-white/10",
-                children=[
-                    tr(
-                        className="transition-colors hover:bg-zinc-50/80 dark:hover:bg-zinc-800/40 "
-                        "hover:shadow-[inset_3px_0_0_var(--color-accent)] "
-                        + ("even:bg-zinc-50/60 dark:even:bg-zinc-800/30" if striped else ""),
-                        children=[
-                            td(
-                                key=column["key"],
-                                className="px-5 py-3.5 whitespace-nowrap "
-                                + (
-                                    "text-right text-zinc-700 dark:text-zinc-300 tabular-nums"
-                                    if column.get("align", "left") == "right"
-                                    else "font-medium text-zinc-950 dark:text-zinc-50"
-                                    if column["key"] == columns[0]["key"]
-                                    else "text-zinc-600 dark:text-zinc-400"
-                                ),
-                                children=[
-                                    cell(row, column["key"]) or TableCell(column, row)
-                                    if cell
-                                    else TableCell(column, row)
-                                ],
-                            )
-                            for column in columns
-                        ],
-                    )
-                    for row in rows
-                ],
-            ),
-            children,
+            )
+            if column.get("sortable", True)
+            else span(column["label"] or column["key"], className="" if column["label"] else "sr-only"),
+        ],
+    )
+
+
+@component
+def _TableData(column: dict, row: dict, first: bool, cell: Callable[[dict, str], Element]):
+    """A row's cell in a column."""
+    return td(
+        className="px-5 py-3.5 whitespace-nowrap "
+        + (
+            "text-right text-zinc-700 dark:text-zinc-300 tabular-nums"
+            if column.get("align", "left") == "right"
+            else "font-medium text-zinc-950 dark:text-zinc-50"
+            if first
+            else "text-zinc-600 dark:text-zinc-400"
+        ),
+        children=[
+            cell(row, column["key"]) or TableCell(column, row)
+            if cell
+            else TableCell(column, row)
         ],
     )
 
