@@ -4,6 +4,26 @@ What changed in each release of spidder-ui on
 [PyPI](https://pypi.org/project/spidder-ui/). `pip install -U spidder-ui`
 gets the newest.
 
+## Unreleased
+
+### Added
+
+- **Filters for `DataTable`** (#144): give a column a `"filter"`, and a
+  Filters button above the rows opens a panel to narrow them by it. A list is
+  the choices to turn on and off, with `None` for a missing value. `True`
+  gives "from" and "to" for numbers and dates, and Yes and No for a
+  true-or-false column:
+
+      DataTable("/api/sales", columns=[
+          {"key": "status", "filter": ["Open", "Paid", None]},
+          {"key": "total", "filter": True},
+          {"key": "date", "filter": True},
+      ])
+
+  The server does the filtering, over every row, and `table_route` already
+  answers it. The Download button saves what the filters show. An app with a
+  `DataTable` is 3.3 KB larger, gzipped; an app without one doesn't change.
+
 ## 0.14.0
 
 Tables of data that stays on your server. `DataTable` shows a pandas
