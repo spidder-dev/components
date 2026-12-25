@@ -4,7 +4,11 @@ What changed in each release of spidder-ui on
 [PyPI](https://pypi.org/project/spidder-ui/). `pip install -U spidder-ui`
 gets the newest.
 
-## Unreleased
+## 0.15.1
+
+Small charts in a table's cells: a line, bars or progress in each row, beside
+the numbers it explains. No app needs to change. Needs spidder 0.23.0 or
+newer; a column of lists needs the server's spidder to be 0.23.3 or newer.
 
 ### Added
 
