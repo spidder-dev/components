@@ -431,7 +431,7 @@ def BarChart(
                     on_pointerleave=lambda: set_active(-1),
                     on_focusout=lambda: set_active(-1),
                     style="position: relative",
-                    className="rounded-sm outline-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent/50",
+                    className="rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent/50",
                     children=[
                         div(
                             key=str(i),
@@ -479,7 +479,7 @@ def BarChart(
                             on_pointerleave=lambda: set_active(-1),
                             on_focusout=lambda: set_active(-1),
                             style=f"position: absolute; left: {_CHART_GUTTER}px; right: 0; top: 0; height: {height}px",
-                            className="rounded-sm outline-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent/50",
+                            className="rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent/50",
                             children=[
                                 div(
                                     key=mark["key"],
@@ -615,7 +615,7 @@ def _LineView(
                             on_pointerleave=lambda: set_active(-1),
                             on_focusout=lambda: set_active(-1),
                             style=f"position: absolute; left: {_CHART_GUTTER}px; right: 0; top: 0; height: {height}px",
-                            className="rounded-sm outline-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent/50",
+                            className="rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent/50",
                             children=[
                                 # The line down through the active point.
                                 div(
@@ -1301,7 +1301,7 @@ def Histogram(
                             on_pointerleave=lambda: set_active(-1),
                             on_focusout=lambda: set_active(-1),
                             style=f"position: absolute; left: {_CHART_GUTTER}px; right: 0; top: 0; height: {height}px",
-                            className="rounded-sm outline-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent/50",
+                            className="rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent/50",
                             children=[
                                 # The bars side by side, with a 2-pixel gap between them.
                                 div(
@@ -1494,7 +1494,7 @@ def Waterfall(
                             on_pointerleave=lambda: set_active(-1),
                             on_focusout=lambda: set_active(-1),
                             style=f"position: absolute; left: {_CHART_GUTTER}px; right: 0; top: 0; height: {height}px",
-                            className="rounded-sm outline-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent/50",
+                            className="rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent/50",
                             children=[
                                 # The running total, carried from each bar to the next.
                                 div(
@@ -1662,7 +1662,7 @@ def FunnelChart(
                     on_pointerleave=lambda: set_active(-1),
                     on_focusout=lambda: set_active(-1),
                     style="position: relative",
-                    className="rounded-sm outline-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent/50",
+                    className="rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent/50",
                     children=[
                         div(
                             key=str(i),
@@ -1797,7 +1797,7 @@ def GoalBars(
                     on_pointerleave=lambda: set_active(-1),
                     on_focusout=lambda: set_active(-1),
                     style="position: relative",
-                    className="rounded-sm outline-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent/50",
+                    className="rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent/50",
                     children=[
                         div(
                             key=str(i),
@@ -1990,7 +1990,7 @@ def ScatterChart(
                             on_pointerleave=lambda: set_active(-1),
                             on_focusout=lambda: set_active(-1),
                             style=f"position: absolute; left: {_CHART_GUTTER}px; right: 0; top: 0; height: {height}px",
-                            className="rounded-sm outline-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent/50",
+                            className="rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent/50",
                             children=[
                                 # Each dot, ringed in white, and a wider ring round it for the pointer to find.
                                 div(
@@ -2186,7 +2186,7 @@ def Heatmap(
                             on_pointerleave=lambda: set_active(-1),
                             on_focusout=lambda: set_active(-1),
                             style=f"display: grid; grid-template-columns: auto repeat({wide}, minmax(0, 1fr)); gap: 3px; max-width: calc({wide} * 37px + 3rem)",
-                            className="rounded-sm outline-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent/50",
+                            className="rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent/50",
                             children=[
                                 # The weekdays, or the rows' names, down the side.
                                 span(
