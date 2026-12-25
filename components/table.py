@@ -118,8 +118,10 @@ def _TableGrid(
     cell: Callable[[dict, str], Element] = None,
     striped: bool = False,
     label: str = "",
+    children: list = None,
 ):
-    """The headers and the rows, for `Table` and `DataTable`."""
+    """The headers and the rows, for `Table` and `DataTable`, with a `tfoot`
+    in `children`, if there is one."""
     return table(
         aria_label=label if label else None,
         className="w-full border-collapse text-left text-sm",
@@ -205,6 +207,7 @@ def _TableGrid(
                     for row in rows
                 ],
             ),
+            children,
         ],
     )
 
