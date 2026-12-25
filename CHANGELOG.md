@@ -29,6 +29,9 @@ gets the newest.
   some look, with `Table`'s column dicts. The rows stay while the next ones
   load, an error offers to try again, and a visitor who isn't signed in, or
   isn't allowed, is told so.
+- **A search box for `DataTable`** (#139): `search=True` puts one above
+  the rows. It looks in the text columns, and asks the server a quarter of a
+  second after the last key, rather than at every one.
 
 ### Changed
 

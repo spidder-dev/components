@@ -3,7 +3,7 @@ from __future__ import annotations
 from typing import Callable
 from urllib.parse import quote
 
-from spidder import Element, merge_classes, component, div, fetch, p, state
+from spidder import Element, after, merge_classes, component, div, fetch, p, span, state
 
 from .alert import Alert
 from .button import Button
@@ -11,6 +11,7 @@ from .date_picker import _calendar_short
 from .spinner import Spinner
 from .styles import SURFACE
 from .table import _TableEmpty, _TableFooter, _TableGrid
+from .text_field import TextField
 
 
 @component
@@ -21,6 +22,7 @@ def DataTable(
     empty: str = "Nothing here yet",
     striped: bool = False,
     cell: Callable[[dict, str], Element] = None,
+    search: bool = False,
     page_size: int = 50,
     headers: dict = None,
     className: str = "",
@@ -53,17 +55,24 @@ def DataTable(
     `{"key": "actions", "label": "", "sortable": False}`. `cell`, `label`,
     `empty` and `striped` are as in `Table`.
 
+    `search=True` puts a search box above the rows. It looks in the text
+    columns, for the letters in any case, and asks a quarter of a second
+    after the last key rather than at every one.
+
     The rows stay while the next ones load. If they can't, it says why, with
     a button to try again; without sign-in (401) or access (403), it says
     that instead. `headers` are sent with each request, such as a sign-in
     token's: `headers={"Authorization": f"Bearer {token}"}`."""
     sort_by, set_sort_by = state("")
     descending, set_descending = state(False)
-    # The page turned to, and of what: another address starts at its first.
+    sought, set_sought = state("")
+    # The page turned to, and of what: another address or search starts at its
+    # first.
     turned, set_turned = state({"of": "", "page": 1})
     asked = (
         f"{url}{'&' if '?' in url else '?'}size={page_size}"
         + (f"&sort={quote(sort_by, safe='')}&dir={'desc' if descending else 'asc'}" if sort_by else "")
+        + (f"&search={quote(sought, safe='')}" if sought else "")
     )
     page = turned["page"] if turned["of"] == asked else 1
     answer, loading, error, reload = fetch(f"{asked}&page={page}", headers=headers)
@@ -76,6 +85,7 @@ def DataTable(
     # The first row's number; the server's page, which past the end is the last.
     first = (answer["page"] - 1) * answer["size"] + 1 if answer else 1
     total = answer["total"] if answer else 0
+    nothing = f"No matches for “{sought}”" if sought else empty
     refused = (
         "You need to sign in to see this."
         if error and error.startswith("401")
@@ -103,10 +113,11 @@ def DataTable(
                 if error or not answer
                 else f"Showing {first:,}–{first + len(answer['rows']) - 1:,} of {total:,}"
                 if total
-                else empty,
+                else nothing,
                 role="status",
                 className="sr-only",
             ),
+            _TableSearch(f"Search {label}" if label else "Search", sought, set_sought) if search and not refused else None,
             div(
                 className="p-4",
                 children=[
@@ -133,7 +144,7 @@ def DataTable(
                 + ("opacity-50 delay-200" if loading else ""),
                 children=[
                     _TableGrid(shown, answer["rows"], sort_by, descending, sort, cell, striped, label),
-                    _TableEmpty(empty) if not total else None,
+                    _TableEmpty(nothing) if not total else None,
                 ],
             )
             if answer and not refused
@@ -157,6 +168,33 @@ def DataTable(
             else None,
         ],
     )
+
+
+@component
+def _TableSearch(name: str, sought: str, on_search: Callable[[str], None]):
+    """The search box, which waits for a pause in the typing: a request that
+    is cancelled still costs the server its work."""
+    typed, set_typed = state(sought)
+    return div(
+        className="border-b border-zinc-950/[0.06] dark:border-white/10 p-3",
+        children=[
+            div(
+                className="max-w-xs",
+                children=[TextField(typed, set_typed, placeholder=name, type="search", icon="search", autocomplete="off")],
+            ),
+            # Each new text starts its own wait, and ends the one before it.
+            div(
+                hidden=True,
+                children=[_TableSearchWait(lambda: on_search(text), key=text) for text in [typed] if text != sought],
+            ),
+        ],
+    )
+
+
+@component
+def _TableSearchWait(on_pause: Callable[[], None]):
+    after(0.25, lambda: on_pause())
+    return span()
 
 
 def _sent_as(kind: str) -> dict:

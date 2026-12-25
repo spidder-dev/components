@@ -19,7 +19,10 @@ const ROWS = Array.from({ length: 1240 }, (_, i) => ({
 
 function answer(params) {
   const sort = params.get("sort");
-  let rows = ROWS;
+  const search = (params.get("search") ?? "").trim().toLowerCase();
+  let rows = search
+    ? ROWS.filter((row) => `${row.customer}\n${row.status ?? ""}`.toLowerCase().includes(search))
+    : ROWS;
   if (sort) {
     const there = rows.filter((row) => row[sort] !== null);
     const order = params.get("dir") === "desc" ? -1 : 1;
