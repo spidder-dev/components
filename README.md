@@ -8,7 +8,7 @@
 <h3 align="center">spidder-ui: the components of spidder, written in Python</h3>
 
 <p align="center">
-  Forty components, from <code>Button</code> to <code>Table</code> and <code>DatePicker</code>, for apps built with
+  Forty-one components, from <code>Button</code> to <code>Table</code> and <code>DatePicker</code>, for apps built with
   <a href="https://pypi.org/project/spidder/">spidder</a>, the framework that compiles Python into web UIs.
 </p>
 
@@ -86,7 +86,7 @@ spidder dev app.py      # serves it at http://127.0.0.1:8000, and reloads as you
 | **Forms** | `TextField` · `Textarea` · `Select` · `Combobox` (type to find an option) · `Checkbox` · `RadioGroup` · `Switch` · `Slider` · `DatePicker` (a calendar, driven by the keyboard) |
 | **Layout** | `Page` (a whole page that looks finished with no classes: the title, a readable column, even spacing, and plain text and lists given a finished look) · `Card` · `Stack` · `Tabs` · `Accordion` · `Dialog` (a modal window that keeps focus inside it) · `Drawer` (a panel from the edge of the screen) · `DrawerFooter` |
 | **Files** | `FilePicker` (one file, chosen or dropped, shown with its picture) · `MultiFilePicker` (several, as a list or a photo grid, with type, size and count limits and upload progress) · `FileThumbnail` |
-| **Data** | `Table` (sortable columns, avatars, badges and your own formats in cells, or your own elements with `cell=`) · `TableCell` · `VirtualList` (a long list that builds only the rows in view, so 5,000 rows cost what a screenful does) · `BarChart` (upright or across, stacked or side by side), `LineChart` and `AreaChart` (drawn by Python with no chart library, with tooltips, arrow keys and a table of their numbers) · `Stat` (a number, its change and its trend) · `Sparkline` · `SegmentedBar` and `Donut` (how a whole splits, with every part's share and amount) · `Histogram` · `Waterfall` · `FunnelChart` · `GoalBars` · `ScatterChart` · `Heatmap` (a calendar, or any grid) · `Pagination` · `Badge` · `Avatar` · `Icon` (48 icons) |
+| **Data** | `Table` (sortable columns, avatars, badges and your own formats in cells, or your own elements with `cell=`) · `TableCell` · `DataTable` (rows that stay on your server, a page at a time, however many there are) · `VirtualList` (a long list that builds only the rows in view, so 5,000 rows cost what a screenful does) · `BarChart` (upright or across, stacked or side by side), `LineChart` and `AreaChart` (drawn by Python with no chart library, with tooltips, arrow keys and a table of their numbers) · `Stat` (a number, its change and its trend) · `Sparkline` · `SegmentedBar` and `Donut` (how a whole splits, with every part's share and amount) · `Histogram` · `Waterfall` · `FunnelChart` · `GoalBars` · `ScatterChart` · `Heatmap` (a calendar, or any grid) · `Pagination` · `Badge` · `Avatar` · `Icon` (48 icons) |
 | **Media** | `Image` (a placeholder while it loads, a fade in, and a fallback if it can't be loaded) · `AudioPlayer` (play, seek and mute, for one sound or a playlist) · `VideoPlayer` (its own controls over the video, chapters, captions and keyboard control) |
 | **Feedback** | `Alert` · `Toast` · `Progress` · `Spinner` · `Skeleton` · `AsyncView` (loading, error and retry, for data you fetch) |
 
