@@ -4,8 +4,10 @@ What changed in each release of spidder-ui on
 [PyPI](https://pypi.org/project/spidder-ui/). `pip install -U spidder-ui`
 gets the newest.
 
-## Unreleased
+## 0.15.2
 
+A `DataTable` can keep what it is showing in the page's link, and charts are
+fixed on phones, with the keyboard and in dark mode. No app needs to change.
 Needs spidder 0.23.4 or newer.
 
 ### Added
