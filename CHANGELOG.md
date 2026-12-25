@@ -4,6 +4,23 @@ What changed in each release of spidder-ui on
 [PyPI](https://pypi.org/project/spidder-ui/). `pip install -U spidder-ui`
 gets the newest.
 
+## Unreleased
+
+### Added
+
+- **A `Table` column's `format`** (#135): a function that gives the text to
+  show for a value, yours or a lambda, so the same columns look the same in
+  every table:
+
+      COLUMNS = [{"key": "share", "label": "Share", "format": lambda value: f"{value:.0%}"}]
+
+### Changed
+
+- **A missing value in a `Table` shows as "–"**, where it said "None", and
+  sorts last either way, where sorting raised a `TypeError` (#135).
+- **spidder-ui needs spidder 0.23.0 or newer**, the first that can call a
+  column's `format` (#135).
+
 ## 0.13.0
 
 Dark mode. Every component has a dark look, shown when the page is dark,

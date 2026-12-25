@@ -41,13 +41,17 @@ def Table(
 
     - `"align": "right"`, for numbers;
     - `"sortable": False`;
+    - `"format": money`, a function that gives the text to show for a value:
+      yours, or a lambda, `lambda value: f"{value:.0%}"`. An avatar or a
+      badge shows that text;
     - `"avatar": True`, to show the value (a name) with its `Avatar`;
     - `"badge": {"Active": "green", "Away": "amber"}`, to show the value as
       a `Badge`, coloured by the tone given for it (others are grey).
 
     `rows` is a list of dicts, one per row. Clicking a column's header sorts
     by it; clicking again reverses the order, and a third time restores the
-    original. With no rows it shows `empty`.
+    original. With no rows it shows `empty`. A missing value, `None`, shows
+    as "–", and sorts last either way.
 
     `cell` puts your own elements in cells: a lambda given the row and the
     column's key, which returns elements for that cell, or `None` for the
@@ -74,7 +78,12 @@ def Table(
     current = min(page, pages)
     start = (current - 1) * page_size
     end = min(start + page_size, len(rows))
-    shown = sorted(rows, key=lambda row: row[sort_by], reverse=descending) if sort_by else rows
+    shown = (
+        sorted([row for row in rows if row[sort_by] is not None], key=lambda row: row[sort_by], reverse=descending)
+        + [row for row in rows if row[sort_by] is None]
+        if sort_by
+        else rows
+    )
     # relative: the scroll box holds the hidden header text of a column
     # without a label too, which is absolutely positioned; without it, that
     # text sits outside the box and makes a narrow page scroll sideways.
@@ -218,20 +227,18 @@ def Table(
 @component
 def TableCell(column: dict, row: dict, className: str = ""):
     """What `Table` shows in a cell: the row's value for the column, as text,
-    with its `Avatar`, or as a `Badge`, as the column says. A `cell` lambda
-    can show it beside elements of its own."""
+    through its `format`, with its `Avatar`, or as a `Badge`, as the column
+    says, and "–" if it is missing. A `cell` lambda can show it beside
+    elements of its own."""
+    value = row[column["key"]]
+    text = "–" if value is None else column["format"](value) if column.get("format", None) else str(value)
     return (
-        div(
+        span(text, className=className)
+        if value is None or not (column.get("avatar", False) or column.get("badge", None))
+        else div(
             className=merge_classes("flex items-center gap-3", className),
-            children=[Avatar(str(row[column["key"]]), size="sm"), span(str(row[column["key"]]))],
+            children=[Avatar(text, size="sm"), span(text)],
         )
         if column.get("avatar", False)
-        else Badge(
-            str(row[column["key"]]),
-            tone=column["badge"].get(str(row[column["key"]]), "slate"),
-            dot=True,
-            className=className,
-        )
-        if column.get("badge", None)
-        else span(str(row[column["key"]]), className=className)
+        else Badge(text, tone=column["badge"].get(str(value), "slate"), dot=True, className=className)
     )
