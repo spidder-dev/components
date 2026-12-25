@@ -14,6 +14,22 @@ gets the newest.
 
       COLUMNS = [{"key": "share", "label": "Share", "format": lambda value: f"{value:.0%}"}]
 
+- **`DataTable`** (#137): a table of rows that stay on your server. It
+  asks for one page at a time, and again when someone sorts or turns the
+  page, so a million rows open as fast as fifty. The server is one line with
+  spidder's `table_route`, from a pandas DataFrame or a list of dicts:
+
+      # On your server
+      table_route(app, "/api/sales", df, columns=["order", "date", "total"])
+
+      # In your app
+      DataTable("/api/sales", label="Sales")
+
+  Labels, types and dates come from the server, and `columns=` changes how
+  some look, with `Table`'s column dicts. The rows stay while the next ones
+  load, an error offers to try again, and a visitor who isn't signed in, or
+  isn't allowed, is told so.
+
 ### Changed
 
 - **A missing value in a `Table` shows as "–"**, where it said "None", and
