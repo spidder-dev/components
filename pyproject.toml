@@ -17,7 +17,10 @@ readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]
 requires-python = ">=3.10"
-# 0.23.0 is the first compiler that calls a function kept in a dict, as
+# 0.23.4 is the first whose navigate() can leave the page where it is, as a
+# DataTable with `link=True` does, and whose apps with no Router keep their
+# links to other pages when a component reads the query.
+# 0.23.0 was the first compiler that calls a function kept in a dict, as
 # Table does with a column's `format`.
 # 0.22.1 was the first whose class merge lets a class of yours
 # with no `dark:` replace a component's dark one too; 0.22.0 the first with
@@ -28,7 +31,7 @@ requires-python = ">=3.10"
 # do; 0.20.2 the first whose on_scroll gives the scroll position, which
 # VirtualList reads; 0.20.0 the first to drive a video or an audio from state
 # and give its events values, which the media players use.)
-dependencies = ["spidder>=0.23.0"]
+dependencies = ["spidder>=0.23.4"]
 keywords = ["ui", "components", "spidder", "tailwind", "frontend"]
 classifiers = [
   "Development Status :: 2 - Pre-Alpha",
