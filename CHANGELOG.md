@@ -4,6 +4,32 @@ What changed in each release of spidder-ui on
 [PyPI](https://pypi.org/project/spidder-ui/). `pip install -U spidder-ui`
 gets the newest.
 
+## Unreleased
+
+### Added
+
+- **Pick rows in a `DataTable` and act on them all at once.** `pick` puts a
+  box to tick in each row, and `actions` the buttons for the picked rows:
+
+      DataTable("/api/orders", pick="order", actions={
+          "Mark as paid": "/api/orders/paid",
+          "Delete": {"url": "/api/orders/delete", "confirm": "Delete these orders?"},
+      })
+
+  `pick` is the column that tells the rows apart, and a button sends its
+  values to your route as a list: `def paid(picked: list[str])`. Then the
+  rows load again, and the table says what was done. If your route refuses,
+  its reason shows and the rows stay picked. `confirm` asks first. Rows stay
+  picked on the other pages and through a search or a filter, and "Pick all
+  312" picks every row that matches. `on_pick` gives your app the list. On
+  your server it needs spidder 0.23.6, whose `table_route` checks that no two
+  rows have the same value in that column.
+
+### Changed
+
+- An app with a `Table` is a little smaller, and no longer carries what only
+  `DataTable` uses.
+
 ## 0.15.2
 
 A `DataTable` can keep what it is showing in the page's link, and charts are
