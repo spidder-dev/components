@@ -664,8 +664,8 @@ def _LineView(
                             + [
                                 div(
                                     aria_hidden="true",
-                                    style=f"position: absolute; left: {across[count - 1] * 100}%; top: {round(_chart_y(last, low, high, height), 1)}px; width: 8px; height: 8px; transform: translate(-50%, -50%); border-radius: 9999px; box-shadow: 0 0 0 2px white",
-                                    className="bg-accent forced-colors:bg-[CanvasText]",
+                                    style=f"position: absolute; left: {across[count - 1] * 100}%; top: {round(_chart_y(last, low, high, height), 1)}px; width: 8px; height: 8px; transform: translate(-50%, -50%); border-radius: 9999px",
+                                    className="bg-accent ring-2 ring-white dark:ring-zinc-900 forced-colors:bg-[CanvasText]",
                                 )
                                 if area and active < 0
                                 else None,
@@ -683,8 +683,8 @@ def _LineView(
                                 div(
                                     key=f"dot-{key}",
                                     aria_hidden="true",
-                                    style=f"position: absolute; left: {across[active] * 100}%; top: {round(_chart_y(rows[active][key], low, high, height), 1)}px; width: 10px; height: 10px; transform: translate(-50%, -50%); border-radius: 9999px; box-shadow: 0 0 0 2px white",
-                                    className=_CHART_FILLS[s] + " forced-colors:bg-[CanvasText]",
+                                    style=f"position: absolute; left: {across[active] * 100}%; top: {round(_chart_y(rows[active][key], low, high, height), 1)}px; width: 10px; height: 10px; transform: translate(-50%, -50%); border-radius: 9999px",
+                                    className=_CHART_FILLS[s] + " ring-2 ring-white dark:ring-zinc-900 forced-colors:bg-[CanvasText]",
                                 )
                                 for s, key in enumerate(keys)
                                 if active >= 0
@@ -890,8 +890,8 @@ def Sparkline(values: list, label: str = "", height: int = 40, className: str = 
             ),
             div(
                 aria_hidden="true",
-                style=f"position: absolute; left: {points[count - 1][0] / 10}%; top: {points[count - 1][1]}px; width: 8px; height: 8px; transform: translate(-50%, -50%); border-radius: 9999px; box-shadow: 0 0 0 2px white",
-                className="bg-accent forced-colors:bg-[CanvasText]",
+                style=f"position: absolute; left: {points[count - 1][0] / 10}%; top: {points[count - 1][1]}px; width: 8px; height: 8px; transform: translate(-50%, -50%); border-radius: 9999px",
+                className="bg-accent ring-2 ring-white dark:ring-zinc-900 forced-colors:bg-[CanvasText]",
             )
             if count
             else None,
