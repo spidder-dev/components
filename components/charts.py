@@ -1992,7 +1992,7 @@ def ScatterChart(
                             style=f"position: absolute; left: {_CHART_GUTTER}px; right: 0; top: 0; height: {height}px",
                             className="rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent/50",
                             children=[
-                                # Each dot, ringed in white, and a wider ring round it for the pointer to find.
+                                # Each dot, ringed in the page's colour, and a wider ring round it for the pointer to find.
                                 div(
                                     key=str(i),
                                     aria_hidden="true",
@@ -2001,11 +2001,11 @@ def ScatterChart(
                                     style=f"position: absolute; left: {d['at']}%; top: {d['top']}px; width: 20px; height: 20px; transform: translate(-50%, -50%); display: flex; align-items: center; justify-content: center",
                                     children=[
                                         div(
-                                            style="width: 9px; height: 9px; border-radius: 9999px; box-shadow: 0 0 0 2px white",
-                                            className="forced-colors:bg-[CanvasText] "
+                                            style="width: 9px; height: 9px; border-radius: 9999px",
+                                            className="ring-2 ring-white dark:ring-zinc-900 forced-colors:bg-[CanvasText] "
                                             + d["fill"]
                                             + (" opacity-35" if active >= 0 and active != i else "")
-                                            + (" outline-2 outline-offset-2 outline-zinc-900" if active == i else ""),
+                                            + (" outline-2 outline-offset-2 outline-zinc-900 dark:outline-zinc-100" if active == i else ""),
                                         )
                                     ],
                                 )
@@ -2231,7 +2231,7 @@ def Heatmap(
                                     style=cell["place"] + "; aspect-ratio: 1; border-radius: 4px; max-width: 34px",
                                     className="forced-colors:border "
                                     + cell["fill"]
-                                    + (" outline-2 outline-offset-1 outline-zinc-900" if active == i else ""),
+                                    + (" outline-2 outline-offset-1 outline-zinc-900 dark:outline-zinc-100" if active == i else ""),
                                 )
                                 for i, cell in enumerate(cells)
                             ],

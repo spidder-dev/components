@@ -15,6 +15,9 @@ gets the newest.
 - **Charts show a ring when they have keyboard focus** (#156): its classes
   were there, but another one stopped it from being drawn. A click or a tap
   shows no ring, as before.
+- **`Heatmap` and `ScatterChart` mark the active cell or dot in dark mode**
+  (#158): its outline was dark on dark. `ScatterChart`'s dots also lose the
+  white ring they had on a dark page.
 
 ## 0.15.1
 
