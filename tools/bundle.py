@@ -60,6 +60,7 @@ ORDER = [
     "menu",
     "pagination",
     "table",
+    "chart_cell",
     "data_table",
     "virtual_list",
     "charts",

@@ -26,6 +26,7 @@ from spidder import (
 
 from .alert import Alert
 from .button import Button
+from .chart_cell import ChartCell
 from .date_picker import _calendar_short
 from .spinner import Spinner
 from .styles import ACCENT_RING, SURFACE
@@ -92,6 +93,19 @@ def DataTable(
     each reads as it does in the table. `True` gives "from" and "to" for
     numbers and dates, both included, and Yes and No for true or false.
 
+    A column's `"chart"` draws a small chart in each row, from a list of
+    numbers the row holds, such as a customer's sales month by month, or from
+    one number out of 100::
+
+        DataTable("/api/customers", columns=[
+            {"key": "sales", "chart": "line", "label": "Last 12 months"},
+            {"key": "profit", "chart": "bars"},
+            {"key": "stock", "chart": "progress"},
+        ])
+
+    `ChartCell` says what else such a column can have. A column of lists
+    can't be sorted: put a number beside it to sort by.
+
     A route with `totals=["price"]` has a row of totals under the others: the
     sums over every row that matches the search and the filters, not only the
     page, each with its column's `format`.
@@ -130,8 +144,10 @@ def DataTable(
     narrows = any(column.get("filter") for column in columns or [])
     sent = [column["key"] for column in answer["columns"]] if answer else []
     shown = [
-        {**column, **_sent_as(column["type"]), **own.get(column["key"], {})} for column in answer["columns"]
+        {**column, **_sent_as(column["type"]), **({"align": "left"} if own.get(column["key"], {}).get("chart") else {}), **own.get(column["key"], {})}
+        for column in answer["columns"]
     ] + [column for column in columns or [] if column["key"] not in sent] if answer else []
+    by_key = {column["key"]: column for column in shown}
     filterable = [{**column, "made": cleared} for column in shown if column.get("filter") and column["key"] in sent]
     # The first row's number; the server's page, which past the end is the last.
     first = (answer["page"] - 1) * answer["size"] + 1 if answer else 1
@@ -245,7 +261,8 @@ def DataTable(
                         sort_by,
                         descending,
                         sort,
-                        cell,
+                        # A column with no chart gets the table's own cell from ChartCell.
+                        lambda row, key: cell(row, key) or ChartCell(by_key[key], row) if cell else ChartCell(by_key[key], row),
                         striped,
                         label,
                         children=[_TableTotals(shown, answer["totals"]) if total and answer.get("totals") else None],
@@ -468,6 +485,8 @@ def _sent_as(kind: str) -> dict:
     return (
         {"align": "right"}
         if kind == "number"
+        else {"sortable": False}
+        if kind == "numbers"
         else {"format": _sent_date}
         if kind == "date" or kind == "datetime"
         else {"format": lambda value: "Yes" if value else "No"}
