@@ -4,7 +4,11 @@ What changed in each release of spidder-ui on
 [PyPI](https://pypi.org/project/spidder-ui/). `pip install -U spidder-ui`
 gets the newest.
 
-## Unreleased
+## 0.15.5
+
+Charts and a `DataTable` that work together: people press a bar to see the
+rows behind it. No app needs to change. Needs spidder 0.23.4 or newer, and
+`DataChart` needs 0.23.8 on your server.
 
 ### Added
 
@@ -27,7 +31,6 @@ gets the newest.
   text column with too many values to list, such as a customer.
 - `DataTable` calls `on_act` with the rows one of its `actions` was for, once
   it has worked, to load again whatever else on the page shows them.
-- `BarChart` takes a `title`, shown above the bars in line with the buttons.
 - **Bars that people can press.** `BarChart` takes `on_pick`, which is given
   the list of what is picked, and `picked`, that list, to show the rows
   behind a bar, say:
@@ -39,6 +42,7 @@ gets the newest.
   The other bars fade. Pressing the picked bar again, or the Clear button,
   gives an empty list. The bars are then buttons, for the keyboard and for
   screen readers on a phone too.
+- `BarChart` takes a `title`, shown above the bars in line with the buttons.
 
 ### Fixed
 
