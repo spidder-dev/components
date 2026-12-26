@@ -4,7 +4,11 @@ What changed in each release of spidder-ui on
 [PyPI](https://pypi.org/project/spidder-ui/). `pip install -U spidder-ui`
 gets the newest.
 
-## Unreleased
+## 0.15.4
+
+People can hide the columns of a `DataTable` that they don't need. No app
+needs to change. Needs spidder 0.23.4 or newer, and leaving hidden columns
+out of a search and a file needs 0.23.7 on your server.
 
 ### Added
 
