@@ -158,13 +158,15 @@ def _ChartXLabels(labels: list, height: int, every: int, fit: bool = False):
 
 
 @component
-def _ChartHeader(names: list, showing_table: bool, on_toggle: Callable[[], None], fills: list = None, toggle: str = "", clearable: bool = False, on_clear: Callable[[], None] = None):
+def _ChartHeader(names: list, showing_table: bool, on_toggle: Callable[[], None], fills: list = None, toggle: str = "", clearable: bool = False, on_clear: Callable[[], None] = None, title: str = ""):
     """A legend, for two series or more, and the button that swaps the chart
     for a table of its numbers. `toggle` is that button's id. A chart with
     something picked is `clearable`: it gets a Clear button too."""
     return div(
-        className="flex min-h-7 items-center justify-between gap-3",
+        # Under a title, the highest bar's value needs some room.
+        className="flex min-h-7 items-center justify-between gap-3" + (" mb-2" if title else ""),
         children=[
+            span(title, className="min-w-0 text-sm font-semibold text-zinc-900 dark:text-zinc-100") if title else None,
             div(
                 className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-zinc-600 dark:text-zinc-400",
                 children=[
@@ -375,6 +377,7 @@ def BarChart(
     className: str = "",
     picked: list = None,
     on_pick: Callable[[list], None] = None,
+    title: str = "",
 ):
     """A bar chart: a bar per row, from zero to `row[y]`, named by `row[x]`::
 
@@ -408,7 +411,8 @@ def BarChart(
 
     `label` names the chart for screen readers and the table, e.g. "Revenue
     per month". `height` is the plot's height in pixels; the width is the
-    container's. With no rows it shows `empty`.
+    container's. With no rows it shows `empty`. `title` is shown above the
+    bars, in line with the buttons, and names the chart if `label` doesn't.
 
     `on_pick` lets people press a bar, to show what is behind it. It is given
     the list of what is picked, by `row[x]`, and `picked` is that list::
@@ -474,7 +478,8 @@ def BarChart(
     line = track + 14
     noun = "bars" if group == 1 else "groups of bars"
     keys_do = "The arrow keys go from one to the next, and Enter picks it." if pressable else "The arrow keys read each one."
-    named = f"{label}: {count} {noun}. {keys_do}" if label else f"{count} {noun}. {keys_do}"
+    name = label or title
+    named = f"{name}: {count} {noun}. {keys_do}" if name else f"{count} {noun}. {keys_do}"
     summed = stacked and len(keys) > 1
     shown_total = _chart_number(totals[active], prefix, suffix, decimals) if summed and active >= 0 else ""
     # Each bar in words, for screen readers.
@@ -499,8 +504,9 @@ def BarChart(
                     f"{ids}-table" if pressable else "",
                     pressable and bool(picked),
                     clear,
+                    title,
                 ),
-                _ChartTable(ordered, x, keys, titles, label, prefix, suffix, decimals)
+                _ChartTable(ordered, x, keys, titles, name, prefix, suffix, decimals)
                 if showing_table
                 # Bars across: a row each, its name, its bars and its value.
                 else div(

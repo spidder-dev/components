@@ -58,6 +58,7 @@ def DataTable(
     pick: str = "",
     actions: dict = None,
     on_pick: Callable[[list], None] = None,
+    on_act: Callable[[list], None] = None,
     className: str = "",
 ):
     """A table of rows that stay on your server, however many there are: it
@@ -104,6 +105,9 @@ def DataTable(
     A list is the choices to turn on and off: `None` is a missing value, and
     each reads as it does in the table. `True` gives "from" and "to" for
     numbers and dates, both included, and Yes and No for true or false.
+    `"chart"` is for a text column with too many values to list, such as a
+    customer: only a `DataChart` narrows the rows by it, when someone presses
+    a bar.
 
     A column's `"chart"` draws a small chart in each row, from a list of
     numbers the row holds, such as a customer's sales month by month, or from
@@ -149,6 +153,10 @@ def DataTable(
     browser's history keeps them. It doesn't have the rows: the server
     decides who sees those, as before.
 
+    With `link=True`, a `DataChart` of the same `url` goes with the table:
+    pressing a bar shows its rows, and the bars follow the search and the
+    filters.
+
     `pick` puts a box to tick in each row, and `actions` the buttons for the
     picked rows, each with the address it calls::
 
@@ -169,7 +177,8 @@ def DataTable(
     it sends. Picked rows stay picked on the other pages and through a search
     or a filter, and the table says how many aren't on the page. Another
     `url` starts with none. `on_pick` is given the list each time someone
-    picks, to use it yourself.
+    picks, to use it yourself, and `on_act` the rows a button was for, once it
+    has worked, to load whatever else on the page shows them.
 
     `download=True` puts a Download button there: every row that matches the
     search and the filters, in the order showing, as a CSV that opens in
@@ -200,6 +209,7 @@ def DataTable(
             pick=pick,
             actions=actions,
             on_pick=on_pick,
+            on_act=on_act,
             className=className,
         )
         if link
@@ -221,6 +231,7 @@ def DataTable(
             pick=pick,
             actions=actions,
             on_pick=on_pick,
+            on_act=on_act,
             className=className,
         )
     )
@@ -243,6 +254,7 @@ def _TableInLink(
     pick: str,
     actions: dict,
     on_pick: Callable[[list], None],
+    on_act: Callable[[list], None],
     className: str = "",
 ):
     """The table with what is showing in the page's address. On its own,
@@ -251,15 +263,7 @@ def _TableInLink(
     _, query = location()
 
     def show(changes: dict, again: bool):
-        written = {prefix + name: changes[name] for name in changes}
-        after_it = {**query, **written}
-        # A word of the page's own stays, even with nothing after its "=".
-        words = [
-            f"{quote_plus(name)}={quote_plus(after_it[name], safe=',')}"
-            for name in after_it
-            if after_it[name] or name not in written
-        ]
-        to = "?" + "&".join(words)
+        to = _link_with(query, {prefix + name: changes[name] for name in changes})
         if again:
             navigate(to, replace=True, scroll=False)
         else:
@@ -283,6 +287,7 @@ def _TableInLink(
         pick=pick,
         actions=actions,
         on_pick=on_pick,
+        on_act=on_act,
         className=className,
     )
 
@@ -306,6 +311,7 @@ def _TableShown(
     pick: str,
     actions: dict,
     on_pick: Callable[[list], None],
+    on_act: Callable[[list], None],
     className: str = "",
 ):
     """The table itself. `showing` is what it shows, as a link has it:
@@ -340,7 +346,8 @@ def _TableShown(
     answer, loading, error, reload = fetch(f"{route}size={page_size}{view}&page={page}{by}", headers=headers)
 
     own = {column["key"]: column for column in columns or []}
-    narrows = any(column.get("filter") for column in columns or [])
+    # One that a chart picks has nothing to choose here.
+    narrows = any(column.get("filter") and column["filter"] != "chart" for column in columns or [])
     sent = [column["key"] for column in answer["columns"]] if answer else []
     every = [
         {**column, **_sent_as(column["type"]), **({"align": "left"} if own.get(column["key"], {}).get("chart") else {}), **own.get(column["key"], {})}
@@ -352,7 +359,7 @@ def _TableShown(
     # A column of buttons has no name to count, or to press.
     named = len([column for column in every if column["label"]])
     seen = len([column for column in shown if column["label"]])
-    filterable = [column for column in every if column.get("filter") and column["key"] in sent]
+    filterable = [column for column in every if column.get("filter") and column["filter"] != "chart" and column["key"] in sent]
     # The first row's number; the server's page, which past the end is the last.
     first = (answer["page"] - 1) * answer["size"] + 1 if answer else 1
     total = answer["total"] if answer else 0
@@ -386,14 +393,23 @@ def _TableShown(
         stop = again and descending
         show({"sort": "" if stop else key, "dir": "desc" if again and not stop else ""}, False)
 
+    def told(names: list, text: str) -> str:
+        """What the link says is hidden: nothing, for what starts hidden. But
+        a search skips those columns, so with one it says them too, for a
+        DataChart that reads it."""
+        return "" if set(names) == set(starts) and not (text and starts) else ",".join(names) or "none"
+
+    def seek(text: str):
+        show({"search": text, **({"hide": told(hidden, text)} if starts else {})}, True)
+
     def hide(keys: list):
         names = [_choice_text(key) for key in keys]
-        now = "" if set(names) == set(starts) else ",".join(names) or "none"
+        again = set(names) != set(starts) and set(hidden) != set(starts)
         if sought:
             # Other rows can match now.
-            show({"hide": now}, True)
+            show({"hide": told(names, sought)}, again)
         else:
-            on_show({"hide": now}, now != "" and said != "")
+            on_show({"hide": told(names, "")}, again)
 
     def show_all():
         hide([])
@@ -406,7 +422,7 @@ def _TableShown(
         focus(opener)
 
     def start_over():
-        show({"sort": "", "dir": "", "search": "", **unfiltered}, False)
+        show({"sort": "", "dir": "", "search": "", **({"hide": told(hidden, "")} if starts else {}), **unfiltered}, False)
 
     def choose(keys: list, every: str = None):
         set_picks({"url": url, "keys": keys, "all": every})
@@ -428,6 +444,8 @@ def _TableShown(
         gone = set(sent)
         choose([key for key in picked if key not in gone])
         reload()
+        if on_act:
+            on_act(sent)
 
     return div(
         aria_busy="true" if loading else "false",
@@ -449,7 +467,7 @@ def _TableShown(
             div(
                 className="flex flex-wrap items-center gap-3 border-b border-zinc-950/[0.06] dark:border-white/10 p-3",
                 children=[
-                    _TableSearch(f"Search {label}" if label else "Search", sought, lambda text: show({"search": text}, True)) if search else None,
+                    _TableSearch(f"Search {label}" if label else "Search", sought, seek) if search else None,
                     Button(
                         f"Filters ({len(filters)})" if filters else "Filters",
                         on_click=lambda: set_filtering(not filtering),
@@ -996,6 +1014,14 @@ def _link_name(key: str) -> str:
     return f"filter.{key}" if key in ["sort", "dir", "search", "page", "hide"] else key
 
 
+def _link_with(query: dict, written: dict) -> str:
+    """The page's link with these words in it. One with "" goes, but a word
+    of the page's own stays, even with nothing after its "="."""
+    after_it = {**query, **written}
+    words = [f"{quote_plus(name)}={quote_plus(after_it[name], safe=',')}" for name in after_it if after_it[name] or name not in written]
+    return "?" + "&".join(words)
+
+
 def _choice_text(choice) -> str:
     """A choice, or a column's name, as a link has it. Commas go between them."""
     return "none" if choice is None else "yes" if choice is True else "no" if choice is False else str(choice).replace(",", "%2C")
@@ -1016,11 +1042,17 @@ def _range_end(text: str):
 def _shown_filter(choices, text: str):
     """A column's filter, as the server takes it: ["Open"], or {"min": 500.0}.
     What makes no sense is left out, since anyone can change a link."""
+    if choices == "chart":
+        names = [None if name == "none" else name.replace("%2C", ",") for name in text.split(",") if name]
+        # The link has the same word for a missing value and for the text "none".
+        return names + ["none"] if None in names else names
+    low, high = text.split("..")[:2] if ".." in text else ["", ""]
     if choices is True and ".." in text:
-        low, high = text.split("..")[:2]
         ends = {"min": _range_end(low), "max": _range_end(high)}
         return {name: ends[name] for name in ends if ends[name] is not None}
-    return [choice for choice in ([True, False] if choices is True else choices) if text and _choice_text(choice) in text.split(",")]
+    # A chart's bar can be of the missing values, or of one number: from it to it.
+    names = text.split(",") + ([low] if low == high else [])
+    return [choice for choice in ([True, False, None] if choices is True else choices) if text and _choice_text(choice) in names]
 
 
 def _shown_filters(showing: dict, columns: list) -> dict:

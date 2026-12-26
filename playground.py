@@ -35,6 +35,7 @@ from previews.switch import SwitchDemo
 from previews.slider import SliderDemo
 from previews.table import TableDemo
 from previews.data_table import DataTableDemo
+from previews.data_chart import DataChartDemo
 from previews.chart_cell import ChartCellDemo
 from previews.virtual_list import VirtualListDemo
 from previews.charts import ChartsDemo
@@ -83,6 +84,7 @@ PAGES = [
     {"title": "Menu", "file": "menu"},
     {"title": "Table", "file": "table"},
     {"title": "DataTable", "file": "data_table"},
+    {"title": "DataChart", "file": "data_chart"},
     {"title": "ChartCell", "file": "chart_cell"},
     {"title": "VirtualList", "file": "virtual_list"},
     {"title": "Charts", "file": "charts"},
@@ -195,6 +197,7 @@ def Contents():
                     Preview("Menu", "menu", children=[MenuDemo()]),
                     Preview("Table", "table", children=[TableDemo()]),
                     Preview("DataTable", "data_table", children=[DataTableDemo()]),
+                    Preview("DataChart", "data_chart", children=[DataChartDemo()]),
                     Preview("ChartCell", "chart_cell", children=[ChartCellDemo()]),
                     Preview("VirtualList", "virtual_list", children=[VirtualListDemo()]),
                     Preview("Charts", "charts", children=[ChartsDemo()]),
