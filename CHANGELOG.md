@@ -4,6 +4,22 @@ What changed in each release of spidder-ui on
 [PyPI](https://pypi.org/project/spidder-ui/). `pip install -U spidder-ui`
 gets the newest.
 
+## Unreleased
+
+### Added
+
+- **Bars that people can press.** `BarChart` takes `on_pick`, which is given
+  the list of what is picked, and `picked`, that list, to show the rows
+  behind a bar, say:
+
+      cities, set_cities = state([])
+
+      BarChart(rows, x="city", y="sales", picked=cities, on_pick=set_cities)
+
+  The other bars fade. Pressing the picked bar again, or the Clear button,
+  gives an empty list. The bars are then buttons, for the keyboard and for
+  screen readers on a phone too.
+
 ## 0.15.4
 
 People can hide the columns of a `DataTable` that they don't need. No app

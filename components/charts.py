@@ -3,7 +3,7 @@ from __future__ import annotations
 from datetime import date, timedelta
 from typing import Callable, Optional
 
-from spidder import circle, component, div, merge_classes, path, span, state, svg
+from spidder import button, circle, component, div, focus, merge_classes, path, span, state, svg, unique_id
 
 from .button import Button
 from .styles import SURFACE
@@ -158,9 +158,10 @@ def _ChartXLabels(labels: list, height: int, every: int, fit: bool = False):
 
 
 @component
-def _ChartHeader(names: list, showing_table: bool, on_toggle: Callable[[], None], fills: list = None):
+def _ChartHeader(names: list, showing_table: bool, on_toggle: Callable[[], None], fills: list = None, toggle: str = "", clearable: bool = False, on_clear: Callable[[], None] = None):
     """A legend, for two series or more, and the button that swaps the chart
-    for a table of its numbers."""
+    for a table of its numbers. `toggle` is that button's id. A chart with
+    something picked is `clearable`: it gets a Clear button too."""
     return div(
         className="flex min-h-7 items-center justify-between gap-3",
         children=[
@@ -179,8 +180,10 @@ def _ChartHeader(names: list, showing_table: bool, on_toggle: Callable[[], None]
                     if len(names) > 1
                 ],
             ),
+            # In a div of its own: a className for the button would bring merge_classes to every app with a chart.
+            div(className="ml-auto", children=[Button("Clear", variant="ghost", size="sm", on_click=on_clear)]) if clearable else None,
             # Its label says what it shows next, so it needs no pressed state.
-            Button("Chart" if showing_table else "Table", variant="ghost", size="sm", on_click=on_toggle),
+            Button("Chart" if showing_table else "Table", variant="ghost", size="sm", on_click=on_toggle, id=toggle),
         ],
     )
 
@@ -328,6 +331,33 @@ def _chart_bar(i: int, j: int, row: dict, keys: list, stacked: bool, horizontal:
 
 
 @component
+def _ChartPicks(ids: str, said: list, chosen: list, active: int, line: int, on_point: Callable[[int], None], on_press: Callable[[int], None]):
+    """A button over each bar, as wide as its column, or over each row of
+    `line` pixels when the bars go across. Tab comes to one of them, and the
+    arrow keys go on from there."""
+    stop = active if active >= 0 else chosen[0] if chosen else 0
+    return div(
+        children=[
+            button(
+                key=str(i),
+                id=f"{ids}-{i}",
+                type="button",
+                aria_label=words,
+                aria_pressed="true" if i in chosen else "false",
+                tabindex="0" if i == stop else "-1",
+                on_mouseenter=lambda: on_point(i),
+                on_focus=lambda: on_point(i),
+                on_click=lambda: on_press(i),
+                style="position: absolute; "
+                + (f"left: 0; right: 0; top: {i * line}px; height: {line}px" if line else f"left: {i * 100 / len(said)}%; width: {100 / len(said)}%; top: 0; bottom: 0"),
+                className="cursor-pointer rounded-sm outline-none focus-visible:outline-2 focus-visible:outline-accent/50",
+            )
+            for i, words in enumerate(said)
+        ],
+    )
+
+
+@component
 def BarChart(
     rows: list,
     x: str,
@@ -343,6 +373,8 @@ def BarChart(
     height: int = 240,
     empty: str = "No data yet",
     className: str = "",
+    picked: list = None,
+    on_pick: Callable[[list], None] = None,
 ):
     """A bar chart: a bar per row, from zero to `row[y]`, named by `row[x]`::
 
@@ -378,6 +410,18 @@ def BarChart(
     per month". `height` is the plot's height in pixels; the width is the
     container's. With no rows it shows `empty`.
 
+    `on_pick` lets people press a bar, to show what is behind it. It is given
+    the list of what is picked, by `row[x]`, and `picked` is that list::
+
+        cities, set_cities = state([])
+
+        BarChart(rows, x="city", y="sales", picked=cities, on_pick=set_cities)
+        Table(columns, [one for one in orders if one["city"] in cities or not cities])
+
+    The other bars fade. Pressing the picked bar again, or Clear, gives an
+    empty list. The bars are then buttons: the arrow keys go from one to the
+    next, and Enter or Space presses it.
+
     Hovering or tapping a bar shows its values. The plot takes the focus,
     and the arrow keys, Home and End move from bar to bar, each said by
     screen readers. The Table button shows the same numbers as a table."""
@@ -392,7 +436,32 @@ def BarChart(
     values = totals if stacked else [row[key] for row in ordered for key in keys]
     ticks = _chart_ticks(min(0, min(values, default=0)), max(0, max(values, default=0)))
     low, high = ticks[0], ticks[-1]
-    highest = totals.index(max(totals)) if count else 0
+    pressable = True if on_pick else False
+    # The picked bars, by their place. The value on show is the highest one's, of these if there are any.
+    chosen = [i for i, row in enumerate(ordered) if row[x] in (picked or [])]
+    highest = max(chosen or range(count), key=lambda i: totals[i]) if count else 0
+    ids = unique_id("bars")
+
+    def faded(i: int) -> bool:
+        return active != i and (i not in chosen if chosen else active >= 0)
+
+    def move(key: str):
+        to = _chart_move(key, active, count)
+        if to != active:
+            set_active(to)
+            if pressable:
+                focus(f"{ids}-{to}")
+
+    def press(i: int):
+        # Where a tap doesn't focus the bar, it still shows its values.
+        set_active(i)
+        on_pick([] if chosen == [i] else [ordered[i][x]])
+
+    def clear():
+        on_pick([])
+        # The button that did this goes.
+        focus(f"{ids}-table")
+
     every = 1 if count <= 8 else (count + 5) // 6
     group = 1 if stacked else len(keys)
     marks = [
@@ -404,8 +473,15 @@ def BarChart(
     track = _CHART_ACROSS if group == 1 else group * _CHART_ACROSS_GROUPED + (group - 1) * 2
     line = track + 14
     noun = "bars" if group == 1 else "groups of bars"
-    named = f"{label}: {count} {noun}. The arrow keys read each one." if label else f"{count} {noun}. The arrow keys read each one."
-    shown_total = _chart_number(totals[active], prefix, suffix, decimals) if stacked and len(keys) > 1 and active >= 0 else ""
+    keys_do = "The arrow keys go from one to the next, and Enter picks it." if pressable else "The arrow keys read each one."
+    named = f"{label}: {count} {noun}. {keys_do}" if label else f"{count} {noun}. {keys_do}"
+    summed = stacked and len(keys) > 1
+    shown_total = _chart_number(totals[active], prefix, suffix, decimals) if summed and active >= 0 else ""
+    # Each bar in words, for screen readers.
+    said = [
+        _chart_said(row, x, keys, titles, prefix, suffix, decimals) + (f", total {_chart_number(totals[i], prefix, suffix, decimals)}" if summed else "")
+        for i, row in enumerate(ordered)
+    ]
     return (
         div(
             className=merge_classes("rounded-2xl px-5 py-10 text-center text-sm text-zinc-500 dark:text-zinc-400 " + SURFACE, className),
@@ -415,15 +491,23 @@ def BarChart(
         else div(
             className=merge_classes("@container flex w-full flex-col gap-2", className),
             children=[
-                _ChartHeader(titles, showing_table, lambda: set_showing_table(not showing_table), fills),
+                _ChartHeader(
+                    titles,
+                    showing_table,
+                    lambda: set_showing_table(not showing_table),
+                    fills,
+                    f"{ids}-table" if pressable else "",
+                    pressable and bool(picked),
+                    clear,
+                ),
                 _ChartTable(ordered, x, keys, titles, label, prefix, suffix, decimals)
                 if showing_table
                 # Bars across: a row each, its name, its bars and its value.
                 else div(
                     role="group",
                     aria_label=named,
-                    tabindex="0",
-                    on_keydown=lambda key: set_active(_chart_move(key, active, count)),
+                    tabindex="-1" if pressable else "0",
+                    on_keydown=move,
                     on_focus=lambda: set_active(0) if active < 0 else None,
                     # Not on_mouseleave, here and in the charts below: phones send one right after a
                     # tap, and the value would only flash. A tap gives the plot focus, and one
@@ -439,11 +523,13 @@ def BarChart(
                             on_mouseenter=lambda: set_active(i),
                             on_click=lambda: set_active(i),
                             style=f"display: grid; grid-template-columns: minmax(3rem, min(9rem, 30%)) minmax(0, 1fr) auto; align-items: center; column-gap: 12px; height: {line}px",
-                            className="transition-opacity " + ("opacity-45" if active >= 0 and active != i else ""),
+                            className="transition-opacity " + ("opacity-45" if not chosen and faded(i) else ""),
                             children=[
-                                span(str(row[x]), className="truncate text-sm text-zinc-700 dark:text-zinc-300"),
+                                span(str(row[x]), className="truncate text-sm " + ("text-zinc-500 dark:text-zinc-400" if chosen and faded(i) else "text-zinc-700 dark:text-zinc-300")),
                                 div(
                                     style=f"position: relative; height: {track}px",
+                                    # What isn't picked stays easy to read: only its bar fades.
+                                    className="transition-opacity " + ("opacity-45" if chosen and faded(i) else ""),
                                     children=[
                                         div(key=mark["key"], style=mark["style"], className="forced-colors:bg-[CanvasText] " + fills[mark["series"]])
                                         for mark in marks
@@ -452,12 +538,13 @@ def BarChart(
                                 ),
                                 span(
                                     _chart_number(totals[i], prefix, suffix, decimals),
-                                    className="text-right text-sm font-semibold text-zinc-900 dark:text-zinc-100 tabular-nums",
+                                    className="text-right text-sm font-semibold tabular-nums " + ("text-zinc-500 dark:text-zinc-400" if chosen and faded(i) else "text-zinc-900 dark:text-zinc-100"),
                                 ),
                             ],
                         )
                         for i, row in enumerate(ordered)
                     ]
+                    + [_ChartPicks(ids, said, chosen, active, line, set_active, press) if pressable else None]
                     + [
                         _ChartTooltip(ordered[active], x, keys, titles, 99, active * line + line - 4, prefix, suffix, decimals, fills, shown_total)
                         if active >= 0
@@ -473,8 +560,8 @@ def BarChart(
                         div(
                             role="group",
                             aria_label=named,
-                            tabindex="0",
-                            on_keydown=lambda key: set_active(_chart_move(key, active, count)),
+                            tabindex="-1" if pressable else "0",
+                            on_keydown=move,
                             on_focus=lambda: set_active(0) if active < 0 else None,
                             on_pointerleave=lambda: set_active(-1),
                             on_focusout=lambda: set_active(-1),
@@ -487,7 +574,7 @@ def BarChart(
                                     style=mark["style"],
                                     className="transition-opacity forced-colors:bg-[CanvasText] "
                                     + fills[mark["series"]]
-                                    + (" opacity-45" if active >= 0 and active != mark["row"] else ""),
+                                    + (" opacity-45" if faded(mark["row"]) else ""),
                                 )
                                 for mark in marks
                             ]
@@ -518,7 +605,9 @@ def BarChart(
                                     style=f"position: absolute; left: {i * 100 / count}%; width: {100 / count}%; top: 0; bottom: 0",
                                 )
                                 for i in range(count)
+                                if not pressable
                             ]
+                            + [_ChartPicks(ids, said, chosen, active, 0, set_active, press) if pressable else None]
                             + [
                                 _ChartTooltip(
                                     ordered[active],
@@ -540,11 +629,10 @@ def BarChart(
                         _ChartXLabels([str(row[x]) for row in ordered], height, every),
                     ],
                 ),
-                # What the tooltip shows, said by screen readers as the arrow keys move.
+                # What the tooltip shows, said by screen readers as the arrow keys move. A bar
+                # that can be pressed says it itself.
                 div(
-                    _chart_said(ordered[active], x, keys, titles, prefix, suffix, decimals) + (f", total {shown_total}" if shown_total else "")
-                    if active >= 0 and not showing_table
-                    else "",
+                    said[active] if active >= 0 and not showing_table and not pressable else "",
                     aria_live="polite",
                     className="sr-only",
                 ),
