@@ -40,6 +40,11 @@ gets the newest.
   gives an empty list. The bars are then buttons, for the keyboard and for
   screen readers on a phone too.
 
+### Fixed
+
+- The buttons above a `DataTable` stay on one line when there is room for
+  them: the search box now gives way.
+
 ## 0.15.4
 
 People can hide the columns of a `DataTable` that they don't need. No app

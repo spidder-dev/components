@@ -952,7 +952,8 @@ def _TableSearch(name: str, sought: str, on_search: Callable[[str], None]):
         set_typed(None)
 
     return div(
-        className="w-full max-w-xs",
+        # It gives way to the buttons beside it, down to 12rem.
+        className="min-w-48 max-w-xs flex-1 basis-48",
         children=[
             TextField(now, set_typed, placeholder=name, type="search", icon="search", autocomplete="off"),
             # Each new text starts its own wait, and ends the one before it.
