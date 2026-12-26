@@ -8,6 +8,26 @@ gets the newest.
 
 ### Added
 
+- **`DataChart`: charts that go with a `DataTable`.** Pressing a bar shows its
+  rows in the table, and the bars follow the table's search and filters. Give
+  both the same address, and the table `link=True`:
+
+      DataChart("/api/orders", x="status", y="total", label="Sales by status")
+      DataChart("/api/orders", x="date", by="month", y="total", label="Sales by month")
+      DataTable("/api/orders", link=True, columns=[
+          {"key": "status", "filter": ["Open", "Paid", "Late"]},
+          {"key": "date", "filter": True},
+      ])
+
+  The server adds up the bars, however many rows there are, so the browser
+  gets only the sums. What is picked is a filter in the page's link: Back, a
+  refresh and a copied link keep it. It needs spidder 0.23.8 on your server,
+  where nothing else changes.
+- **A `DataTable` filter that only a chart sets:** `"filter": "chart"`, for a
+  text column with too many values to list, such as a customer.
+- `DataTable` calls `on_act` with the rows one of its `actions` was for, once
+  it has worked, to load again whatever else on the page shows them.
+- `BarChart` takes a `title`, shown above the bars in line with the buttons.
 - **Bars that people can press.** `BarChart` takes `on_pick`, which is given
   the list of what is picked, and `picked`, that list, to show the rows
   behind a bar, say:

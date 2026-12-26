@@ -64,6 +64,7 @@ ORDER = [
     "data_table",
     "virtual_list",
     "charts",
+    "data_chart",
     "file_picker",
     "audio_player",
     "video_player",
