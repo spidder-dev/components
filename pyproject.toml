@@ -12,7 +12,7 @@ build-backend = "hatchling.build"
 [project]
 name = "spidder-ui"
 version = "0.15.5"
-description = "spidder's components, from Button to Table, written in the Python spidder compiles."
+description = "The component library for spidder, the Python frontend framework: Button to Table, written in Python."
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]

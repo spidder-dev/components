@@ -4,7 +4,7 @@ from components.accordion import Accordion
 FAQ = [
     {
         "title": "What is spidder?",
-        "content": "A Python UI framework: you write components in Python, and spidder compiles them "
+        "content": "A Python frontend framework: you build web UIs in pure Python, and spidder compiles them "
         "to a small JavaScript file that updates only the parts of the page that change.",
     },
     {
