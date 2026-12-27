@@ -9,7 +9,7 @@
 
 <p align="center">
   Forty-one components, from <code>Button</code> to <code>Table</code> and <code>DatePicker</code>, for apps built with
-  <a href="https://pypi.org/project/spidder/">spidder</a>, the framework that compiles Python into web UIs.
+  <a href="https://pypi.org/project/spidder/">spidder</a>, the Python frontend framework that compiles Python into web UIs.
 </p>
 
 <p align="center">
