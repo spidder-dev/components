@@ -7,7 +7,6 @@ from spidder import button, component, div, focus, merge_classes, p, span, state
 
 from .button import Button
 from .date_picker import (
-    _MONTHS,
     _WEEKDAYS,
     _calendar_days,
     _calendar_long,
