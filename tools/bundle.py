@@ -60,6 +60,7 @@ ORDER = [
     "accordion",
     "menu",
     "pagination",
+    "sidebar",
     "table",
     "chart_cell",
     "data_table",
