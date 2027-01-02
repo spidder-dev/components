@@ -41,6 +41,7 @@ from previews.virtual_list import VirtualListDemo
 from previews.charts import ChartsDemo
 from previews.page import PageDemo
 from previews.pagination import PaginationDemo
+from previews.stepper import StepperDemo
 from previews.tabs import TabsDemo
 from previews.text_field import TextFieldDemo
 from previews.textarea import TextareaDemo
@@ -89,6 +90,7 @@ PAGES = [
     {"title": "VirtualList", "file": "virtual_list"},
     {"title": "Charts", "file": "charts"},
     {"title": "Pagination", "file": "pagination"},
+    {"title": "Stepper", "file": "stepper"},
     {"title": "FilePicker", "file": "file_picker"},
     {"title": "AudioPlayer", "file": "audio_player"},
     {"title": "VideoPlayer", "file": "video_player"},
@@ -202,6 +204,7 @@ def Contents():
                     Preview("VirtualList", "virtual_list", children=[VirtualListDemo()]),
                     Preview("Charts", "charts", children=[ChartsDemo()]),
                     Preview("Pagination", "pagination", children=[PaginationDemo()]),
+                    Preview("Stepper", "stepper", children=[StepperDemo()]),
                     Preview("FilePicker", "file_picker", children=[FilePickerDemo()]),
                     Preview("AudioPlayer", "audio_player", children=[AudioPlayerDemo()]),
                     Preview("VideoPlayer", "video_player", children=[VideoPlayerDemo()]),
