@@ -55,6 +55,7 @@ ORDER = [
     "async_view",
     "dialog",
     "date_picker",
+    "date_range_picker",
     "drawer",
     "accordion",
     "menu",
