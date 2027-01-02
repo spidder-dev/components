@@ -5,7 +5,8 @@
 
 The compiler takes its library as one module, so this writes the files in
 components/ as one: the docstring of components/__init__.py, one import of
-each name the files take from `spidder`, `typing`, `datetime`, `json` and `urllib.parse`, the constants,
+each name the files take from `spidder`, `typing`, `datetime`, `json`, `re` and
+`urllib.parse`, the constants,
 then the components, in the order of ORDER below. Imports between the files
 (`from .icon import Icon`) are dropped, since everything is in one file.
 
@@ -66,13 +67,16 @@ ORDER = [
     "virtual_list",
     "charts",
     "data_chart",
+    "code_block",
+    "markdown",
     "file_picker",
+    "chat",
     "audio_player",
     "video_player",
 ]
 
 # The modules a component may import from, besides the other files here.
-ALLOWED = {"__future__", "typing", "spidder", "datetime", "json", "urllib.parse"}
+ALLOWED = {"__future__", "typing", "spidder", "datetime", "json", "re", "urllib.parse"}
 
 
 class BundleError(Exception):
@@ -114,6 +118,7 @@ def bundle(otherwise: str = "an unknown commit") -> str:
     typing: list[str] = []
     datetime: list[str] = []
     json: list[str] = []
+    re: list[str] = []
     urllib: list[str] = []
     constants: list[str] = []
     definitions: list[str] = []
@@ -151,10 +156,10 @@ def bundle(otherwise: str = "an unknown commit") -> str:
                     continue
                 if node.module not in ALLOWED:
                     raise BundleError(
-                        f"{shown}:{node.lineno}: components can import from spidder, typing, datetime, json, urllib.parse and each other, "
+                        f"{shown}:{node.lineno}: components can import from spidder, typing, datetime, json, re, urllib.parse and each other, "
                         f"not from {node.module}"
                     )
-                into = {"spidder": spidder, "typing": typing, "datetime": datetime, "json": json, "urllib.parse": urllib}.get(node.module)
+                into = {"spidder": spidder, "typing": typing, "datetime": datetime, "json": json, "re": re, "urllib.parse": urllib}.get(node.module)
                 for alias in node.names:
                     if alias.asname:
                         raise BundleError(f"{shown}:{node.lineno}: import {alias.name} without `as`")
@@ -184,6 +189,8 @@ def bundle(otherwise: str = "an unknown commit") -> str:
         out += [f"from typing import {', '.join(sorted(typing))}", ""]
     if json:
         out += [f"from json import {', '.join(sorted(json))}", ""]
+    if re:
+        out += [f"from re import {', '.join(sorted(re))}", ""]
     if urllib:
         out += [f"from urllib.parse import {', '.join(sorted(urllib))}", ""]
     out += ["from spidder import ("] + [f"    {n}," for n in spidder_sorted] + [")", ""]
