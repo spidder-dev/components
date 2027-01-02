@@ -45,6 +45,9 @@ from previews.virtual_list import VirtualListDemo
 from previews.charts import ChartsDemo
 from previews.page import PageDemo
 from previews.pagination import PaginationDemo
+from previews.breadcrumbs import BreadcrumbsDemo
+from previews.stepper import StepperDemo
+from previews.sidebar import SidebarDemo
 from previews.tabs import TabsDemo
 from previews.text_field import TextFieldDemo
 from previews.textarea import TextareaDemo
@@ -94,6 +97,9 @@ PAGES = [
     {"title": "VirtualList", "file": "virtual_list"},
     {"title": "Charts", "file": "charts"},
     {"title": "Pagination", "file": "pagination"},
+    {"title": "Breadcrumbs", "file": "breadcrumbs"},
+    {"title": "Stepper", "file": "stepper"},
+    {"title": "Sidebar", "file": "sidebar"},
     {"title": "CodeBlock", "file": "code_block"},
     {"title": "Markdown", "file": "markdown"},
     {"title": "FilePicker", "file": "file_picker"},
@@ -211,6 +217,9 @@ def Contents():
                     Preview("VirtualList", "virtual_list", children=[VirtualListDemo()]),
                     Preview("Charts", "charts", children=[ChartsDemo()]),
                     Preview("Pagination", "pagination", children=[PaginationDemo()]),
+                    Preview("Breadcrumbs", "breadcrumbs", children=[BreadcrumbsDemo()]),
+                    Preview("Stepper", "stepper", children=[StepperDemo()]),
+                    Preview("Sidebar", "sidebar", children=[SidebarDemo()]),
                     Preview("CodeBlock", "code_block", children=[CodeBlockDemo()]),
                     Preview("Markdown", "markdown", children=[MarkdownDemo()]),
                     Preview("FilePicker", "file_picker", children=[FilePickerDemo()]),
