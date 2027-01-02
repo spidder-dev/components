@@ -60,6 +60,7 @@ ORDER = [
     "accordion",
     "menu",
     "pagination",
+    "breadcrumbs",
     "stepper",
     "sidebar",
     "table",
