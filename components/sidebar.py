@@ -260,7 +260,7 @@ def Sidebar(
     user_note: str = "",
     menu: Optional[list] = None,
     on_menu: Optional[Callable[[str], None]] = None,
-    label: str = "Pages",
+    label: str = "Main menu",
     className: str = "",
 ):
     """An app's pages down the left side, with the page beside them::
