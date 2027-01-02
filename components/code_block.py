@@ -132,15 +132,16 @@ def code_lines(code: str, language: str) -> list:
 
 
 @component
-def CodeCopy(text: str):
-    """The button on a CodeBlock that copies it, and says so."""
+def CodeCopy(text: str, label: str = "Copy code"):
+    """A button that copies `text`, and says so: a CodeBlock's, or one of
+    your own with its `label`."""
     copy, copied, problem = clipboard()
     return div(
         button(
             Icon("check" if copied else "copy", size="sm"),
             span("Copied" if copied else "Couldn't copy", className="text-xs font-medium") if copied or problem else None,
             type="button",
-            aria_label="Copied" if copied else "Couldn't copy, try again" if problem else "Copy code",
+            aria_label="Copied" if copied else "Couldn't copy, try again" if problem else label,
             title=problem or "Copy",
             on_click=lambda: copy(text),
             className="flex h-8 min-w-8 cursor-pointer items-center justify-center gap-1.5 rounded-lg px-2 transition-colors "
