@@ -29,6 +29,7 @@ from previews.menu import MenuDemo
 from previews.progress import ProgressDemo
 from previews.select import SelectDemo
 from previews.combobox import ComboboxDemo
+from previews.multi_select import MultiSelectDemo
 from previews.code_block import CodeBlockDemo
 from previews.markdown import MarkdownDemo
 from previews.skeleton import SkeletonDemo
@@ -74,6 +75,7 @@ PAGES = [
     {"title": "Slider", "file": "slider"},
     {"title": "Select", "file": "select"},
     {"title": "Combobox", "file": "combobox"},
+    {"title": "MultiSelect", "file": "multi_select"},
     {"title": "Tabs", "file": "tabs"},
     {"title": "Alert", "file": "alert"},
     {"title": "Toast", "file": "toast"},
@@ -193,6 +195,7 @@ def Contents():
                     Preview("Slider", "slider", children=[SliderDemo()]),
                     Preview("Select", "select", children=[SelectDemo()]),
                     Preview("Combobox", "combobox", children=[ComboboxDemo()]),
+                    Preview("MultiSelect", "multi_select", children=[MultiSelectDemo()]),
                     Preview("Tabs", "tabs", children=[TabsDemo()]),
                     Preview("Alert", "alert", children=[AlertDemo()]),
                     Preview("Toast", "toast", children=[ToastDemo()]),
