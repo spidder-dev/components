@@ -59,6 +59,7 @@ ORDER = [
     "accordion",
     "menu",
     "pagination",
+    "breadcrumbs",
     "table",
     "chart_cell",
     "data_table",
