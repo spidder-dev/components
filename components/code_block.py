@@ -169,6 +169,7 @@ def CodeBlock(
     removed: Optional[list] = None,
     line_numbers: bool = True,
     prompt: str = "",
+    writing: bool = False,
     className: str = "",
 ):
     """Code, in colour, with a button that copies it::
@@ -187,6 +188,9 @@ def CodeBlock(
     `prompt="$"` shows commands to type: a slim box with no header, and the
     prompt before each line, which is not copied either.
 
+    `writing=True` is for code still arriving: a caret follows it, and the
+    Copy button waits for the end.
+
     Long lines scroll sideways. `className` goes on the box: give it a
     `max-h-96` and the code scrolls inside it."""
     shown = CODE_LANGUAGES.get(language.lower(), language)
@@ -200,7 +204,13 @@ def CodeBlock(
             span(name, className="truncate font-medium text-zinc-900 dark:text-zinc-100") if name else None,
             span(shown or "Code", className="shrink-0 text-zinc-500 dark:text-zinc-400") if shown or not name else None,
             span(className="flex-1"),
-            CodeCopy(kept),
+            span(
+                span(className="size-1.5 animate-pulse rounded-full bg-emerald-500 motion-reduce:animate-none"),
+                "Writing…",
+                className="flex items-center gap-2 pr-2.5 text-zinc-500 dark:text-zinc-400",
+            )
+            if writing
+            else CodeCopy(kept),
             className="flex h-11 shrink-0 items-center gap-2 border-b border-zinc-950/10 dark:border-white/10 pl-4 pr-1.5 text-[13px]",
         )
         if not prompt
@@ -244,7 +254,13 @@ def CodeBlock(
                                 for at, (kind, word) in enumerate(line)
                             ]
                             if line
-                            else "\n",
+                            else "" if writing and i == len(lines) else "\n",
+                            span(
+                                aria_hidden="true",
+                                className="ml-0.5 inline-block h-4 w-2 translate-y-[3px] animate-pulse rounded-[2px] bg-accent motion-reduce:animate-none",
+                            )
+                            if writing and i == len(lines)
+                            else None,
                         ),
                         key=i,
                         className="flex border-l-2 pr-4 "

@@ -29,6 +29,7 @@ from previews.progress import ProgressDemo
 from previews.select import SelectDemo
 from previews.combobox import ComboboxDemo
 from previews.code_block import CodeBlockDemo
+from previews.markdown import MarkdownDemo
 from previews.skeleton import SkeletonDemo
 from previews.spinner import SpinnerDemo
 from previews.stack import StackDemo
@@ -91,6 +92,7 @@ PAGES = [
     {"title": "Charts", "file": "charts"},
     {"title": "Pagination", "file": "pagination"},
     {"title": "CodeBlock", "file": "code_block"},
+    {"title": "Markdown", "file": "markdown"},
     {"title": "FilePicker", "file": "file_picker"},
     {"title": "AudioPlayer", "file": "audio_player"},
     {"title": "VideoPlayer", "file": "video_player"},
@@ -205,6 +207,7 @@ def Contents():
                     Preview("Charts", "charts", children=[ChartsDemo()]),
                     Preview("Pagination", "pagination", children=[PaginationDemo()]),
                     Preview("CodeBlock", "code_block", children=[CodeBlockDemo()]),
+                    Preview("Markdown", "markdown", children=[MarkdownDemo()]),
                     Preview("FilePicker", "file_picker", children=[FilePickerDemo()]),
                     Preview("AudioPlayer", "audio_player", children=[AudioPlayerDemo()]),
                     Preview("VideoPlayer", "video_player", children=[VideoPlayerDemo()]),
