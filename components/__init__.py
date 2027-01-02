@@ -11,7 +11,7 @@ They are developed at https://github.com/spidder-dev/components, one file
 each, and contributions are welcome there.
 
 Components: Button, Badge, Avatar, Image, Card, Stack, Page, Icon, TextField, Textarea, Checkbox, RadioGroup,
-Switch, Slider, Select, Combobox, Tabs, Alert, Spinner, Skeleton, Progress, Toast, Tooltip, ThemeToggle, AsyncView,
+Switch, Slider, Select, Combobox, MultiSelect and MultiSelectBox, Tabs, Alert, Spinner, Skeleton, Progress, Toast, Tooltip, ThemeToggle, AsyncView,
 Dialog, DatePicker, Drawer and DrawerFooter, Accordion, Menu, Table and TableCell, DataTable, DataChart, ChartCell, VirtualList, BarChart, LineChart, AreaChart, Stat and Sparkline, SegmentedBar and Donut, Histogram and Waterfall, FunnelChart and GoalBars, ScatterChart, Heatmap, Pagination,
 FilePicker, MultiFilePicker, FileThumbnail, AudioPlayer and VideoPlayer.
 

@@ -47,6 +47,7 @@ ORDER = [
     "slider",
     "select",
     "combobox",
+    "multi_select",
     "tabs",
     "alert",
     "toast",
