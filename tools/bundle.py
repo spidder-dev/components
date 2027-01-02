@@ -61,6 +61,8 @@ ORDER = [
     "menu",
     "pagination",
     "breadcrumbs",
+    "stepper",
+    "sidebar",
     "table",
     "chart_cell",
     "data_table",
