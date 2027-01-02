@@ -311,7 +311,7 @@ def markdown_blocks(text: str, writing: bool = False) -> list:
 
 
 @component
-def MarkdownText(text: str, writing: bool = False, images: bool = False):
+def MarkdownText(text: str, writing: bool = False, cut: bool = False, images: bool = False):
     """A line of Markdown, for `Markdown`: bold, italic, code and links."""
     return span(
         [
@@ -344,7 +344,7 @@ def MarkdownText(text: str, writing: bool = False, images: bool = False):
                 else part["text"],
                 key=i,
             )
-            for i, part in enumerate(markdown_parts(text, writing))
+            for i, part in enumerate(markdown_parts(text, writing or cut))
         ],
         span(
             aria_hidden="true",
@@ -356,7 +356,7 @@ def MarkdownText(text: str, writing: bool = False, images: bool = False):
 
 
 @component
-def MarkdownBlock(block: dict, writing: bool = False, images: bool = False):
+def MarkdownBlock(block: dict, writing: bool = False, cut: bool = False, images: bool = False):
     """One block of `Markdown`: a paragraph, a list, a table."""
     kind = block["kind"]
     text = block.get("text", "")
@@ -368,23 +368,23 @@ def MarkdownBlock(block: dict, writing: bool = False, images: bool = False):
     texts = block.get("texts", [])
     note = block.get("note", "")
     return div(
-        p(MarkdownText(text, writing=writing, images=images)) if kind == "text" else None,
+        p(MarkdownText(text, writing=writing, cut=cut, images=images)) if kind == "text" else None,
         h2(
-            MarkdownText(text, writing=writing),
+            MarkdownText(text, writing=writing, cut=cut),
             className="pt-2 text-[1.45em] leading-tight font-semibold tracking-tight text-zinc-950 dark:text-zinc-50",
         )
         if kind == "heading" and level == 1
         else None,
         h3(
-            MarkdownText(text, writing=writing),
+            MarkdownText(text, writing=writing, cut=cut),
             className="pt-2 text-[1.2em] leading-snug font-semibold tracking-tight text-zinc-950 dark:text-zinc-50",
         )
         if kind == "heading" and level == 2
         else None,
-        h4(MarkdownText(text, writing=writing), className="pt-1 text-[1.06em] font-semibold text-zinc-950 dark:text-zinc-50")
+        h4(MarkdownText(text, writing=writing, cut=cut), className="pt-1 text-[1.06em] font-semibold text-zinc-950 dark:text-zinc-50")
         if kind == "heading" and level == 3
         else None,
-        h5(MarkdownText(text, writing=writing), className="font-semibold text-zinc-950 dark:text-zinc-50")
+        h5(MarkdownText(text, writing=writing, cut=cut), className="font-semibold text-zinc-950 dark:text-zinc-50")
         if kind == "heading" and level > 3
         else None,
         ul(
@@ -403,7 +403,7 @@ def MarkdownBlock(block: dict, writing: bool = False, images: bool = False):
                         aria_hidden=None if one["number"] else "true",
                         className="min-w-[1em] shrink-0 text-zinc-500 dark:text-zinc-400 tabular-nums",
                     ),
-                    span(MarkdownText(one["text"], writing=writing and i == len(items) - 1, images=images), className="min-w-0 flex-1"),
+                    span(MarkdownText(one["text"], writing=writing and i == len(items) - 1, cut=cut and i == len(items) - 1, images=images), className="min-w-0 flex-1"),
                     key=i,
                     aria_level=one["depth"] + 1,
                     style={"margin-left": f"{one['depth'] * 1.6}em"},
@@ -475,7 +475,7 @@ def MarkdownBlock(block: dict, writing: bool = False, images: bool = False):
             div(
                 span(f"{note}: ", className="sr-only"),
                 [
-                    p(MarkdownText(one, writing=writing and i == len(texts) - 1, images=images), key=i)
+                    p(MarkdownText(one, writing=writing and i == len(texts) - 1, cut=cut and i == len(texts) - 1, images=images), key=i)
                     for i, one in enumerate(texts)
                 ],
                 className="flex min-w-0 flex-1 flex-col gap-[0.4em]",
@@ -496,14 +496,14 @@ def MarkdownBlock(block: dict, writing: bool = False, images: bool = False):
         else None,
         blockquote(
             [
-                p(MarkdownText(one, writing=writing and i == len(texts) - 1, images=images), key=i)
+                p(MarkdownText(one, writing=writing and i == len(texts) - 1, cut=cut and i == len(texts) - 1, images=images), key=i)
                 for i, one in enumerate(texts)
             ],
             className="flex flex-col gap-[0.5em] border-l-2 border-zinc-300 dark:border-zinc-600 pl-4 text-zinc-600 dark:text-zinc-400",
         )
         if kind == "quote" and not note
         else None,
-        CodeBlock(text, language=block.get("language", ""), line_numbers=False, writing=block.get("writing", False))
+        CodeBlock(text, language=block.get("language", ""), line_numbers=False, writing=writing and block.get("writing", False))
         if kind == "code"
         else None,
         hr(className="my-1 border-zinc-950/10 dark:border-white/10") if kind == "rule" else None,
@@ -512,7 +512,7 @@ def MarkdownBlock(block: dict, writing: bool = False, images: bool = False):
 
 
 @component
-def Markdown(text: str, writing: bool = False, images: bool = False, className: str = ""):
+def Markdown(text: str, writing: bool = False, cut: bool = False, images: bool = False, className: str = ""):
     """Text written in Markdown, such as an AI's answer or a note, with its
     headings, lists, tables, links and code::
 
@@ -522,7 +522,8 @@ def Markdown(text: str, writing: bool = False, images: bool = False, className: 
     `writing=True` is for text still arriving: nothing half-finished shows (a
     `**` with no end yet is bold already, and a table waits for its first
     lines), a caret follows the last word, and code can be copied once it is
-    whole.
+    whole. `cut=True` is for text that stopped part-way and stays so: as
+    tidy, with no caret.
 
     It reads what GitHub's does: headings, bold, italic and struck-out text,
     lists inside lists, `- [x]` tasks, tables, quotes, `> [!NOTE]` and the
@@ -537,10 +538,10 @@ def Markdown(text: str, writing: bool = False, images: bool = False, className: 
 
     The text takes its size from around it: `className="text-base"` makes it
     larger."""
-    blocks = markdown_blocks(text, writing)
+    blocks = markdown_blocks(text, writing or cut)
     return div(
         [
-            MarkdownBlock(block, writing=writing and i == len(blocks) - 1, images=images, key=i)
+            MarkdownBlock(block, writing=writing and i == len(blocks) - 1, cut=cut and i == len(blocks) - 1, images=images, key=i)
             for i, block in enumerate(blocks)
         ],
         className=merge_classes(

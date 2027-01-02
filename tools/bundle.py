@@ -69,6 +69,7 @@ ORDER = [
     "code_block",
     "markdown",
     "file_picker",
+    "chat",
     "audio_player",
     "video_player",
 ]
