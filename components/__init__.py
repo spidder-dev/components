@@ -13,7 +13,7 @@ each, and contributions are welcome there.
 Components: Button, Badge, Avatar, Image, Card, Stack, Page, Icon, TextField, Textarea, Checkbox, RadioGroup,
 Switch, Slider, Select, Combobox, Tabs, Alert, Spinner, Skeleton, Progress, Toast, Tooltip, ThemeToggle, AsyncView,
 Dialog, DatePicker, Drawer and DrawerFooter, Accordion, Menu, Table and TableCell, DataTable, DataChart, ChartCell, VirtualList, BarChart, LineChart, AreaChart, Stat and Sparkline, SegmentedBar and Donut, Histogram and Waterfall, FunnelChart and GoalBars, ScatterChart, Heatmap, Pagination, Sidebar with its SidebarPages, SidebarLink, SidebarIcon, SidebarUser, SidebarPerson and SidebarMark,
-CodeBlock and CodeCopy, FilePicker, MultiFilePicker, FileThumbnail, AudioPlayer and VideoPlayer.
+CodeBlock and CodeCopy, Markdown with its MarkdownBlock and MarkdownText, Chat with its ChatAnswer and ChatBox, FilePicker, MultiFilePicker, FileThumbnail, AudioPlayer and VideoPlayer.
 
 The look: zinc greys with one accent colour (near-black unless you set
 `accent` under `[tool.spidder]`), surfaces lifted by a
