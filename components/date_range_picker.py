@@ -280,7 +280,7 @@ def DateRangePicker(
                     className="flex-1 truncate "
                     + ("text-zinc-950 dark:text-zinc-50" if value else "text-zinc-500 dark:text-zinc-400"),
                 ),
-                span(_range_count(_range_days(begin, finish)), className="shrink-0 text-[13px] text-zinc-500 dark:text-zinc-400 tabular-nums")
+                span(_range_count(_range_days(begin, finish)), className="shrink-0 text-[13px] text-zinc-500 dark:text-zinc-400 tabular-nums max-[22rem]:hidden")
                 if value and not name
                 else None,
                 id=f"{calendar}-trigger",
@@ -426,5 +426,5 @@ def DateRangePicker(
         )
         if open
         else None,
-        className=merge_classes("relative flex w-full flex-col gap-1.5 sm:w-80", className),
+        className=merge_classes("relative flex w-full min-w-0 flex-col gap-1.5 sm:w-80", className),
     )

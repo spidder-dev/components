@@ -16,5 +16,5 @@ def DateRangePickerDemo():
         DateRangePicker(stay, on_change=set_stay, label="Your stay", ranges={}, min=today.isoformat(), align="right"),
         DateRangePicker(recent, on_change=set_recent, label="A range with a name", max=today.isoformat()),
         DateRangePicker(long, on_change=set_long, label="31 days at most", max=today.isoformat(), max_days=31, align="right"),
-        className="grid min-h-[34rem] w-full max-w-3xl content-start justify-between gap-7 sm:grid-cols-[20rem_20rem]",
+        className="grid grid-cols-1 min-h-[34rem] w-full max-w-3xl content-start justify-between gap-7 sm:grid-cols-[20rem_20rem]",
     )
